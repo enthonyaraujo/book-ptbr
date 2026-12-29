@@ -1,29 +1,31 @@
-# Patterns and Matching
+# Padrões e correspondência
 
-Patterns are a special syntax in Rust for matching against the structure of
-types, both complex and simple. Using patterns in conjunction with `match`
-expressions and other constructs gives you more control over a program’s
-control flow. A pattern consists of some combination of the following:
+Os padrões são uma sintaxe especial do Rust para verificar a correspondência com
+a estrutura de tipos, tanto complexos quanto simples. Usar padrões em conjunto
+com expressões `match` e outras construções dá a você mais controle sobre o
+fluxo de execução de um programa. Um padrão consiste em alguma combinação dos
+seguintes elementos:
 
-- Literals
-- Destructured arrays, enums, structs, or tuples
-- Variables
-- Wildcards
-- Placeholders
+- Literais
+- Arrays, enums, structs ou tuplas desestruturados
+- Variáveis
+- Curingas
+- Marcadores de posição
 
-Some example patterns include `x`, `(a, 3)`, and `Some(Color::Red)`. In the
-contexts in which patterns are valid, these components describe the shape of
-data. Our program then matches values against the patterns to determine whether
-it has the correct shape of data to continue running a particular piece of code.
+Alguns exemplos de padrões são `x`, `(a, 3)` e `Some(Color::Red)`. Nos contextos
+em que os padrões são válidos, esses componentes descrevem a forma dos dados.
+Nosso programa então verifica se os valores correspondem aos padrões para
+determinar se os dados têm a forma correta para continuar executando um
+determinado trecho de código.
 
-To use a pattern, we compare it to some value. If the pattern matches the
-value, we use the value parts in our code. Recall the `match` expressions in
-Chapter 6 that used patterns, such as the coin-sorting machine example. If the
-value fits the shape of the pattern, we can use the named pieces. If it
-doesn’t, the code associated with the pattern won’t run.
+Para usar um padrão, nós o comparamos com algum valor. Se o padrão corresponder
+ao valor, usamos as partes do valor em nosso código. Lembre-se das expressões
+`match` do Capítulo 6 que usavam padrões, como no exemplo da máquina de separar
+moedas. Se o valor se encaixar na forma do padrão, podemos usar as partes
+nomeadas. Caso contrário, o código associado ao padrão não será executado.
 
-This chapter is a reference on all things related to patterns. We’ll cover the
-valid places to use patterns, the difference between refutable and irrefutable
-patterns, and the different kinds of pattern syntax that you might see. By the
-end of the chapter, you’ll know how to use patterns to express many concepts in
-a clear way.
+Este capítulo é uma referência sobre tudo que se relaciona a padrões.
+Abordaremos os lugares válidos para usar padrões, a diferença entre padrões
+refutáveis e irrefutáveis e os diferentes tipos de sintaxe de padrões que você
+poderá encontrar. Ao fim do capítulo, você saberá usar padrões para expressar
+muitos conceitos de forma clara.
