@@ -1,8 +1,8 @@
-# Getting Started
+# Primeiros passos
 
-Let’s start your Rust journey! There’s a lot to learn, but every journey starts
-somewhere. In this chapter, we’ll discuss:
+Vamos começar sua jornada com o Rust! Há muito a aprender, mas toda jornada
+começa em algum lugar. Neste capítulo, vamos abordar:
 
-- Installing Rust on Linux, macOS, and Windows
-- Writing a program that prints `Hello, world!`
-- Using `cargo`, Rust’s package manager and build system
+- A instalação do Rust no Linux, no macOS e no Windows
+- A escrita de um programa que imprime `Hello, world!`
+- O uso do `cargo`, o gerenciador de pacotes e sistema de compilação do Rust
