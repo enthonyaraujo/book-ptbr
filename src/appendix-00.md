@@ -1,4 +1,4 @@
-# Appendix
+# Apêndice
 
-The following sections contain reference material you may find useful in your
-Rust journey.
+As seções a seguir contêm material de referência que pode ser útil em sua
+jornada com o Rust.
