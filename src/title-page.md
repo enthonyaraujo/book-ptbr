@@ -1,30 +1,30 @@
-# The Rust Programming Language
+# A linguagem de programação Rust
 
-_by Steve Klabnik, Carol Nichols, and Chris Krycho, with contributions from the
-Rust Community_
+_por Steve Klabnik, Carol Nichols e Chris Krycho, com contribuições da
+comunidade Rust_
 
-This version of the text assumes you’re using Rust 1.99.1 (released 2026-10-15)
-or later with `edition = "2024"` in the *Cargo.toml* file of all projects to
-configure them to use Rust 2024 Edition idioms. See the [“Installation” section
-of Chapter 1][install]<!-- ignore --> for instructions on installing or
-updating Rust, and see [Appendix E][appendix-e]<!-- ignore --> for information
-on editions.
+Esta versão do texto pressupõe que você esteja usando o Rust 1.99.1 (lançado em 2026-10-15)
+ou posterior, com `edition = "2024"` no arquivo *Cargo.toml* de todos os projetos
+para configurá-los de modo que usem as expressões idiomáticas da edição 2024 do Rust.
+Consulte a [seção “Instalação” do Capítulo 1][install]<!-- ignore --> para
+obter instruções sobre como instalar ou atualizar o Rust e o
+[Apêndice E][appendix-e]<!-- ignore --> para obter informações sobre as edições.
 
-The HTML format is available online at
+O formato HTML está disponível on-line em
 [https://doc.rust-lang.org/stable/book/](https://doc.rust-lang.org/stable/book/)
-and offline with installations of Rust made with `rustup`; run `rustup doc
---book` to open.
+e off-line nas instalações do Rust feitas com o `rustup`. Para abri-lo, execute `rustup doc
+--book`.
 
-Several community [translations] are also available.
+Também estão disponíveis várias [traduções][translations] da comunidade.
 
-This text is available in [paperback and ebook format from No Starch
-Press][nsprust].
+A No Starch Press disponibiliza este texto [em brochura e em formato de livro
+digital][nsprust].
 
 [install]: ch01-01-installation.html
 [appendix-e]: appendix-05-editions.html
 [nsprust]: https://nostarch.com/rust-programming-language-3rd-edition
 [translations]: appendix-06-translation.html
 
-> **🚨 Want a more interactive learning experience? Try out a different version
-> of the Rust Book, featuring: quizzes, highlighting, visualizations, and
-> more**: <https://rust-book.cs.brown.edu>
+> **🚨 Quer uma experiência de aprendizado mais interativa? Experimente outra
+> versão do livro de Rust, com questionários, destaques, visualizações e
+> muito mais**: <https://rust-book.cs.brown.edu>
