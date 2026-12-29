@@ -1,100 +1,108 @@
-## Unsafe Rust
+## Rust inseguro
 
-All the code we’ve discussed so far has had Rust’s memory safety guarantees
-enforced at compile time. However, Rust has a second language hidden inside it
-that doesn’t enforce these memory safety guarantees: It’s called _unsafe Rust_
-and works just like regular Rust but gives us extra superpowers.
+Em todo o código que discutimos até agora, as garantias de segurança de memória
+do Rust foram impostas em tempo de compilação. No entanto, o Rust tem uma
+segunda linguagem oculta dentro dele que não impõe essas garantias de segurança
+de memória. Ela se chama _Rust inseguro_ e funciona exatamente como o Rust
+normal, mas nos dá superpoderes extras.
 
-Unsafe Rust exists because, by nature, static analysis is conservative. When
-the compiler tries to determine whether or not code upholds the guarantees,
-it’s better for it to reject some valid programs than to accept some invalid
-programs. Although the code _might_ be okay, if the Rust compiler doesn’t have
-enough information to be confident, it will reject the code. In these cases,
-you can use unsafe code to tell the compiler, “Trust me, I know what I’m
-doing.” Be warned, however, that you use unsafe Rust at your own risk: If you
-use unsafe code incorrectly, problems can occur due to memory unsafety, such as
-null pointer dereferencing.
+O Rust inseguro existe porque, por natureza, a análise estática é conservadora.
+Quando o compilador tenta determinar se o código respeita ou não as garantias, é
+melhor que rejeite alguns programas válidos do que aceite alguns programas
+inválidos. Embora o código _possa_ estar correto, se o compilador do Rust não
+tiver informações suficientes para ter certeza, ele rejeitará o código. Nesses
+casos, você pode usar código inseguro para dizer ao compilador “Confie em mim,
+sei o que estou fazendo”. Esteja ciente, porém, de que você usa o Rust inseguro
+por sua conta e risco. Se usar código inseguro incorretamente, podem ocorrer
+problemas decorrentes da falta de segurança de memória, como a desreferenciação
+de ponteiros nulos.
 
-Another reason Rust has an unsafe alter ego is that the underlying computer
-hardware is inherently unsafe. If Rust didn’t let you do unsafe operations, you
-couldn’t do certain tasks. Rust needs to allow you to do low-level systems
-programming, such as directly interacting with the operating system or even
-writing your own operating system. Working with low-level systems programming
-is one of the goals of the language. Let’s explore what we can do with unsafe
-Rust and how to do it.
+Outro motivo para o Rust ter um alter ego inseguro é que o hardware subjacente
+do computador é inerentemente inseguro. Se o Rust não permitisse que você
+realizasse operações inseguras, você não poderia realizar certas tarefas. O Rust
+precisa permitir que você faça programação de sistemas de baixo nível, como
+interagir diretamente com o sistema operacional ou até escrever seu próprio
+sistema operacional. Trabalhar com programação de sistemas de baixo nível é um
+dos objetivos da linguagem. Vamos explorar o que podemos fazer com o Rust
+inseguro e como fazê-lo.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="unsafe-superpowers"></a>
 
-### Performing Unsafe Superpowers
+### Uso dos superpoderes de código inseguro
 
-To switch to unsafe Rust, use the `unsafe` keyword and then start a new block
-that holds the unsafe code. You can take five actions in unsafe Rust that you
-can’t in safe Rust, which we call _unsafe superpowers_. Those superpowers
-include the ability to:
+Para passar a usar o Rust inseguro, use a palavra-chave `unsafe` e então inicie
+um novo bloco que contenha o código inseguro. No Rust inseguro, você pode
+realizar cinco ações que não pode realizar no Rust seguro, que chamamos de
+_superpoderes inseguros_. Esses superpoderes incluem a capacidade de:
 
-1. Dereference a raw pointer.
-1. Call an unsafe function or method.
-1. Access or modify a mutable static variable.
-1. Implement an unsafe trait.
-1. Access fields of `union`s.
+1. Desreferenciar um ponteiro bruto.
+1. Chamar uma função ou método inseguro.
+1. Acessar ou modificar uma variável estática mutável.
+1. Implementar uma trait insegura.
+1. Acessar campos de `union`s.
 
-It’s important to understand that `unsafe` doesn’t turn off the borrow checker
-or disable any of Rust’s other safety checks: If you use a reference in unsafe
-code, it will still be checked. The `unsafe` keyword only gives you access to
-these five features that are then not checked by the compiler for memory
-safety. You’ll still get some degree of safety inside an unsafe block.
+É importante entender que `unsafe` não desliga o verificador de empréstimos nem
+desativa nenhuma das outras verificações de segurança do Rust. Se você usar uma
+referência em código inseguro, ela ainda será verificada. A palavra-chave
+`unsafe` apenas lhe dá acesso a esses cinco recursos, cuja segurança de memória
+o compilador então não verifica. Você ainda terá certo grau de segurança dentro
+de um bloco inseguro.
 
-In addition, `unsafe` does not mean the code inside the block is necessarily
-dangerous or that it will definitely have memory safety problems: The intent is
-that as the programmer, you’ll ensure that the code inside an `unsafe` block
-will access memory in a valid way.
+Além disso, `unsafe` não significa que o código dentro do bloco seja
+necessariamente perigoso ou que com certeza terá problemas de segurança de
+memória. A intenção é que você, como programador, garanta que o código dentro de
+um bloco `unsafe` acesse a memória de maneira válida.
 
-People are fallible and mistakes will happen, but by requiring these five
-unsafe operations to be inside blocks annotated with `unsafe`, you’ll know that
-any errors related to memory safety must be within an `unsafe` block. Keep
-`unsafe` blocks small; you’ll be thankful later when you investigate memory
-bugs.
+As pessoas são falíveis e erros acontecerão, mas, ao exigir que essas cinco
+operações inseguras estejam dentro de blocos anotados com `unsafe`, você saberá
+que quaisquer erros relacionados à segurança de memória devem estar dentro de um
+bloco `unsafe`. Mantenha os blocos `unsafe` pequenos. Você agradecerá mais
+tarde, quando investigar bugs de memória.
 
-To isolate unsafe code as much as possible, it’s best to enclose such code
-within a safe abstraction and provide a safe API, which we’ll discuss later in
-the chapter when we examine unsafe functions and methods. Parts of the standard
-library are implemented as safe abstractions over unsafe code that has been
-audited. Wrapping unsafe code in a safe abstraction prevents uses of `unsafe`
-from leaking out into all the places that you or your users might want to use
-the functionality implemented with `unsafe` code, because using a safe
-abstraction is safe.
+Para isolar o código inseguro o máximo possível, o ideal é envolver esse código
+em uma abstração segura e fornecer uma API segura, o que discutiremos mais
+adiante neste capítulo quando examinarmos funções e métodos inseguros. Partes da
+biblioteca padrão são implementadas como abstrações seguras sobre código
+inseguro que foi auditado. Envolver código inseguro em uma abstração segura
+impede que os usos de `unsafe` se espalhem para todos os lugares em que você ou
+seus usuários possam querer usar a funcionalidade implementada com código
+`unsafe`, pois usar uma abstração segura é seguro.
 
-Let’s look at each of the five unsafe superpowers in turn. We’ll also look at
-some abstractions that provide a safe interface to unsafe code.
+Vamos examinar cada um dos cinco superpoderes inseguros por vez. Também
+examinaremos algumas abstrações que fornecem uma interface segura para código
+inseguro.
 
-### Dereferencing a Raw Pointer
+### Desreferenciação de um ponteiro bruto
 
-In Chapter 4, in the [“Dangling References”][dangling-references]<!-- ignore
---> section, we mentioned that the compiler ensures that references are always
-valid. Unsafe Rust has two new types called _raw pointers_ that are similar to
-references. As with references, raw pointers can be immutable or mutable and
-are written as `*const T` and `*mut T`, respectively. The asterisk isn’t the
-dereference operator; it’s part of the type name. In the context of raw
-pointers, _immutable_ means that the pointer can’t be directly assigned to
-after being dereferenced.
+No Capítulo 4, na seção [“Referências
+pendentes”][dangling-references]<!-- ignore
+-->, mencionamos que o compilador garante que as referências sejam sempre
+válidas. O Rust inseguro tem dois tipos novos chamados _ponteiros brutos_ que
+são semelhantes a referências. Assim como as referências, os ponteiros brutos
+podem ser imutáveis ou mutáveis e são escritos como `*const T` e `*mut T`,
+respectivamente. O asterisco não é o operador de desreferenciação, ele faz parte
+do nome do tipo. No contexto de ponteiros brutos, _imutável_ significa que não
+se pode fazer uma atribuição direta ao ponteiro depois de desreferenciá-lo.
 
-Different from references and smart pointers, raw pointers:
+Diferentemente das referências e dos ponteiros inteligentes, os ponteiros
+brutos:
 
-- Are allowed to ignore the borrowing rules by having both immutable and
-  mutable pointers or multiple mutable pointers to the same location
-- Aren’t guaranteed to point to valid memory
-- Are allowed to be null
-- Don’t implement any automatic cleanup
+- Podem ignorar as regras de empréstimo, permitindo que haja tanto ponteiros
+  imutáveis quanto mutáveis ou vários ponteiros mutáveis para o mesmo local
+- Não têm garantia de apontar para memória válida
+- Podem ser nulos
+- Não implementam nenhuma limpeza automática
 
-By opting out of having Rust enforce these guarantees, you can give up
-guaranteed safety in exchange for greater performance or the ability to
-interface with another language or hardware where Rust’s guarantees don’t apply.
+Ao optar por dispensar a imposição dessas garantias pelo Rust, você pode abrir
+mão da segurança garantida em troca de maior desempenho ou da capacidade de
+interagir com outra linguagem ou com hardware em que as garantias do Rust não se
+aplicam.
 
-Listing 20-1 shows how to create an immutable and a mutable raw pointer.
+A Listagem 20-1 mostra como criar um ponteiro bruto imutável e um mutável.
 
-<Listing number="20-1" caption="Creating raw pointers with the raw borrow operators">
+<Listing number="20-1" caption="Criação de ponteiros brutos com os operadores de empréstimo bruto">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-01/src/main.rs:here}}
@@ -102,27 +110,28 @@ Listing 20-1 shows how to create an immutable and a mutable raw pointer.
 
 </Listing>
 
-Notice that we don’t include the `unsafe` keyword in this code. We can create
-raw pointers in safe code; we just can’t dereference raw pointers outside an
-unsafe block, as you’ll see in a bit.
+Observe que não incluímos a palavra-chave `unsafe` nesse código. Podemos criar
+ponteiros brutos em código seguro, só não podemos desreferenciá-los fora de um
+bloco inseguro, como você verá em breve.
 
-We’ve created raw pointers by using the raw borrow operators: `&raw const num`
-creates a `*const i32` immutable raw pointer, and `&raw mut num` creates a `*mut
-i32` mutable raw pointer. Because we created them directly from a local
-variable, we know these particular raw pointers are valid, but we can’t make
-that assumption about just any raw pointer.
+Criamos ponteiros brutos usando os operadores de empréstimo bruto. A expressão
+`&raw const num` cria um ponteiro bruto imutável `*const i32`, e `&raw mut num`
+cria um ponteiro bruto mutável `*mut
+i32`. Como os criamos diretamente a partir de uma variável local, sabemos que
+esses ponteiros brutos específicos são válidos, mas não podemos fazer essa
+suposição a respeito de qualquer ponteiro bruto.
 
-To demonstrate this, next we’ll create a raw pointer whose validity we can’t be
-so certain of, using the keyword `as` to cast a value instead of using the raw
-borrow operator. Listing 20-2 shows how to create a raw pointer to an arbitrary
-location in memory. Trying to use arbitrary memory is undefined: There might be
-data at that address or there might not, the compiler might optimize the code
-so that there is no memory access, or the program might terminate with a
-segmentation fault. Usually, there is no good reason to write code like this,
-especially in cases where you can use a raw borrow operator instead, but it is
-possible.
+Para demonstrar isso, a seguir criaremos um ponteiro bruto de cuja validade não
+podemos ter tanta certeza, usando a palavra-chave `as` para converter um valor
+em vez de usar o operador de empréstimo bruto. A Listagem 20-2 mostra como criar
+um ponteiro bruto para um local arbitrário na memória. Tentar usar memória
+arbitrária tem comportamento indefinido. Pode haver dados naquele endereço ou
+não, o compilador pode otimizar o código de modo que não haja acesso à memória
+ou o programa pode terminar com uma falha de segmentação. Em geral, não há um
+bom motivo para escrever código assim, especialmente nos casos em que se pode
+usar um operador de empréstimo bruto em seu lugar, mas é possível.
 
-<Listing number="20-2" caption="Creating a raw pointer to an arbitrary memory address">
+<Listing number="20-2" caption="Criação de um ponteiro bruto para um endereço de memória arbitrário">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-02/src/main.rs:here}}
@@ -130,11 +139,12 @@ possible.
 
 </Listing>
 
-Recall that we can create raw pointers in safe code, but we can’t dereference
-raw pointers and read the data being pointed to. In Listing 20-3, we use the
-dereference operator `*` on a raw pointer that requires an `unsafe` block.
+Lembre-se de que podemos criar ponteiros brutos em código seguro, mas não
+podemos desreferenciá-los e ler os dados para os quais apontam. Na Listagem
+20-3, usamos o operador de desreferenciação `*` em um ponteiro bruto, o que
+exige um bloco `unsafe`.
 
-<Listing number="20-3" caption="Dereferencing raw pointers within an `unsafe` block">
+<Listing number="20-3" caption="Desreferenciação de ponteiros brutos dentro de um bloco `unsafe`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-03/src/main.rs:here}}
@@ -142,70 +152,71 @@ dereference operator `*` on a raw pointer that requires an `unsafe` block.
 
 </Listing>
 
-Creating a pointer does no harm; it’s only when we try to access the value that
-it points at that we might end up dealing with an invalid value.
+Criar um ponteiro não causa nenhum dano. É só quando tentamos acessar o valor
+para o qual ele aponta que podemos acabar lidando com um valor inválido.
 
-Note also that in Listings 20-1 and 20-3, we created `*const i32` and `*mut
-i32` raw pointers that both pointed to the same memory location, where `num` is
-stored. If we instead tried to create an immutable and a mutable reference to
-`num`, the code would not have compiled because Rust’s ownership rules don’t
-allow a mutable reference at the same time as any immutable references. With
-raw pointers, we can create a mutable pointer and an immutable pointer to the
-same location and change data through the mutable pointer, potentially creating
-a data race. Be careful!
+Observe também que, nas Listagens 20-1 e 20-3, criamos ponteiros brutos
+`*const i32` e `*mut
+i32` que apontavam ambos para o mesmo local de memória, onde `num` está
+armazenado. Se, em vez disso, tentássemos criar uma referência imutável e uma
+mutável a `num`, o código não teria compilado porque as regras de ownership do
+Rust não permitem uma referência mutável ao mesmo tempo que quaisquer
+referências imutáveis. Com ponteiros brutos, podemos criar um ponteiro mutável e
+um ponteiro imutável para o mesmo local e alterar dados por meio do ponteiro
+mutável, potencialmente criando uma condição de corrida de dados. Tenha cuidado!
 
-With all of these dangers, why would you ever use raw pointers? One major use
-case is when interfacing with C code, as you’ll see in the next section.
-Another case is when building up safe abstractions that the borrow checker
-doesn’t understand. We’ll introduce unsafe functions and then look at an
-example of a safe abstraction that uses unsafe code.
+Com todos esses perigos, por que você usaria ponteiros brutos? Um caso de uso
+importante é a interação com código C, como você verá na próxima seção. Outro
+caso é a construção de abstrações seguras que o verificador de empréstimos não
+entende. Apresentaremos as funções inseguras e depois examinaremos um exemplo de
+abstração segura que usa código inseguro.
 
-### Calling an Unsafe Function or Method
+### Chamada de uma função ou de um método inseguro
 
-The second type of operation you can perform in an unsafe block is calling
-unsafe functions. Unsafe functions and methods look exactly like regular
-functions and methods, but they have an extra `unsafe` before the rest of the
-definition. The `unsafe` keyword in this context indicates the function has
-requirements we need to uphold when we call this function, because Rust can’t
-guarantee we’ve met these requirements. By calling an unsafe function within an
-`unsafe` block, we’re saying that we’ve read this function’s documentation and
-we take responsibility for upholding the function’s contracts.
+O segundo tipo de operação que você pode realizar em um bloco inseguro é chamar
+funções inseguras. Funções e métodos inseguros têm exatamente a mesma aparência
+de funções e métodos normais, mas têm um `unsafe` extra antes do restante da
+definição. A palavra-chave `unsafe` nesse contexto indica que a função tem
+requisitos que precisamos cumprir ao chamá-la, pois o Rust não pode garantir que
+atendemos a esses requisitos. Ao chamar uma função insegura dentro de um bloco
+`unsafe`, estamos dizendo que lemos a documentação dessa função e assumimos a
+responsabilidade de cumprir os contratos dela.
 
-Here is an unsafe function named `dangerous` that doesn’t do anything in its
-body:
+Aqui está uma função insegura chamada `dangerous` que não faz nada em seu corpo:
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/no-listing-01-unsafe-fn/src/main.rs:here}}
 ```
 
-We must call the `dangerous` function within a separate `unsafe` block. If we
-try to call `dangerous` without the `unsafe` block, we’ll get an error:
+Precisamos chamar a função `dangerous` dentro de um bloco `unsafe` separado. Se
+tentarmos chamar `dangerous` sem o bloco `unsafe`, obteremos um erro:
 
 ```console
 {{#include ../listings/ch20-advanced-features/output-only-01-missing-unsafe/output.txt}}
 ```
 
-With the `unsafe` block, we’re asserting to Rust that we’ve read the function’s
-documentation, we understand how to use it properly, and we’ve verified that
-we’re fulfilling the contract of the function.
+Com o bloco `unsafe`, estamos afirmando ao Rust que lemos a documentação da
+função, entendemos como usá-la corretamente e verificamos que estamos cumprindo
+o contrato da função.
 
-To perform unsafe operations in the body of an `unsafe` function, you still
-need to use an `unsafe` block, just as within a regular function, and the
-compiler will warn you if you forget. This helps us keep `unsafe` blocks as
-small as possible, as unsafe operations may not be needed across the whole
-function body.
+Para realizar operações inseguras no corpo de uma função `unsafe`, você ainda
+precisa usar um bloco `unsafe`, assim como em uma função normal, e o compilador
+avisará se você se esquecer. Isso nos ajuda a manter os blocos `unsafe` tão
+pequenos quanto possível, pois as operações inseguras podem não ser necessárias
+em todo o corpo da função.
 
-#### Creating a Safe Abstraction over Unsafe Code
+#### Criação de uma abstração segura sobre código inseguro
 
-Just because a function contains unsafe code doesn’t mean we need to mark the
-entire function as unsafe. In fact, wrapping unsafe code in a safe function is
-a common abstraction. As an example, let’s study the `split_at_mut` function
-from the standard library, which requires some unsafe code. We’ll explore how
-we might implement it. This safe method is defined on mutable slices: It takes
-one slice and makes it two by splitting the slice at the index given as an
-argument. Listing 20-4 shows how to use `split_at_mut`.
+O simples fato de uma função conter código inseguro não significa que precisamos
+marcar a função inteira como insegura. Na verdade, envolver código inseguro em
+uma função segura é uma abstração comum. Como exemplo, vamos estudar a função
+`split_at_mut` da biblioteca padrão, que exige um pouco de código inseguro.
+Exploraremos como poderíamos implementá-la. Esse método seguro é definido em
+slices mutáveis. Ele recebe um slice e o transforma em dois, dividindo o slice
+no índice fornecido como argumento. A Listagem 20-4 mostra como usar
+`split_at_mut`.
 
-<Listing number="20-4" caption="Using the safe `split_at_mut` function">
+<Listing number="20-4" caption="Uso da função segura `split_at_mut`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-04/src/main.rs:here}}
@@ -213,12 +224,12 @@ argument. Listing 20-4 shows how to use `split_at_mut`.
 
 </Listing>
 
-We can’t implement this function using only safe Rust. An attempt might look
-something like Listing 20-5, which won’t compile. For simplicity, we’ll
-implement `split_at_mut` as a function rather than a method and only for slices
-of `i32` values rather than for a generic type `T`.
+Não podemos implementar essa função usando apenas Rust seguro. Uma tentativa
+poderia se parecer com a Listagem 20-5, que não compilará. Por simplicidade,
+implementaremos `split_at_mut` como uma função em vez de um método e apenas para
+slices de valores `i32` em vez de para um tipo genérico `T`.
 
-<Listing number="20-5" caption="An attempted implementation of `split_at_mut` using only safe Rust">
+<Listing number="20-5" caption="Uma tentativa de implementação de `split_at_mut` usando apenas Rust seguro">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-05/src/main.rs:here}}
@@ -226,32 +237,34 @@ of `i32` values rather than for a generic type `T`.
 
 </Listing>
 
-This function first gets the total length of the slice. Then, it asserts that
-the index given as a parameter is within the slice by checking whether it’s
-less than or equal to the length. The assertion means that if we pass an index
-that is greater than the length to split the slice at, the function will panic
-before it attempts to use that index.
+Essa função primeiro obtém o comprimento total do slice. Em seguida, faz uma
+asserção de que o índice fornecido como parâmetro está dentro do slice,
+verificando se é menor ou igual ao comprimento. A asserção significa que, se
+passarmos um índice maior que o comprimento como ponto de divisão do slice, a
+função entrará em pânico antes de tentar usar esse índice.
 
-Then, we return two mutable slices in a tuple: one from the start of the
-original slice to the `mid` index and another from `mid` to the end of the
-slice.
+Em seguida, retornamos dois slices mutáveis em uma tupla, um do início do slice
+original até o índice `mid` e outro de `mid` até o fim do slice.
 
-When we try to compile the code in Listing 20-5, we’ll get an error:
+Quando tentarmos compilar o código da Listagem 20-5, obteremos um erro:
 
 ```console
 {{#include ../listings/ch20-advanced-features/listing-20-05/output.txt}}
 ```
 
-Rust’s borrow checker can’t understand that we’re borrowing different parts of
-the slice; it only knows that we’re borrowing from the same slice twice.
-Borrowing different parts of a slice is fundamentally okay because the two
-slices aren’t overlapping, but Rust isn’t smart enough to know this. When we
-know code is okay, but Rust doesn’t, it’s time to reach for unsafe code.
+O verificador de empréstimos do Rust não consegue entender que estamos tomando
+emprestadas partes diferentes do slice. Ele só sabe que estamos tomando
+emprestado do mesmo slice duas vezes. Em princípio, não há problema em tomar
+emprestadas partes diferentes de um slice porque os dois slices não se
+sobrepõem, mas o Rust não é inteligente o suficiente para saber disso. Quando
+sabemos que o código está correto, mas o Rust não sabe, é hora de recorrer a
+código inseguro.
 
-Listing 20-6 shows how to use an `unsafe` block, a raw pointer, and some calls
-to unsafe functions to make the implementation of `split_at_mut` work.
+A Listagem 20-6 mostra como usar um bloco `unsafe`, um ponteiro bruto e algumas
+chamadas a funções inseguras para fazer a implementação de `split_at_mut`
+funcionar.
 
-<Listing number="20-6" caption="Using unsafe code in the implementation of the `split_at_mut` function">
+<Listing number="20-6" caption="Uso de código inseguro na implementação da função `split_at_mut`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-06/src/main.rs:here}}
@@ -259,42 +272,43 @@ to unsafe functions to make the implementation of `split_at_mut` work.
 
 </Listing>
 
-Recall from [“The Slice Type”][the-slice-type]<!-- ignore --> section in
-Chapter 4 that a slice is a pointer to some data and the length of the slice.
-We use the `len` method to get the length of a slice and the `as_mut_ptr`
-method to access the raw pointer of a slice. In this case, because we have a
-mutable slice to `i32` values, `as_mut_ptr` returns a raw pointer with the type
-`*mut i32`, which we’ve stored in the variable `ptr`.
+Lembre-se de que, como vimos na seção [“O tipo
+slice”][the-slice-type]<!-- ignore --> do Capítulo 4, um slice é um ponteiro
+para alguns dados e o comprimento do slice. Usamos o método `len` para obter o
+comprimento de um slice e o método `as_mut_ptr` para acessar o ponteiro bruto de
+um slice. Neste caso, como temos um slice mutável de valores `i32`, `as_mut_ptr`
+retorna um ponteiro bruto do tipo `*mut i32`, que armazenamos na variável `ptr`.
 
-We keep the assertion that the `mid` index is within the slice. Then, we get to
-the unsafe code: The `slice::from_raw_parts_mut` function takes a raw pointer
-and a length, and it creates a slice. We use this function to create a slice
-that starts from `ptr` and is `mid` items long. Then, we call the `add` method
-on `ptr` with `mid` as an argument to get a raw pointer that starts at `mid`,
-and we create a slice using that pointer and the remaining number of items
-after `mid` as the length.
+Mantemos a asserção de que o índice `mid` está dentro do slice. Em seguida,
+chegamos ao código inseguro. A função `slice::from_raw_parts_mut` recebe um
+ponteiro bruto e um comprimento e cria um slice. Usamos essa função para criar
+um slice que começa em `ptr` e tem comprimento de `mid` itens. Depois, chamamos
+o método `add` em `ptr` com `mid` como argumento para obter um ponteiro bruto
+que começa em `mid` e criamos um slice usando esse ponteiro e o número de itens
+restantes depois de `mid` como comprimento.
 
-The function `slice::from_raw_parts_mut` is unsafe because it takes a raw
-pointer and must trust that this pointer is valid. The `add` method on raw
-pointers is also unsafe because it must trust that the offset location is also
-a valid pointer. Therefore, we had to put an `unsafe` block around our calls to
-`slice::from_raw_parts_mut` and `add` so that we could call them. By looking at
-the code and by adding the assertion that `mid` must be less than or equal to
-`len`, we can tell that all the raw pointers used within the `unsafe` block
-will be valid pointers to data within the slice. This is an acceptable and
-appropriate use of `unsafe`.
+A função `slice::from_raw_parts_mut` é insegura porque recebe um ponteiro bruto
+e precisa confiar que esse ponteiro seja válido. O método `add` em ponteiros
+brutos também é inseguro porque precisa confiar que a posição resultante do
+deslocamento também seja um ponteiro válido. Portanto, tivemos de colocar um
+bloco `unsafe` em torno das chamadas a `slice::from_raw_parts_mut` e `add` para
+podermos fazê-las. Examinando o código e adicionando a asserção de que `mid`
+deve ser menor ou igual a `len`, podemos determinar que todos os ponteiros
+brutos usados dentro do bloco `unsafe` serão ponteiros válidos para dados dentro
+do slice. Esse é um uso aceitável e apropriado de `unsafe`.
 
-Note that we don’t need to mark the resultant `split_at_mut` function as
-`unsafe`, and we can call this function from safe Rust. We’ve created a safe
-abstraction to the unsafe code with an implementation of the function that uses
-`unsafe` code in a safe way, because it creates only valid pointers from the
-data this function has access to.
+Observe que não precisamos marcar a função `split_at_mut` resultante como
+`unsafe` e podemos chamar essa função a partir de Rust seguro. Criamos uma
+abstração segura para o código inseguro com uma implementação da função que usa
+código `unsafe` de maneira segura, pois cria apenas ponteiros válidos a partir
+dos dados aos quais essa função tem acesso.
 
-In contrast, the use of `slice::from_raw_parts_mut` in Listing 20-7 would
-likely crash when the slice is used. This code takes an arbitrary memory
-location and creates a slice 10,000 items long.
+Em contrapartida, o uso de `slice::from_raw_parts_mut` na Listagem 20-7
+provavelmente provocaria uma falha do programa quando o slice fosse usado. Esse
+código pega um local de memória arbitrário e cria um slice com comprimento de
+10.000 itens.
 
-<Listing number="20-7" caption="Creating a slice from an arbitrary memory location">
+<Listing number="20-7" caption="Criação de um slice a partir de um local de memória arbitrário">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-07/src/main.rs:here}}
@@ -302,26 +316,26 @@ location and creates a slice 10,000 items long.
 
 </Listing>
 
-We don’t own the memory at this arbitrary location, and there is no guarantee
-that the slice this code creates contains valid `i32` values. Attempting to use
-`values` as though it’s a valid slice results in undefined behavior.
+Não temos o ownership da memória nesse local arbitrário, e não há garantia de
+que o slice que esse código cria contenha valores `i32` válidos. Tentar usar
+`values` como se fosse um slice válido resulta em comportamento indefinido.
 
-#### Using `extern` Functions to Call External Code
+#### Uso de funções `extern` para chamar código externo
 
-Sometimes your Rust code might need to interact with code written in another
-language. For this, Rust has the keyword `extern` that facilitates the creation
-and use of a _Foreign Function Interface (FFI)_, which is a way for a
-programming language to define functions and enable a different (foreign)
-programming language to call those functions.
+Às vezes, seu código Rust pode precisar interagir com código escrito em outra
+linguagem. Para isso, o Rust tem a palavra-chave `extern`, que facilita a
+criação e o uso de uma _interface de funções externas (FFI)_, uma maneira de uma
+linguagem de programação definir funções e permitir que uma linguagem de
+programação diferente (externa) chame essas funções.
 
-Listing 20-8 demonstrates how to set up an integration with the `abs` function
-from the C standard library. Functions declared within `extern` blocks are
-generally unsafe to call from Rust code, so `extern` blocks must also be marked
-`unsafe`. The reason is that other languages don’t enforce Rust’s rules and
-guarantees, and Rust can’t check them, so responsibility falls on the
-programmer to ensure safety.
+A Listagem 20-8 demonstra como configurar uma integração com a função `abs` da
+biblioteca padrão de C. Em geral, é inseguro chamar funções declaradas dentro de
+blocos `extern` a partir de código Rust, portanto os blocos `extern` também
+devem ser marcados como `unsafe`. O motivo é que as outras linguagens não impõem
+as regras e garantias do Rust, e o Rust não pode verificá-las, portanto cabe ao
+programador garantir a segurança.
 
-<Listing number="20-8" file-name="src/main.rs" caption="Declaring and calling an `extern` function defined in another language">
+<Listing number="20-8" file-name="src/main.rs" caption="Declaração e chamada de uma função `extern` definida em outra linguagem">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-08/src/main.rs}}
@@ -329,22 +343,23 @@ programmer to ensure safety.
 
 </Listing>
 
-Within the `unsafe extern "C"` block, we list the names and signatures of
-external functions from another language we want to call. The `"C"` part
-defines which _application binary interface (ABI)_ the external function uses:
-The ABI defines how to call the function at the assembly level. The `"C"` ABI
-is the most common and follows the C programming language’s ABI. Information
-about all the ABIs Rust supports is available in [the Rust Reference][ABI].
+Dentro do bloco `unsafe extern "C"`, listamos os nomes e as assinaturas das
+funções externas de outra linguagem que queremos chamar. A parte `"C"` define
+qual _interface binária de aplicação (ABI)_ a função externa usa. A ABI define
+como chamar a função no nível da linguagem assembly. A ABI `"C"` é a mais comum
+e segue a ABI da linguagem de programação C. Há informações sobre todas as ABIs
+às quais o Rust dá suporte na [Rust Reference][ABI].
 
-Every item declared within an `unsafe extern` block is implicitly unsafe.
-However, some FFI functions *are* safe to call. For example, the `abs` function
-from C’s standard library does not have any memory safety considerations, and we
-know it can be called with any `i32`. In cases like this, we can use the `safe`
-keyword to say that this specific function is safe to call even though it is in
-an `unsafe extern` block. Once we make that change, calling it no longer
-requires an `unsafe` block, as shown in Listing 20-9.
+Todo item declarado dentro de um bloco `unsafe extern` é implicitamente
+inseguro. No entanto, algumas funções de FFI *são* seguras de chamar. Por
+exemplo, a função `abs` da biblioteca padrão de C não apresenta nenhuma questão
+de segurança de memória e sabemos que pode ser chamada com qualquer `i32`. Em
+casos como esse, podemos usar a palavra-chave `safe` para dizer que é seguro
+chamar essa função específica mesmo que ela esteja em um bloco `unsafe extern`.
+Depois dessa alteração, chamá-la já não exige um bloco `unsafe`, como mostra a
+Listagem 20-9.
 
-<Listing number="20-9" file-name="src/main.rs" caption="Explicitly marking a function as `safe` within an `unsafe extern` block and calling it safely">
+<Listing number="20-9" file-name="src/main.rs" caption="Marcação explícita de uma função como `safe` dentro de um bloco `unsafe extern` e chamada segura dessa função">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-09/src/main.rs}}
@@ -352,28 +367,31 @@ requires an `unsafe` block, as shown in Listing 20-9.
 
 </Listing>
 
-Marking a function as `safe` does not inherently make it safe! Instead, it is
-like a promise you are making to Rust that it is safe. It is still your
-responsibility to make sure that promise is kept!
+Marcar uma função como `safe` não a torna inerentemente segura! É como uma
+promessa que você faz ao Rust de que ela é segura. Continua sendo sua
+responsabilidade garantir o cumprimento dessa promessa!
 
-#### Calling Rust Functions from Other Languages
+#### Chamada de funções Rust a partir de outras linguagens
 
-We can also use `extern` to create an interface that allows other languages to
-call Rust functions. Instead of creating a whole `extern` block, we add the
-`extern` keyword and specify the ABI to use just before the `fn` keyword for
-the relevant function. We also need to add an `#[unsafe(no_mangle)]` annotation
-to tell the Rust compiler not to mangle the name of this function. _Mangling_
-is when a compiler changes the name we’ve given a function to a different name
-that contains more information for other parts of the compilation process to
-consume but is less human readable. Every programming language compiler mangles
-names slightly differently, so for a Rust function to be nameable by other
-languages, we must disable the Rust compiler’s name mangling. This is unsafe
-because there might be name collisions across libraries without the built-in
-mangling, so it is our responsibility to make sure the name we choose is safe
-to export without mangling.
+Também podemos usar `extern` para criar uma interface que permita a outras
+linguagens chamar funções Rust. Em vez de criar um bloco `extern` inteiro,
+adicionamos a palavra-chave `extern` e especificamos a ABI a usar logo antes da
+palavra-chave `fn` da função em questão. Também precisamos adicionar uma
+anotação `#[unsafe(no_mangle)]` para dizer ao compilador do Rust que não altere
+o nome dessa função. O _mangling_ ocorre quando um compilador troca o nome que
+demos a uma função por outro que contém mais informações para uso em outras
+partes do processo de compilação, mas é menos legível para as pessoas. O
+compilador de cada linguagem de programação transforma os nomes de maneira
+ligeiramente diferente, portanto, para que outras linguagens possam se referir a
+uma função Rust pelo nome, precisamos desativar a transformação de nomes do
+compilador do Rust. Isso é inseguro porque pode haver colisões de nomes entre
+bibliotecas sem a transformação de nomes integrada, portanto é nossa
+responsabilidade garantir que seja seguro exportar o nome que escolhemos sem
+transformá-lo.
 
-In the following example, we make the `call_from_c` function accessible from C
-code, after it’s compiled to a shared library and linked from C:
+No exemplo a seguir, tornamos a função `call_from_c` acessível a partir de
+código C, depois de compilá-la em uma biblioteca compartilhada e vinculá-la a
+partir de C:
 
 ```
 #[unsafe(no_mangle)]
@@ -382,21 +400,20 @@ pub extern "C" fn call_from_c() {
 }
 ```
 
-This usage of `extern` requires `unsafe` only in the attribute, not on the
-`extern` block.
+Esse uso de `extern` exige `unsafe` apenas no atributo, e não no bloco `extern`.
 
-### Accessing or Modifying a Mutable Static Variable
+### Acesso ou modificação de uma variável estática mutável
 
-In this book, we’ve not yet talked about global variables, which Rust does
-support but which can be problematic with Rust’s ownership rules. If two
-threads are accessing the same mutable global variable, it can cause a data
-race.
+Neste livro, ainda não falamos sobre variáveis globais, que o Rust de fato
+admite, mas que podem ser problemáticas com as regras de ownership do Rust. Se
+duas threads estiverem acessando a mesma variável global mutável, isso pode
+causar uma condição de corrida de dados.
 
-In Rust, global variables are called _static_ variables. Listing 20-10 shows an
-example declaration and use of a static variable with a string slice as a
-value.
+Em Rust, as variáveis globais são chamadas de variáveis _estáticas_. A Listagem
+20-10 mostra um exemplo de declaração e uso de uma variável estática com um
+slice de string como valor.
 
-<Listing number="20-10" file-name="src/main.rs" caption="Defining and using an immutable static variable">
+<Listing number="20-10" file-name="src/main.rs" caption="Definição e uso de uma variável estática imutável">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-10/src/main.rs}}
@@ -404,22 +421,23 @@ value.
 
 </Listing>
 
-Static variables are similar to constants, which we discussed in the
-[“Declaring Constants”][constants]<!-- ignore --> section in Chapter 3. The
-names of static variables are in `SCREAMING_SNAKE_CASE` by convention. Static
-variables can only store references with the `'static` lifetime, which means
-the Rust compiler can figure out the lifetime and we aren’t required to
-annotate it explicitly. Accessing an immutable static variable is safe.
+As variáveis estáticas são semelhantes às constantes, que discutimos na seção
+[“Declaração de constantes”][constants]<!-- ignore --> do Capítulo 3. Por
+convenção, os nomes das variáveis estáticas seguem o formato
+`SCREAMING_SNAKE_CASE`. As variáveis estáticas só podem armazenar referências
+com o lifetime `'static`, o que significa que o compilador do Rust pode
+determinar o lifetime e não precisamos anotá-lo explicitamente. É seguro acessar
+uma variável estática imutável.
 
-A subtle difference between constants and immutable static variables is that
-values in a static variable have a fixed address in memory. Using the value
-will always access the same data. Constants, on the other hand, are allowed to
-duplicate their data whenever they’re used. Another difference is that static
-variables can be mutable. Accessing and modifying mutable static variables is
-_unsafe_. Listing 20-11 shows how to declare, access, and modify a mutable
-static variable named `COUNTER`.
+Uma diferença sutil entre constantes e variáveis estáticas imutáveis é que os
+valores em uma variável estática têm um endereço fixo na memória. Usar o valor
+sempre acessará os mesmos dados. Já as constantes podem duplicar seus dados
+sempre que são usadas. Outra diferença é que variáveis estáticas podem ser
+mutáveis. Acessar e modificar variáveis estáticas mutáveis é _inseguro_. A
+Listagem 20-11 mostra como declarar, acessar e modificar uma variável estática
+mutável chamada `COUNTER`.
 
-<Listing number="20-11" file-name="src/main.rs" caption="Reading from or writing to a mutable static variable is unsafe.">
+<Listing number="20-11" file-name="src/main.rs" caption="Ler uma variável estática mutável ou escrever nela é inseguro.">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-11/src/main.rs}}
@@ -427,46 +445,48 @@ static variable named `COUNTER`.
 
 </Listing>
 
-As with regular variables, we specify mutability using the `mut` keyword. Any
-code that reads or writes from `COUNTER` must be within an `unsafe` block. The
-code in Listing 20-11 compiles and prints `COUNTER: 3` as we would expect
-because it’s single threaded. Having multiple threads access `COUNTER` would
-likely result in data races, so it is undefined behavior. Therefore, we need to
-mark the entire function as `unsafe` and document the safety limitation so that
-anyone calling the function knows what they are and are not allowed to do
-safely.
+Assim como nas variáveis normais, especificamos a mutabilidade usando a
+palavra-chave `mut`. Qualquer código que leia `COUNTER` ou escreva nela deve
+estar dentro de um bloco `unsafe`. O código da Listagem 20-11 compila e imprime
+`COUNTER: 3` como esperaríamos, pois usa uma única thread. Fazer várias threads
+acessarem `COUNTER` provavelmente resultaria em condições de corrida de dados,
+portanto é um comportamento indefinido. Assim, precisamos marcar a função
+inteira como `unsafe` e documentar a limitação de segurança para que qualquer
+pessoa que chamar a função saiba o que pode e o que não pode fazer com
+segurança.
 
-Whenever we write an unsafe function, it is idiomatic to write a comment
-starting with `SAFETY` and explaining what the caller needs to do to call the
-function safely. Likewise, whenever we perform an unsafe operation, it is
-idiomatic to write a comment starting with `SAFETY` to explain how the safety
-rules are upheld.
+Sempre que escrevemos uma função insegura, é idiomático escrever um comentário
+que comece com `SAFETY` e explique o que quem chama a função precisa fazer para
+chamá-la com segurança. Da mesma forma, sempre que realizamos uma operação
+insegura, é idiomático escrever um comentário que comece com `SAFETY` para
+explicar como as regras de segurança são respeitadas.
 
-Additionally, the compiler will deny by default any attempt to create
-references to a mutable static variable through a compiler lint. You must
-either explicitly opt out of that lint’s protections by adding an
-`#[allow(static_mut_refs)]` annotation or access the mutable static variable
-via a raw pointer created with one of the raw borrow operators. That includes
-cases where the reference is created invisibly, as when it is used in the
-`println!` in this code listing. Requiring references to static mutable
-variables to be created via raw pointers helps make the safety requirements for
-using them more obvious.
+Além disso, por meio de um lint, o compilador rejeitará por padrão qualquer
+tentativa de criar referências a uma variável estática mutável. Você precisa
+abrir mão explicitamente das proteções desse lint adicionando uma anotação
+`#[allow(static_mut_refs)]` ou acessar a variável estática mutável por meio de
+um ponteiro bruto criado com um dos operadores de empréstimo bruto. Isso inclui
+os casos em que a referência é criada de forma invisível, como quando é usada no
+`println!` desta listagem de código. Exigir que as referências a variáveis
+estáticas mutáveis sejam criadas por meio de ponteiros brutos ajuda a tornar
+mais evidentes os requisitos de segurança para usá-las.
 
-With mutable data that is globally accessible, it’s difficult to ensure that
-there are no data races, which is why Rust considers mutable static variables
-to be unsafe. Where possible, it’s preferable to use the concurrency techniques
-and thread-safe smart pointers we discussed in Chapter 16 so that the compiler
-checks that data access from different threads is done safely.
+Com dados mutáveis acessíveis globalmente, é difícil garantir que não haja
+condições de corrida de dados, e é por isso que o Rust considera as variáveis
+estáticas mutáveis inseguras. Sempre que possível, é preferível usar as técnicas
+de concorrência e os ponteiros inteligentes seguros para uso entre threads que
+discutimos no Capítulo 16 para que o compilador verifique se o acesso aos dados
+a partir de threads diferentes é feito com segurança.
 
-### Implementing an Unsafe Trait
+### Implementação de uma trait insegura
 
-We can use `unsafe` to implement an unsafe trait. A trait is unsafe when at
-least one of its methods has some invariant that the compiler can’t verify. We
-declare that a trait is `unsafe` by adding the `unsafe` keyword before `trait`
-and marking the implementation of the trait as `unsafe` too, as shown in
-Listing 20-12.
+Podemos usar `unsafe` para implementar uma trait insegura. Uma trait é insegura
+quando pelo menos um de seus métodos tem alguma invariante que o compilador não
+consegue verificar. Declaramos que uma trait é `unsafe` adicionando a
+palavra-chave `unsafe` antes de `trait` e marcando a implementação da trait
+também como `unsafe`, como mostra a Listagem 20-12.
 
-<Listing number="20-12" caption="Defining and implementing an unsafe trait">
+<Listing number="20-12" caption="Definição e implementação de uma trait insegura">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-12/src/main.rs:here}}
@@ -474,91 +494,97 @@ Listing 20-12.
 
 </Listing>
 
-By using `unsafe impl`, we’re promising that we’ll uphold the invariants that
-the compiler can’t verify.
+Ao usar `unsafe impl`, prometemos manter as invariantes que o compilador não
+consegue verificar.
 
-As an example, recall the `Send` and `Sync` marker traits we discussed in the
-[“Extensible Concurrency with `Send` and `Sync`”][send-and-sync]<!-- ignore -->
-section in Chapter 16: The compiler implements these traits automatically if
-our types are composed entirely of other types that implement `Send` and
-`Sync`. If we implement a type that contains a type that does not implement
-`Send` or `Sync`, such as raw pointers, and we want to mark that type as `Send`
-or `Sync`, we must use `unsafe`. Rust can’t verify that our type upholds the
-guarantees that it can be safely sent across threads or accessed from multiple
-threads; therefore, we need to do those checks manually and indicate as such
-with `unsafe`.
+Como exemplo, lembre-se das traits marcadoras `Send` e `Sync` que discutimos na
+seção [“Concorrência extensível com `Send` e
+`Sync`”][send-and-sync]<!-- ignore --> do Capítulo 16. O compilador implementa
+essas traits automaticamente se nossos tipos forem compostos inteiramente de
+outros tipos que implementam `Send` e `Sync`. Se implementarmos um tipo que
+contenha um tipo que não implementa `Send` ou `Sync`, como ponteiros brutos, e
+quisermos marcar esse tipo como `Send` ou `Sync`, precisaremos usar `unsafe`. O
+Rust não pode verificar se nosso tipo mantém as garantias de que pode ser
+enviado entre threads ou acessado a partir de várias threads com segurança,
+portanto precisamos fazer essas verificações manualmente e indicar isso com
+`unsafe`.
 
-### Accessing Fields of a Union
+### Acesso aos campos de uma união
 
-The final action that works only with `unsafe` is accessing fields of a union.
-A *union* is similar to a `struct`, but only one declared field is used in a
-particular instance at one time. Unions are primarily used to interface with
-unions in C code. Accessing union fields is unsafe because Rust can’t guarantee
-the type of the data currently being stored in the union instance. You can
-learn more about unions in [the Rust Reference][unions].
+A última ação que funciona apenas com `unsafe` é acessar campos de uma união.
+Uma *união* é semelhante a uma `struct`, mas apenas um campo declarado é usado
+por vez em determinada instância. As uniões são usadas principalmente para
+interagir com uniões em código C. Acessar campos de uma união é inseguro porque
+o Rust não pode garantir o tipo dos dados armazenados no momento na instância da
+união. Você pode aprender mais sobre uniões na [Rust Reference][unions].
 
-### Using Miri to Check Unsafe Code
+### Uso do Miri para verificar código inseguro
 
-When writing unsafe code, you might want to check that what you have written
-actually is safe and correct. One of the best ways to do that is to use Miri,
-an official Rust tool for detecting undefined behavior. Whereas the borrow
-checker is a _static_ tool that works at compile time, Miri is a _dynamic_
-tool that works at runtime. It checks your code by running your program, or
-its test suite, and detecting when you violate the rules it understands about
-how Rust should work.
+Ao escrever código inseguro, talvez você queira verificar se o que escreveu é de
+fato seguro e correto. Uma das melhores maneiras de fazer isso é usar o Miri,
+uma ferramenta oficial do Rust para detectar comportamento indefinido. Enquanto
+o verificador de empréstimos é uma ferramenta _estática_ que funciona em tempo
+de compilação, o Miri é uma ferramenta _dinâmica_ que funciona em tempo de
+execução. Ele verifica seu código executando seu programa ou sua suíte de testes
+e detectando quando você viola as regras que ele conhece sobre como o Rust deve
+funcionar.
 
-Using Miri requires a nightly build of Rust (which we talk about more in
-[Appendix G: How Rust is Made and “Nightly Rust”][nightly]<!-- ignore -->). You
-can install both a nightly version of Rust and the Miri tool by typing `rustup
-+nightly component add miri`. This does not change what version of Rust your
-project uses; it only adds the tool to your system so you can use it when you
-want to. You can run Miri on a project by typing `cargo +nightly miri run` or
-`cargo +nightly miri test`.
+Usar o Miri exige uma compilação nightly do Rust (sobre a qual falamos mais no
+[Apêndice G: Como o Rust é feito e o “Rust Nightly”][nightly]<!-- ignore -->).
+Você pode instalar tanto uma versão nightly do Rust quanto a ferramenta Miri
+digitando `rustup
++nightly component add miri`. Isso não muda a versão do Rust que seu projeto
+usa, apenas adiciona a ferramenta ao seu sistema para que você possa usá-la
+quando quiser. Você pode executar o Miri em um projeto digitando
+`cargo +nightly miri run` ou `cargo +nightly miri test`.
 
-For an example of how helpful this can be, consider what happens when we run it
-against Listing 20-7.
+Como exemplo de quanto isso pode ser útil, considere o que acontece quando o
+executamos na Listagem 20-7.
 
 ```console
 {{#include ../listings/ch20-advanced-features/listing-20-07/output.txt}}
 ```
 
-Miri correctly warns us that we’re casting an integer to a pointer, which might
-be a problem, but Miri can’t determine whether a problem exists because it
-doesn’t know how the pointer originated. Then, Miri returns an error where
-Listing 20-7 has undefined behavior because we have a dangling pointer. Thanks
-to Miri, we now know there is a risk of undefined behavior, and we can think
-about how to make the code safe. In some cases, Miri can even make
-recommendations about how to fix errors.
+O Miri nos avisa corretamente que estamos convertendo um inteiro em um ponteiro,
+o que pode ser um problema, mas não consegue determinar se há um problema porque
+não sabe como o ponteiro se originou. Em seguida, o Miri retorna um erro no
+ponto em que a Listagem 20-7 tem comportamento indefinido porque temos um
+ponteiro pendente. Graças ao Miri, agora sabemos que há risco de comportamento
+indefinido e podemos pensar em como tornar o código seguro. Em alguns casos, o
+Miri pode até fazer recomendações sobre como corrigir erros.
 
-Miri doesn’t catch everything you might get wrong when writing unsafe code.
-Miri is a dynamic analysis tool, so it only catches problems with code that
-actually gets run. That means you will need to use it in conjunction with good
-testing techniques to increase your confidence about the unsafe code you have
-written. Miri also does not cover every possible way your code can be unsound.
+O Miri não detecta tudo que você pode fazer de errado ao escrever código
+inseguro. O Miri é uma ferramenta de análise dinâmica, portanto só detecta
+problemas no código que de fato é executado. Isso significa que você precisará
+usá-lo em conjunto com boas técnicas de teste para aumentar sua confiança no
+código inseguro que escreveu. O Miri também não cobre todas as maneiras
+possíveis pelas quais seu código pode violar as garantias de segurança.
 
-Put another way: If Miri _does_ catch a problem, you know there’s a bug, but
-just because Miri _doesn’t_ catch a bug doesn’t mean there isn’t a problem. It
-can catch a lot, though. Try running it on the other examples of unsafe code in
-this chapter and see what it says!
+Em outras palavras, se o Miri _de fato_ detectar um problema, você sabe que há
+um bug, mas o simples fato de o Miri _não_ detectar um bug não significa que não
+haja um problema. Ainda assim, ele consegue detectar muita coisa. Experimente
+executá-lo nos outros exemplos de código inseguro deste capítulo e veja o que
+ele diz!
 
-You can learn more about Miri at [its GitHub repository][miri].
+Você pode aprender mais sobre o Miri em [seu repositório no GitHub][miri].
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="when-to-use-unsafe-code"></a>
 
-### Using Unsafe Code Correctly
+### Uso correto de código inseguro
 
-Using `unsafe` to use one of the five superpowers just discussed isn’t wrong or
-even frowned upon, but it is trickier to get `unsafe` code correct because the
-compiler can’t help uphold memory safety. When you have a reason to use
-`unsafe` code, you can do so, and having the explicit `unsafe` annotation makes
-it easier to track down the source of problems when they occur. Whenever you
-write unsafe code, you can use Miri to help you be more confident that the code
-you have written upholds Rust’s rules.
+Usar `unsafe` para recorrer a um dos cinco superpoderes que acabamos de discutir
+não é errado nem sequer malvisto, mas é mais complicado escrever código `unsafe`
+correto porque o compilador não pode ajudar a manter a segurança de memória.
+Quando você tem um motivo para usar código `unsafe`, pode fazê-lo, e ter a
+anotação explícita `unsafe` facilita localizar a origem dos problemas quando
+eles ocorrem. Sempre que escrever código inseguro, você pode usar o Miri para
+ter mais confiança de que o código que escreveu respeita as regras do Rust.
 
-For a much deeper exploration of how to work effectively with unsafe Rust, read
-Rust’s official guide for `unsafe`, [The Rustonomicon][nomicon].
+Para uma exploração muito mais aprofundada de como trabalhar de forma eficaz com
+Rust inseguro, leia o guia oficial do Rust para `unsafe`, [The
+Rustonomicon][nomicon].
 
 [dangling-references]: ch04-02-references-and-borrowing.html#dangling-references
 [ABI]: ../reference/items/external-blocks.html#abi
