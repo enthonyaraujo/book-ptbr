@@ -1,48 +1,51 @@
-# Generic Types, Traits, and Lifetimes
+# Tipos genéricos, traits e lifetimes
 
-Every programming language has tools for effectively handling the duplication
-of concepts. In Rust, one such tool is _generics_: abstract stand-ins for
-concrete types or other properties. We can express the behavior of generics or
-how they relate to other generics without knowing what will be in their place
-when compiling and running the code.
+Toda linguagem de programação tem ferramentas para lidar de maneira eficaz com a
+duplicação de conceitos. Em Rust, uma dessas ferramentas são os _genéricos_, que
+representam de forma abstrata tipos concretos ou outras propriedades. Podemos
+expressar o comportamento dos genéricos ou como se relacionam com outros
+genéricos sem saber o que ocupará seu lugar na compilação e na execução do
+código.
 
-Functions can take parameters of some generic type, instead of a concrete type
-like `i32` or `String`, in the same way they take parameters with unknown
-values to run the same code on multiple concrete values. In fact, we already
-used generics in Chapter 6 with `Option<T>`, in Chapter 8 with `Vec<T>` and
-`HashMap<K, V>`, and in Chapter 9 with `Result<T, E>`. In this chapter, you’ll
-explore how to define your own types, functions, and methods with generics!
+Funções podem receber parâmetros de algum tipo genérico, em vez de um tipo
+concreto como `i32` ou `String`, da mesma forma que recebem parâmetros com
+valores desconhecidos para executar o mesmo código com vários valores concretos.
+Na verdade, já usamos genéricos no Capítulo 6 com `Option<T>`, no Capítulo 8 com
+`Vec<T>` e `HashMap<K, V>` e no Capítulo 9 com `Result<T, E>`. Neste capítulo,
+você explorará como definir seus próprios tipos, funções e métodos com
+genéricos!
 
-First, we’ll review how to extract a function to reduce code duplication. We’ll
-then use the same technique to make a generic function from two functions that
-differ only in the types of their parameters. We’ll also explain how to use
-generic types in struct and enum definitions.
+Primeiro, vamos rever como extrair uma função para reduzir a duplicação de
+código. Em seguida, usaremos a mesma técnica para criar uma função genérica a
+partir de duas funções que diferem apenas nos tipos dos parâmetros. Também
+explicaremos como usar tipos genéricos nas definições de structs e enums.
 
-Then, you’ll learn how to use traits to define behavior in a generic way. You
-can combine traits with generic types to constrain a generic type to accept
-only those types that have a particular behavior, as opposed to just any type.
+Depois, você aprenderá a usar traits para definir comportamentos de forma
+genérica. Você pode combinar traits com tipos genéricos para restringir um tipo
+genérico de modo que aceite apenas tipos que tenham um comportamento específico,
+em vez de aceitar qualquer tipo.
 
-Finally, we’ll discuss _lifetimes_: a variety of generics that give the
-compiler information about how references relate to each other. Lifetimes allow
-us to give the compiler enough information about borrowed values so that it can
-ensure that references will be valid in more situations than it could without
-our help.
+Por fim, discutiremos os _lifetimes_, uma variedade de genéricos que fornece ao
+compilador informações sobre como as referências se relacionam entre si. Os
+lifetimes nos permitem dar ao compilador informações suficientes sobre valores
+emprestados para que ele possa garantir a validade das referências em mais
+situações do que conseguiria sem nossa ajuda.
 
-## Removing Duplication by Extracting a Function
+## Eliminação de duplicação por meio da extração de uma função
 
-Generics allow us to replace specific types with a placeholder that represents
-multiple types to remove code duplication. Before diving into generics syntax,
-let’s first look at how to remove duplication in a way that doesn’t involve
-generic types by extracting a function that replaces specific values with a
-placeholder that represents multiple values. Then, we’ll apply the same
-technique to extract a generic function! By looking at how to recognize
-duplicated code you can extract into a function, you’ll start to recognize
-duplicated code that can use generics.
+Os genéricos permitem substituir tipos específicos por um parâmetro que
+representa vários tipos para eliminar a duplicação de código. Antes de nos
+aprofundarmos na sintaxe dos genéricos, vamos primeiro ver como eliminar a
+duplicação sem envolver tipos genéricos, extraindo uma função que substitui
+valores específicos por um parâmetro que representa vários valores. Em seguida,
+aplicaremos a mesma técnica para extrair uma função genérica! Ao aprender a
+reconhecer código duplicado que pode extrair para uma função, você começará a
+reconhecer código duplicado que pode usar genéricos.
 
-We’ll begin with the short program in Listing 10-1 that finds the largest
-number in a list.
+Começaremos com o pequeno programa da Listagem 10-1, que encontra o maior número
+de uma lista.
 
-<Listing number="10-1" file-name="src/main.rs" caption="Finding the largest number in a list of numbers">
+<Listing number="10-1" file-name="src/main.rs" caption="Localização do maior número em uma lista de números">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-01/src/main.rs:here}}
@@ -50,20 +53,21 @@ number in a list.
 
 </Listing>
 
-We store a list of integers in the variable `number_list` and place a reference
-to the first number in the list in a variable named `largest`. We then iterate
-through all the numbers in the list, and if the current number is greater than
-the number stored in `largest`, we replace the reference in that variable.
-However, if the current number is less than or equal to the largest number seen
-so far, the variable doesn’t change, and the code moves on to the next number
-in the list. After considering all the numbers in the list, `largest` should
-refer to the largest number, which in this case is 100.
+Armazenamos uma lista de inteiros na variável `number_list` e colocamos uma
+referência ao primeiro número da lista em uma variável chamada `largest`. Em
+seguida, iteramos sobre todos os números da lista e, se o número atual for maior
+que o número armazenado em `largest`, substituímos a referência nessa variável.
+No entanto, se o número atual for menor ou igual ao maior número visto até
+agora, a variável não muda e o código passa ao próximo número da lista. Depois
+de considerarmos todos os números da lista, `largest` deve fazer referência ao
+maior número, que nesse caso é 100.
 
-We’ve now been tasked with finding the largest number in two different lists of
-numbers. To do so, we can choose to duplicate the code in Listing 10-1 and use
-the same logic at two different places in the program, as shown in Listing 10-2.
+Agora recebemos a tarefa de encontrar o maior número em duas listas diferentes
+de números. Para isso, podemos optar por duplicar o código da Listagem 10-1 e
+usar a mesma lógica em dois lugares diferentes do programa, como mostra a
+Listagem 10-2.
 
-<Listing number="10-2" file-name="src/main.rs" caption="Code to find the largest number in *two* lists of numbers">
+<Listing number="10-2" file-name="src/main.rs" caption="Código para encontrar o maior número em *duas* listas de números">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-02/src/main.rs}}
@@ -71,21 +75,21 @@ the same logic at two different places in the program, as shown in Listing 10-2.
 
 </Listing>
 
-Although this code works, duplicating code is tedious and error-prone. We also
-have to remember to update the code in multiple places when we want to change
-it.
+Embora esse código funcione, duplicar código é tedioso e propenso a erros.
+Também precisamos nos lembrar de atualizar o código em vários lugares quando
+quisermos alterá-lo.
 
-To eliminate this duplication, we’ll create an abstraction by defining a
-function that operates on any list of integers passed in as a parameter. This
-solution makes our code clearer and lets us express the concept of finding the
-largest number in a list abstractly.
+Para eliminar essa duplicação, criaremos uma abstração definindo uma função que
+opere sobre qualquer lista de inteiros passada como parâmetro. Essa solução
+torna nosso código mais claro e nos permite expressar de forma abstrata o
+conceito de encontrar o maior número de uma lista.
 
-In Listing 10-3, we extract the code that finds the largest number into a
-function named `largest`. Then, we call the function to find the largest number
-in the two lists from Listing 10-2. We could also use the function on any other
-list of `i32` values we might have in the future.
+Na Listagem 10-3, extraímos o código que encontra o maior número para uma função
+chamada `largest`. Em seguida, chamamos a função para encontrar o maior número
+nas duas listas da Listagem 10-2. Também poderíamos usar a função em qualquer
+outra lista de valores `i32` que viéssemos a ter no futuro.
 
-<Listing number="10-3" file-name="src/main.rs" caption="Abstracted code to find the largest number in two lists">
+<Listing number="10-3" file-name="src/main.rs" caption="Código abstraído para encontrar o maior número em duas listas">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-03/src/main.rs:here}}
@@ -93,23 +97,24 @@ list of `i32` values we might have in the future.
 
 </Listing>
 
-The `largest` function has a parameter called `list`, which represents any
-concrete slice of `i32` values we might pass into the function. As a result,
-when we call the function, the code runs on the specific values that we pass
-in.
+A função `largest` tem um parâmetro chamado `list`, que representa qualquer
+slice concreto de valores `i32` que possamos passar à função. Assim, quando
+chamamos a função, o código opera sobre os valores específicos que passamos.
 
-In summary, here are the steps we took to change the code from Listing 10-2 to
-Listing 10-3:
+Em resumo, estes foram os passos que seguimos para passar do código da Listagem
+10-2 ao da Listagem 10-3:
 
-1. Identify duplicate code.
-1. Extract the duplicate code into the body of the function, and specify the
-   inputs and return values of that code in the function signature.
-1. Update the two instances of duplicated code to call the function instead.
+1. Identificar o código duplicado.
+1. Extrair o código duplicado para o corpo da função e especificar as entradas e
+   os valores de retorno desse código na assinatura da função.
+1. Atualizar as duas ocorrências do código duplicado para que chamem a função em
+   seu lugar.
 
-Next, we’ll use these same steps with generics to reduce code duplication. In
-the same way that the function body can operate on an abstract `list` instead
-of specific values, generics allow code to operate on abstract types.
+A seguir, usaremos esses mesmos passos com genéricos para reduzir a duplicação
+de código. Da mesma forma que o corpo da função pode operar sobre uma `list`
+abstrata em vez de valores específicos, os genéricos permitem que o código opere
+sobre tipos abstratos.
 
-For example, say we had two functions: one that finds the largest item in a
-slice of `i32` values and one that finds the largest item in a slice of `char`
-values. How would we eliminate that duplication? Let’s find out!
+Por exemplo, digamos que tivéssemos duas funções, uma que encontra o maior item
+em um slice de valores `i32` e outra que encontra o maior item em um slice de
+valores `char`. Como eliminaríamos essa duplicação? Vamos descobrir!
