@@ -1,65 +1,69 @@
-## Defining an Enum
+## Definição de um enum
 
-Where structs give you a way of grouping together related fields and data, like
-a `Rectangle` with its `width` and `height`, enums give you a way of saying a
-value is one of a possible set of values. For example, we may want to say that
-`Rectangle` is one of a set of possible shapes that also includes `Circle` and
-`Triangle`. To do this, Rust allows us to encode these possibilities as an enum.
+Enquanto as structs oferecem uma maneira de agrupar campos e dados relacionados,
+como um `Rectangle` com seus campos `width` e `height`, os enums oferecem uma
+maneira de dizer que um valor é um dentre um conjunto de valores possíveis. Por
+exemplo, talvez queiramos dizer que `Rectangle` é uma das formas possíveis em um
+conjunto que também inclui `Circle` e `Triangle`. Para isso, o Rust permite
+codificar essas possibilidades como um enum.
 
-Let’s look at a situation we might want to express in code and see why enums
-are useful and more appropriate than structs in this case. Say we need to work
-with IP addresses. Currently, two major standards are used for IP addresses:
-version four and version six. Because these are the only possibilities for an
-IP address that our program will come across, we can _enumerate_ all possible
-variants, which is where enumeration gets its name.
+Vamos examinar uma situação que talvez queiramos expressar em código e ver por
+que os enums são úteis e mais apropriados que as structs nesse caso. Suponha que
+precisemos trabalhar com endereços IP. Atualmente, usam-se dois padrões
+principais para endereços IP: a versão quatro e a versão seis. Como essas são as
+únicas possibilidades de endereço IP com que nosso programa se deparará, podemos
+_enumerar_ todas as variantes possíveis, daí o nome enumeração.
 
-Any IP address can be either a version four or a version six address, but not
-both at the same time. That property of IP addresses makes the enum data
-structure appropriate because an enum value can only be one of its variants.
-Both version four and version six addresses are still fundamentally IP
-addresses, so they should be treated as the same type when the code is handling
-situations that apply to any kind of IP address.
+Qualquer endereço IP pode ser da versão quatro ou da versão seis, mas não de
+ambas ao mesmo tempo. Essa propriedade dos endereços IP torna adequada a
+estrutura de dados enum, pois o valor de um enum só pode ser uma de suas
+variantes. Tanto os endereços da versão quatro quanto os da versão seis
+continuam sendo, fundamentalmente, endereços IP, portanto devem ser tratados
+como o mesmo tipo quando o código lida com situações que se aplicam a qualquer
+espécie de endereço IP.
 
-We can express this concept in code by defining an `IpAddrKind` enumeration and
-listing the possible kinds an IP address can be, `V4` and `V6`. These are the
-variants of the enum:
+Podemos expressar esse conceito em código definindo uma enumeração `IpAddrKind`
+e listando as possibilidades para um endereço IP, `V4` e `V6`. Essas são as
+variantes do enum:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-01-defining-enums/src/main.rs:def}}
 ```
 
-`IpAddrKind` is now a custom data type that we can use elsewhere in our code.
+Agora `IpAddrKind` é um tipo de dado personalizado que podemos usar em outros
+lugares do código.
 
 ### Enum Values
 
-We can create instances of each of the two variants of `IpAddrKind` like this:
+Podemos criar instâncias de cada uma das duas variantes de `IpAddrKind` assim:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-01-defining-enums/src/main.rs:instance}}
 ```
 
-Note that the variants of the enum are namespaced under its identifier, and we
-use a double colon to separate the two. This is useful because now both values
-`IpAddrKind::V4` and `IpAddrKind::V6` are of the same type: `IpAddrKind`. We
-can then, for instance, define a function that takes any `IpAddrKind`:
+Observe que as variantes do enum ficam no espaço de nomes de seu identificador,
+e usamos dois sinais de dois-pontos para separar os dois. Isso é útil porque
+agora os valores `IpAddrKind::V4` e `IpAddrKind::V6` são do mesmo tipo:
+`IpAddrKind`. Podemos então, por exemplo, definir uma função que receba qualquer
+`IpAddrKind`:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-01-defining-enums/src/main.rs:fn}}
 ```
 
-And we can call this function with either variant:
+E podemos chamar essa função com qualquer uma das variantes:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-01-defining-enums/src/main.rs:fn_call}}
 ```
 
-Using enums has even more advantages. Thinking more about our IP address type,
-at the moment we don’t have a way to store the actual IP address _data_; we
-only know what _kind_ it is. Given that you just learned about structs in
-Chapter 5, you might be tempted to tackle this problem with structs as shown in
-Listing 6-1.
+Usar enums tem ainda mais vantagens. Pensando um pouco mais sobre nosso tipo de
+endereço IP, no momento não temos uma forma de armazenar os _dados_ do endereço
+IP em si. Sabemos apenas de que _espécie_ ele é. Como você acabou de aprender
+sobre structs no Capítulo 5, talvez tenha vontade de resolver esse problema com
+structs, como mostra a Listagem 6-1.
 
-<Listing number="6-1" caption="Storing the data and `IpAddrKind` variant of an IP address using a `struct`">
+<Listing number="6-1" caption="Armazenamento dos dados e da variante de `IpAddrKind` de um endereço IP usando uma `struct`">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-01/src/main.rs:here}}
@@ -67,51 +71,50 @@ Listing 6-1.
 
 </Listing>
 
-Here, we’ve defined a struct `IpAddr` that has two fields: a `kind` field that
-is of type `IpAddrKind` (the enum we defined previously) and an `address` field
-of type `String`. We have two instances of this struct. The first is `home`,
-and it has the value `IpAddrKind::V4` as its `kind` with associated address
-data of `127.0.0.1`. The second instance is `loopback`. It has the other
-variant of `IpAddrKind` as its `kind` value, `V6`, and has address `::1`
-associated with it. We’ve used a struct to bundle the `kind` and `address`
-values together, so now the variant is associated with the value.
+Aqui, definimos uma struct `IpAddr` com dois campos: um campo `kind` do tipo
+`IpAddrKind` (o enum que definimos anteriormente) e um campo `address` do tipo
+`String`. Temos duas instâncias dessa struct. A primeira é `home`, que tem o
+valor `IpAddrKind::V4` no campo `kind` e os dados de endereço associados
+`127.0.0.1`. A segunda instância é `loopback`. Ela tem a outra variante de
+`IpAddrKind` como valor de `kind`, `V6`, e tem o endereço `::1` associado a ela.
+Usamos uma struct para agrupar os valores de `kind` e `address`, de modo que
+agora a variante está associada ao valor.
 
-However, representing the same concept using just an enum is more concise:
-Rather than an enum inside a struct, we can put data directly into each enum
-variant. This new definition of the `IpAddr` enum says that both `V4` and `V6`
-variants will have associated `String` values:
+No entanto, é mais conciso representar o mesmo conceito usando apenas um enum:
+em vez de colocar um enum dentro de uma struct, podemos colocar os dados
+diretamente em cada variante do enum. Esta nova definição do enum `IpAddr` diz
+que ambas as variantes, `V4` e `V6`, terão valores de `String` associados:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-02-enum-with-data/src/main.rs:here}}
 ```
 
-We attach data to each variant of the enum directly, so there is no need for an
-extra struct. Here, it’s also easier to see another detail of how enums work:
-The name of each enum variant that we define also becomes a function that
-constructs an instance of the enum. That is, `IpAddr::V4()` is a function call
-that takes a `String` argument and returns an instance of the `IpAddr` type. We
-automatically get this constructor function defined as a result of defining the
-enum.
+Associamos os dados diretamente a cada variante do enum, portanto não é preciso
+ter uma struct adicional. Aqui também fica mais fácil ver outro detalhe do
+funcionamento dos enums: o nome de cada variante de enum que definimos também se
+torna uma função que constrói uma instância do enum. Ou seja, `IpAddr::V4()` é
+uma chamada de função que recebe um argumento do tipo `String` e retorna uma
+instância do tipo `IpAddr`. A definição do enum resulta automaticamente na
+definição dessa função construtora.
 
-There’s another advantage to using an enum rather than a struct: Each variant
-can have different types and amounts of associated data. Version four IP
-addresses will always have four numeric components that will have values
-between 0 and 255. If we wanted to store `V4` addresses as four `u8` values but
-still express `V6` addresses as one `String` value, we wouldn’t be able to with
-a struct. Enums handle this case with ease:
+Há outra vantagem em usar um enum em vez de uma struct: cada variante pode ter
+tipos e quantidades diferentes de dados associados. Os endereços IP da versão
+quatro sempre terão quatro componentes numéricos com valores entre 0 e 255. Se
+quiséssemos armazenar os endereços `V4` como quatro valores `u8`, mas continuar
+expressando os endereços `V6` como um único valor `String`, não conseguiríamos
+fazer isso com uma struct. Os enums lidam com esse caso com facilidade:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-03-variants-with-different-data/src/main.rs:here}}
 ```
 
-We’ve shown several different ways to define data structures to store version
-four and version six IP addresses. However, as it turns out, wanting to store
-IP addresses and encode which kind they are is so common that [the standard
-library has a definition we can use!][IpAddr]<!-- ignore --> Let’s look at how
-the standard library defines `IpAddr`. It has the exact enum and variants that
-we’ve defined and used, but it embeds the address data inside the variants in
-the form of two different structs, which are defined differently for each
-variant:
+Mostramos várias formas de definir estruturas de dados para armazenar endereços
+IP das versões quatro e seis. No entanto, a necessidade de armazenar endereços
+IP e codificar de que espécie são é tão comum que [a biblioteca padrão tem uma
+definição que podemos usar!][IpAddr]<!-- ignore --> Vamos ver como a biblioteca
+padrão define `IpAddr`. Ela tem exatamente o enum e as variantes que definimos e
+usamos, mas incorpora os dados do endereço nas variantes na forma de duas
+structs distintas, definidas de maneira diferente para cada variante:
 
 ```rust
 struct Ipv4Addr {
@@ -128,20 +131,20 @@ enum IpAddr {
 }
 ```
 
-This code illustrates that you can put any kind of data inside an enum variant:
-strings, numeric types, or structs, for example. You can even include another
-enum! Also, standard library types are often not much more complicated than
-what you might come up with.
+Esse código ilustra que é possível colocar qualquer espécie de dado dentro de
+uma variante de enum: strings, tipos numéricos ou structs, por exemplo. Você
+pode até incluir outro enum! Além disso, os tipos da biblioteca padrão muitas
+vezes não são muito mais complicados do que os que você mesmo poderia elaborar.
 
-Note that even though the standard library contains a definition for `IpAddr`,
-we can still create and use our own definition without conflict because we
-haven’t brought the standard library’s definition into our scope. We’ll talk
-more about bringing types into scope in Chapter 7.
+Observe que, embora a biblioteca padrão contenha uma definição de `IpAddr`,
+ainda podemos criar e usar nossa própria definição sem conflitos porque não
+trouxemos a definição da biblioteca padrão para o nosso escopo. Falaremos mais
+sobre como trazer tipos para o escopo no Capítulo 7.
 
-Let’s look at another example of an enum in Listing 6-2: This one has a wide
-variety of types embedded in its variants.
+Vamos examinar outro exemplo de enum na Listagem 6-2: este tem uma grande
+variedade de tipos incorporados às variantes.
 
-<Listing number="6-2" caption="A `Message` enum whose variants each store different amounts and types of values">
+<Listing number="6-2" caption="Um enum `Message` cujas variantes armazenam diferentes quantidades e tipos de valores">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-02/src/main.rs:here}}
@@ -149,90 +152,90 @@ variety of types embedded in its variants.
 
 </Listing>
 
-This enum has four variants with different types:
+Esse enum tem quatro variantes com tipos diferentes:
 
-- `Quit`: Has no data associated with it at all
-- `Move`: Has named fields, like a struct does
-- `Write`: Includes a single `String`
-- `ChangeColor`: Includes three `i32` values
+- `Quit`: Não tem nenhum dado associado
+- `Move`: Tem campos nomeados, como uma struct
+- `Write`: Inclui uma única `String`
+- `ChangeColor`: Inclui três valores `i32`
 
-Defining an enum with variants such as the ones in Listing 6-2 is similar to
-defining different kinds of struct definitions, except the enum doesn’t use the
-`struct` keyword and all the variants are grouped together under the `Message`
-type. The following structs could hold the same data that the preceding enum
-variants hold:
+Definir um enum com variantes como as da Listagem 6-2 é semelhante a definir
+diferentes tipos de structs, com a diferença de que o enum não usa a
+palavra-chave `struct` e todas as variantes ficam agrupadas sob o tipo
+`Message`. As structs a seguir poderiam armazenar os mesmos dados que as
+variantes do enum anterior:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-04-structs-similar-to-message-enum/src/main.rs:here}}
 ```
 
-But if we used the different structs, each of which has its own type, we
-couldn’t as easily define a function to take any of these kinds of messages as
-we could with the `Message` enum defined in Listing 6-2, which is a single type.
+Mas, se usássemos as diferentes structs, cada qual com seu próprio tipo, não
+conseguiríamos definir uma função que recebesse qualquer um desses tipos de
+mensagem com a mesma facilidade que teríamos com o enum `Message` definido na
+Listagem 6-2, que é um único tipo.
 
-There is one more similarity between enums and structs: Just as we’re able to
-define methods on structs using `impl`, we’re also able to define methods on
-enums. Here’s a method named `call` that we could define on our `Message` enum:
+Há mais uma semelhança entre enums e structs: assim como podemos definir métodos
+em structs usando `impl`, também podemos definir métodos em enums. Veja um
+método chamado `call` que poderíamos definir no nosso enum `Message`:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-05-methods-on-enums/src/main.rs:here}}
 ```
 
-The body of the method would use `self` to get the value that we called the
-method on. In this example, we’ve created a variable `m` that has the value
-`Message::Write(String::from("hello"))`, and that is what `self` will be in the
-body of the `call` method when `m.call()` runs.
+O corpo do método usaria `self` para obter o valor no qual chamamos o método.
+Neste exemplo, criamos uma variável `m` com o valor
+`Message::Write(String::from("hello"))`, e esse será o valor de `self` no corpo
+do método `call` quando `m.call()` for executado.
 
-Let’s look at another enum in the standard library that is very common and
-useful: `Option`.
+Vamos examinar outro enum muito comum e útil da biblioteca padrão: `Option`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="the-option-enum-and-its-advantages-over-null-values"></a>
 
-### The `Option` Enum
+### O enum `Option`
 
-This section explores a case study of `Option`, which is another enum defined
-by the standard library. The `Option` type encodes the very common scenario in
-which a value could be something, or it could be nothing.
+Esta seção apresenta um estudo de caso de `Option`, outro enum definido pela
+biblioteca padrão. O tipo `Option` codifica o cenário muito comum em que um
+valor pode ser algo ou pode ser nada.
 
-For example, if you request the first item in a non-empty list, you would get
-a value. If you request the first item in an empty list, you would get nothing.
-Expressing this concept in terms of the type system means the compiler can
-check whether you’ve handled all the cases you should be handling; this
-functionality can prevent bugs that are extremely common in other programming
-languages.
+Por exemplo, se você solicitar o primeiro item de uma lista não vazia, obterá um
+valor. Se solicitar o primeiro item de uma lista vazia, não obterá nada.
+Expressar esse conceito em termos do sistema de tipos significa que o compilador
+pode verificar se você tratou todos os casos que deveria tratar. Essa
+funcionalidade pode evitar erros extremamente comuns em outras linguagens de
+programação.
 
-Programming language design is often thought of in terms of which features you
-include, but the features you exclude are important too. Rust doesn’t have the
-null feature that many other languages have. _Null_ is a value that means there
-is no value there. In languages with null, variables can always be in one of
-two states: null or not-null.
+Ao projetar uma linguagem de programação, é comum pensar nos recursos que serão
+incluídos, mas os recursos excluídos também são importantes. O Rust não tem o
+recurso null presente em muitas outras linguagens. _Null_ é um valor que
+significa que não há valor ali. Em linguagens com null, as variáveis sempre
+podem estar em um de dois estados: nulo ou não nulo.
 
-In his 2009 presentation “Null References: The Billion Dollar Mistake,” Tony
-Hoare, the inventor of null, had this to say:
+Em sua apresentação de 2009 “Null References: The Billion Dollar Mistake”, Tony
+Hoare, o inventor do null, disse o seguinte:
 
-> I call it my billion-dollar mistake. At that time, I was designing the first
-> comprehensive type system for references in an object-oriented language. My
-> goal was to ensure that all use of references should be absolutely safe, with
-> checking performed automatically by the compiler. But I couldn’t resist the
-> temptation to put in a null reference, simply because it was so easy to
-> implement. This has led to innumerable errors, vulnerabilities, and system
-> crashes, which have probably caused a billion dollars of pain and damage in
-> the last forty years.
+> Chamo isso de meu erro de um bilhão de dólares. Na época, eu estava projetando
+> o primeiro sistema de tipos abrangente para referências em uma linguagem
+> orientada a objetos. Meu objetivo era assegurar que todo uso de referências
+> fosse absolutamente seguro, com a verificação realizada automaticamente pelo
+> compilador. Mas não resisti à tentação de incluir uma referência nula,
+> simplesmente porque era muito fácil de implementar. Isso levou a inúmeros
+> erros, vulnerabilidades e falhas de sistemas que provavelmente causaram o
+> equivalente a um bilhão de dólares em sofrimento e prejuízos nos últimos
+> quarenta anos.
 
-The problem with null values is that if you try to use a null value as a
-not-null value, you’ll get an error of some kind. Because this null or not-null
-property is pervasive, it’s extremely easy to make this kind of error.
+O problema dos valores nulos é que, se você tentar usar um valor nulo como se
+não fosse nulo, receberá algum tipo de erro. Como essa propriedade de ser nulo
+ou não nulo está por toda parte, é extremamente fácil cometer esse tipo de erro.
 
-However, the concept that null is trying to express is still a useful one: A
-null is a value that is currently invalid or absent for some reason.
+No entanto, o conceito que null procura expressar continua sendo útil: um nulo é
+um valor que, por algum motivo, está inválido ou ausente no momento.
 
-The problem isn’t really with the concept but with the particular
-implementation. As such, Rust does not have nulls, but it does have an enum
-that can encode the concept of a value being present or absent. This enum is
-`Option<T>`, and it is [defined by the standard library][option]<!-- ignore -->
-as follows:
+Na verdade, o problema está na implementação específica, e não no conceito. Por
+isso, o Rust não tem valores nulos, mas tem um enum capaz de codificar o
+conceito de presença ou ausência de um valor. Esse enum é `Option<T>`, e a
+[biblioteca padrão o define][option]<!-- ignore --> da seguinte maneira:
 
 ```rust
 enum Option<T> {
@@ -241,89 +244,89 @@ enum Option<T> {
 }
 ```
 
-The `Option<T>` enum is so useful that it’s even included in the prelude; you
-don’t need to bring it into scope explicitly. Its variants are also included in
-the prelude: You can use `Some` and `None` directly without the `Option::`
-prefix. The `Option<T>` enum is still just a regular enum, and `Some(T)` and
-`None` are still variants of type `Option<T>`.
+O enum `Option<T>` é tão útil que está até incluído no prelude. Você não precisa
+trazê-lo explicitamente para o escopo. Suas variantes também estão incluídas no
+prelude: você pode usar `Some` e `None` diretamente, sem o prefixo `Option::`. O
+enum `Option<T>` continua sendo apenas um enum comum, e `Some(T)` e `None`
+continuam sendo variantes do tipo `Option<T>`.
 
-The `<T>` syntax is a feature of Rust we haven’t talked about yet. It’s a
-generic type parameter, and we’ll cover generics in more detail in Chapter 10.
-For now, all you need to know is that `<T>` means that the `Some` variant of
-the `Option` enum can hold one piece of data of any type, and that each
-concrete type that gets used in place of `T` makes the overall `Option<T>` type
-a different type. Here are some examples of using `Option` values to hold
-number types and char types:
+A sintaxe `<T>` é um recurso do Rust de que ainda não falamos. Trata-se de um
+parâmetro de tipo genérico, e abordaremos os genéricos em mais detalhes no
+Capítulo 10. Por enquanto, basta saber que `<T>` significa que a variante `Some`
+do enum `Option` pode conter um dado de qualquer tipo e que cada tipo concreto
+usado no lugar de `T` torna o tipo `Option<T>` como um todo um tipo diferente.
+Veja alguns exemplos do uso de valores de `Option` para armazenar tipos
+numéricos e tipos de caractere:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-06-option-examples/src/main.rs:here}}
 ```
 
-The type of `some_number` is `Option<i32>`. The type of `some_char` is
-`Option<char>`, which is a different type. Rust can infer these types because
-we’ve specified a value inside the `Some` variant. For `absent_number`, Rust
-requires us to annotate the overall `Option` type: The compiler can’t infer the
-type that the corresponding `Some` variant will hold by looking only at a
-`None` value. Here, we tell Rust that we mean for `absent_number` to be of type
-`Option<i32>`.
+O tipo de `some_number` é `Option<i32>`. O tipo de `some_char` é `Option<char>`,
+que é um tipo diferente. O Rust consegue inferir esses tipos porque
+especificamos um valor dentro da variante `Some`. Para `absent_number`, o Rust
+exige que anotemos o tipo completo de `Option`: o compilador não consegue
+inferir o tipo que a variante `Some` correspondente conterá olhando apenas para
+um valor `None`. Aqui, informamos ao Rust que queremos que `absent_number` seja
+do tipo `Option<i32>`.
 
-When we have a `Some` value, we know that a value is present, and the value is
-held within the `Some`. When we have a `None` value, in some sense it means the
-same thing as null: We don’t have a valid value. So, why is having `Option<T>`
-any better than having null?
+Quando temos um valor `Some`, sabemos que há um valor presente e que ele está
+contido em `Some`. Quando temos um valor `None`, em certo sentido isso significa
+o mesmo que null: não temos um valor válido. Então, por que ter `Option<T>` é
+melhor do que ter null?
 
-In short, because `Option<T>` and `T` (where `T` can be any type) are different
-types, the compiler won’t let us use an `Option<T>` value as if it were
-definitely a valid value. For example, this code won’t compile, because it’s
-trying to add an `i8` to an `Option<i8>`:
+Em resumo, como `Option<T>` e `T` (em que `T` pode ser qualquer tipo) são tipos
+diferentes, o compilador não nos permite usar um valor `Option<T>` como se fosse
+com certeza um valor válido. Por exemplo, este código não compilará porque tenta
+somar um `i8` a um `Option<i8>`:
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-07-cant-use-option-directly/src/main.rs:here}}
 ```
 
-If we run this code, we get an error message like this one:
+Se executarmos esse código, receberemos uma mensagem de erro como esta:
 
 ```console
 {{#include ../listings/ch06-enums-and-pattern-matching/no-listing-07-cant-use-option-directly/output.txt}}
 ```
 
-Intense! In effect, this error message means that Rust doesn’t understand how
-to add an `i8` and an `Option<i8>`, because they’re different types. When we
-have a value of a type like `i8` in Rust, the compiler will ensure that we
-always have a valid value. We can proceed confidently without having to check
-for null before using that value. Only when we have an `Option<i8>` (or
-whatever type of value we’re working with) do we have to worry about possibly
-not having a value, and the compiler will make sure we handle that case before
-using the value.
+E que mensagem! Na prática, essa mensagem de erro significa que o Rust não sabe
+como somar um `i8` e um `Option<i8>` porque são tipos diferentes. Quando temos
+um valor de um tipo como `i8` em Rust, o compilador garante que sempre teremos
+um valor válido. Podemos prosseguir com confiança sem precisar verificar se o
+valor é nulo antes de usá-lo. Somente quando temos um `Option<i8>` (ou qualquer
+que seja o tipo de valor com que estamos trabalhando) precisamos nos preocupar
+com a possibilidade de não haver um valor, e o compilador garantirá que tratemos
+esse caso antes de usar o valor.
 
-In other words, you have to convert an `Option<T>` to a `T` before you can
-perform `T` operations with it. Generally, this helps catch one of the most
-common issues with null: assuming that something isn’t null when it actually is.
+Em outras palavras, você precisa converter um `Option<T>` em um `T` antes de
+poder realizar operações de `T` com ele. Em geral, isso ajuda a detectar um dos
+problemas mais comuns com null: presumir que algo não é nulo quando, na verdade,
+é.
 
-Eliminating the risk of incorrectly assuming a not-null value helps you be more
-confident in your code. In order to have a value that can possibly be null, you
-must explicitly opt in by making the type of that value `Option<T>`. Then, when
-you use that value, you are required to explicitly handle the case when the
-value is null. Everywhere that a value has a type that isn’t an `Option<T>`,
-you _can_ safely assume that the value isn’t null. This was a deliberate design
-decision for Rust to limit null’s pervasiveness and increase the safety of Rust
-code.
+Eliminar o risco de presumir incorretamente que um valor não é nulo ajuda você a
+ter mais confiança no código. Para ter um valor que possa ser nulo, você deve
+optar explicitamente por essa possibilidade definindo o tipo desse valor como
+`Option<T>`. Depois, ao usar esse valor, é obrigatório tratar explicitamente o
+caso em que ele é nulo. Em todos os lugares em que um valor tem um tipo que não
+é `Option<T>`, você _pode_ presumir com segurança que o valor não é nulo. Essa
+foi uma decisão deliberada no projeto do Rust para limitar a presença
+generalizada de null e aumentar a segurança do código Rust.
 
-So how do you get the `T` value out of a `Some` variant when you have a value
-of type `Option<T>` so that you can use that value? The `Option<T>` enum has a
-large number of methods that are useful in a variety of situations; you can
-check them out in [its documentation][docs]<!-- ignore -->. Becoming familiar
-with the methods on `Option<T>` will be extremely useful in your journey with
-Rust.
+Então, como extrair o valor de tipo `T` de uma variante `Some` quando você tem
+um valor do tipo `Option<T>`, para poder usar esse valor? O enum `Option<T>` tem
+muitos métodos úteis em diversas situações. Você pode conhecê-los na
+[documentação][docs]<!-- ignore -->. Familiarizar-se com os métodos de
+`Option<T>` será extremamente útil em sua jornada com o Rust.
 
-In general, in order to use an `Option<T>` value, you want to have code that
-will handle each variant. You want some code that will run only when you have a
-`Some(T)` value, and this code is allowed to use the inner `T`. You want some
-other code to run only if you have a `None` value, and that code doesn’t have a
-`T` value available. The `match` expression is a control flow construct that
-does just this when used with enums: It will run different code depending on
-which variant of the enum it has, and that code can use the data inside the
-matching value.
+Em geral, para usar um valor `Option<T>`, é preciso ter código que trate cada
+variante. Queremos que um trecho de código seja executado somente quando
+tivermos um valor `Some(T)`, e esse código pode usar o `T` interno. Queremos que
+outro trecho de código seja executado somente se tivermos um valor `None`, e
+esse código não tem um valor `T` disponível. A expressão `match` é uma
+construção de controle de fluxo que faz exatamente isso quando usada com enums:
+executa códigos diferentes dependendo da variante do enum que recebe, e esse
+código pode usar os dados contidos no valor correspondente.
 
 [IpAddr]: ../std/net/enum.IpAddr.html
 [option]: ../std/option/enum.Option.html

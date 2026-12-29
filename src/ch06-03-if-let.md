@@ -1,12 +1,12 @@
-## Concise Control Flow with `if let` and `let...else`
+## Controle de fluxo conciso com `if let` e `let...else`
 
-The `if let` syntax lets you combine `if` and `let` into a less verbose way to
-handle values that match one pattern while ignoring the rest. Consider the
-program in Listing 6-6 that matches on an `Option<u8>` value in the
-`config_max` variable but only wants to execute code if the value is the `Some`
-variant.
+A sintaxe `if let` permite combinar `if` e `let` em uma forma mais concisa de
+tratar os valores que correspondem a um padrão e ignorar os demais. Considere o
+programa da Listagem 6-6, que verifica a correspondência de um valor
+`Option<u8>` na variável `config_max`, mas só quer executar código se o valor
+for a variante `Some`.
 
-<Listing number="6-6" caption="A `match` that only cares about executing code when the value is `Some`">
+<Listing number="6-6" caption="Um `match` que só se interessa em executar código quando o valor é `Some`">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-06/src/main.rs:here}}
@@ -14,70 +14,73 @@ variant.
 
 </Listing>
 
-If the value is `Some`, we print out the value in the `Some` variant by binding
-the value to the variable `max` in the pattern. We don’t want to do anything
-with the `None` value. To satisfy the `match` expression, we have to add `_ =>
-()` after processing just one variant, which is annoying boilerplate code to
-add.
+Se o valor for `Some`, imprimimos o valor contido na variante `Some`
+vinculando-o à variável `max` no padrão. Não queremos fazer nada com o valor
+`None`. Para satisfazer a expressão `match`, precisamos acrescentar `_ =>
+()` depois de processar uma única variante, o que é um trecho de código
+repetitivo e incômodo de acrescentar.
 
-Instead, we could write this in a shorter way using `if let`. The following
-code behaves the same as the `match` in Listing 6-6:
+Em vez disso, poderíamos escrever isso de forma mais curta usando `if let`. O
+código a seguir se comporta da mesma maneira que o `match` da Listagem 6-6:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-12-if-let/src/main.rs:here}}
 ```
 
-The syntax `if let` takes a pattern and an expression separated by an equal
-sign. It works the same way as a `match`, where the expression is given to the
-`match` and the pattern is its first arm. In this case, the pattern is
-`Some(max)`, and the `max` binds to the value inside the `Some`. We can then
-use `max` in the body of the `if let` block in the same way we used `max` in
-the corresponding `match` arm. The code in the `if let` block only runs if the
-value matches the pattern.
+A sintaxe `if let` recebe um padrão e uma expressão separados por um sinal de
+igual. Ela funciona da mesma maneira que um `match` em que a expressão é
+fornecida ao `match` e o padrão é seu primeiro braço. Neste caso, o padrão é
+`Some(max)`, e `max` se vincula ao valor contido em `Some`. Podemos então usar
+`max` no corpo do bloco `if let` da mesma maneira que usamos `max` no braço
+correspondente do `match`. O código do bloco `if let` só é executado se o valor
+corresponder ao padrão.
 
-Using `if let` means less typing, less indentation, and less boilerplate code.
-However, you lose the exhaustive checking `match` enforces that ensures that
-you aren’t forgetting to handle any cases. Choosing between `match` and `if
-let` depends on what you’re doing in your particular situation and whether
-gaining conciseness is an appropriate trade-off for losing exhaustive checking.
+Usar `if let` significa digitar menos, usar menos recuos e escrever menos código
+repetitivo. No entanto, você perde a verificação exaustiva imposta por `match`,
+que garante que você não se esqueça de tratar nenhum caso. A escolha entre
+`match` e `if
+let` depende do que você está fazendo na situação específica e de o ganho de
+concisão compensar ou não a perda da verificação exaustiva.
 
-In other words, you can think of `if let` as syntax sugar for a `match` that
-runs code when the value matches one pattern and then ignores all other values.
+Em outras palavras, você pode pensar em `if let` como açúcar sintático para um
+`match` que executa código quando o valor corresponde a um padrão e ignora todos
+os demais valores.
 
-We can include an `else` with an `if let`. The block of code that goes with the
-`else` is the same as the block of code that would go with the `_` case in the
-`match` expression that is equivalent to the `if let` and `else`. Recall the
-`Coin` enum definition in Listing 6-4, where the `Quarter` variant also held a
-`UsState` value. If we wanted to count all non-quarter coins we see while also
-announcing the state of the quarters, we could do that with a `match`
-expression, like this:
+Podemos incluir um `else` com um `if let`. O bloco de código associado ao `else`
+é o mesmo que estaria associado ao caso `_` na expressão `match` equivalente ao
+`if let` com `else`. Lembre-se da definição do enum `Coin` na Listagem 6-4, em
+que a variante `Quarter` também continha um valor `UsState`. Se quiséssemos
+contar todas as moedas que encontrássemos que não fossem de 25 centavos e também
+anunciar o estado das moedas de 25 centavos, poderíamos fazer isso com uma
+expressão `match`, assim:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-13-count-and-announce-match/src/main.rs:here}}
 ```
 
-Or we could use an `if let` and `else` expression, like this:
+Ou poderíamos usar uma expressão `if let` com `else`, assim:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/no-listing-14-count-and-announce-if-let-else/src/main.rs:here}}
 ```
 
-## Staying on the “Happy Path” with `let...else`
+## Como se manter no “caminho feliz” com `let...else`
 
-The common pattern is to perform some computation when a value is present and
-return a default value otherwise. Continuing with our example of coins with a
-`UsState` value, if we wanted to say something funny depending on how old the
-state on the quarter was, we might introduce a method on `UsState` to check the
-age of a state, like so:
+Um padrão comum é realizar algum cálculo quando um valor está presente e
+retornar um valor padrão caso contrário. Continuando com nosso exemplo das
+moedas com um valor `UsState`, se quiséssemos dizer algo engraçado dependendo da
+idade do estado representado na moeda de 25 centavos, poderíamos introduzir em
+`UsState` um método para verificar a idade de um estado, assim:
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-07/src/main.rs:state}}
 ```
 
-Then, we might use `if let` to match on the type of coin, introducing a `state`
-variable within the body of the condition, as in Listing 6-7.
+Depois, poderíamos usar `if let` para verificar a correspondência com o tipo de
+moeda, introduzindo uma variável `state` no corpo da condição, como na Listagem
+6-7.
 
-<Listing number="6-7" caption="Checking whether a state existed in 1900 by using conditionals nested inside an `if let`">
+<Listing number="6-7" caption="Verificação de se um estado existia em 1900 com condicionais aninhadas em um `if let`">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-07/src/main.rs:describe}}
@@ -85,14 +88,14 @@ variable within the body of the condition, as in Listing 6-7.
 
 </Listing>
 
-That gets the job done, but it has pushed the work into the body of the `if
-let` statement, and if the work to be done is more complicated, it might be
-hard to follow exactly how the top-level branches relate. We could also take
-advantage of the fact that expressions produce a value either to produce the
-`state` from the `if let` or to return early, as in Listing 6-8. (You could do
-something similar with a `match`, too.)
+Isso resolve o problema, mas desloca o trabalho para o corpo da instrução `if
+let` e, se o trabalho a fazer for mais complicado, talvez seja difícil
+acompanhar exatamente como as ramificações de nível superior se relacionam.
+Também poderíamos aproveitar o fato de que as expressões produzem um valor para
+obter `state` a partir de `if let` ou retornar antecipadamente, como na Listagem
+6-8. (Também seria possível fazer algo semelhante com um `match`.)
 
-<Listing number="6-8" caption="Using `if let` to produce a value or return early">
+<Listing number="6-8" caption="Uso de `if let` para produzir um valor ou retornar antecipadamente">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-08/src/main.rs:describe}}
@@ -100,20 +103,21 @@ something similar with a `match`, too.)
 
 </Listing>
 
-This is a bit annoying to follow in its own way, though! One branch of the `if
-let` produces a value, and the other one returns from the function entirely.
+No entanto, essa forma também é um pouco incômoda de acompanhar! Uma ramificação
+do `if
+let` produz um valor e a outra sai inteiramente da função.
 
-To make this common pattern nicer to express, Rust has `let...else`. The
-`let...else` syntax takes a pattern on the left side and an expression on the
-right, very similar to `if let`, but it does not have an `if` branch, only an
-`else` branch. If the pattern matches, it will bind the value from the pattern
-in the outer scope. If the pattern does _not_ match, the program will flow into
-the `else` arm, which must return from the function.
+Para facilitar a expressão desse padrão comum, o Rust oferece `let...else`. A
+sintaxe `let...else` recebe um padrão à esquerda e uma expressão à direita, de
+forma muito semelhante a `if let`, mas não tem uma ramificação `if`, apenas uma
+ramificação `else`. Se o padrão corresponder, o valor do padrão será vinculado
+no escopo externo. Se o padrão _não_ corresponder, o fluxo do programa seguirá
+para o braço `else`, que deve retornar da função.
 
-In Listing 6-9, you can see how Listing 6-8 looks when using `let...else` in
-place of `if let`.
+Na Listagem 6-9, você pode ver como fica a Listagem 6-8 quando usamos
+`let...else` no lugar de `if let`.
 
-<Listing number="6-9" caption="Using `let...else` to clarify the flow through the function">
+<Listing number="6-9" caption="Uso de `let...else` para tornar mais claro o fluxo na função">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-09/src/main.rs:describe}}
@@ -121,27 +125,26 @@ place of `if let`.
 
 </Listing>
 
-Notice that it stays on the “happy path” in the main body of the function this
-way, without having significantly different control flow for two branches the
-way the `if let` did.
+Observe que, dessa maneira, o corpo principal da função permanece no “caminho
+feliz”, sem que haja fluxos de controle significativamente diferentes para duas
+ramificações, como ocorria com `if let`.
 
-If you have a situation in which your program has logic that is too verbose to
-express using a `match`, remember that `if let` and `let...else` are in your
-Rust toolbox as well.
+Se você se deparar com uma situação em que a lógica do programa ficaria muito
+extensa se expressa com um `match`, lembre-se de que `if let` e `let...else`
+também fazem parte da sua caixa de ferramentas do Rust.
 
-## Summary
+## Resumo
 
-We’ve now covered how to use enums to create custom types that can be one of a
-set of enumerated values. We’ve shown how the standard library’s `Option<T>`
-type helps you use the type system to prevent errors. When enum values have
-data inside them, you can use `match` or `if let` to extract and use those
-values, depending on how many cases you need to handle.
+Agora já vimos como usar enums para criar tipos personalizados que podem assumir
+um dentre um conjunto de valores enumerados. Mostramos como o tipo `Option<T>`
+da biblioteca padrão ajuda você a usar o sistema de tipos para evitar erros.
+Quando os valores de um enum contêm dados, você pode usar `match` ou `if let`
+para extrair e usar esses valores, dependendo de quantos casos precisa tratar.
 
-Your Rust programs can now express concepts in your domain using structs and
-enums. Creating custom types to use in your API ensures type safety: The
-compiler will make certain your functions only get values of the type each
-function expects.
+Agora seus programas Rust podem expressar conceitos do seu domínio usando
+structs e enums. Criar tipos personalizados para usar na API garante a segurança
+de tipos: o compilador assegurará que suas funções recebam apenas valores do
+tipo que cada uma espera.
 
-In order to provide a well-organized API to your users that is straightforward
-to use and only exposes exactly what your users will need, let’s now turn to
-Rust’s modules.
+Para oferecer aos usuários uma API bem organizada, fácil de usar e que exponha
+exatamente o que eles precisarão, vamos agora conhecer os módulos do Rust.
