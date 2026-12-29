@@ -1,14 +1,15 @@
-## Recoverable Errors with `Result`
+## Erros recuperáveis com `Result`
 
-Most errors aren’t serious enough to require the program to stop entirely.
-Sometimes when a function fails, it’s for a reason that you can easily interpret
-and respond to. For example, if you try to open a file and that operation fails
-because the file doesn’t exist, you might want to create the file instead of
-terminating the process.
+A maioria dos erros não é grave o suficiente para exigir a interrupção completa
+do programa. Às vezes, uma função falha por um motivo que você pode interpretar
+facilmente e ao qual pode responder. Por exemplo, se você tentar abrir um
+arquivo e a operação falhar porque o arquivo não existe, talvez queira criar o
+arquivo em vez de encerrar o processo.
 
-Recall from [“Handling Potential Failure with `Result`”][handle_failure]<!--
-ignore --> in Chapter 2 that the `Result` enum is defined as having two
-variants, `Ok` and `Err`, as follows:
+Lembre-se de que, como vimos em [“Tratamento de possíveis falhas com
+`Result`”][handle_failure]<!--
+ignore --> no Capítulo 2, o enum `Result` é definido com duas variantes, `Ok` e
+`Err`, da seguinte maneira:
 
 ```rust
 enum Result<T, E> {
@@ -17,19 +18,19 @@ enum Result<T, E> {
 }
 ```
 
-The `T` and `E` are generic type parameters: We’ll discuss generics in more
-detail in Chapter 10. What you need to know right now is that `T` represents
-the type of the value that will be returned in a success case within the `Ok`
-variant, and `E` represents the type of the error that will be returned in a
-failure case within the `Err` variant. Because `Result` has these generic type
-parameters, we can use the `Result` type and the functions defined on it in
-many different situations where the success value and error value we want to
-return may differ.
+Os parâmetros `T` e `E` são parâmetros de tipo genéricos. Discutiremos os
+genéricos em mais detalhes no Capítulo 10. O que você precisa saber agora é que
+`T` representa o tipo do valor que será retornado em caso de sucesso dentro da
+variante `Ok`, e `E` representa o tipo do erro que será retornado em caso de
+falha dentro da variante `Err`. Como `Result` tem esses parâmetros de tipo
+genéricos, podemos usar o tipo `Result` e as funções definidas nele em muitas
+situações diferentes em que o valor de sucesso e o valor de erro que queremos
+retornar podem variar.
 
-Let’s call a function that returns a `Result` value because the function could
-fail. In Listing 9-3, we try to open a file.
+Vamos chamar uma função que retorna um valor de `Result` porque pode falhar. Na
+Listagem 9-3, tentamos abrir um arquivo.
 
-<Listing number="9-3" file-name="src/main.rs" caption="Opening a file">
+<Listing number="9-3" file-name="src/main.rs" caption="Abertura de um arquivo">
 
 ```rust
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-03/src/main.rs}}
@@ -37,29 +38,28 @@ fail. In Listing 9-3, we try to open a file.
 
 </Listing>
 
-The return type of `File::open` is a `Result<T, E>`. The generic parameter `T`
-has been filled in by the implementation of `File::open` with the type of the
-success value, `std::fs::File`, which is a file handle. The type of `E` used in
-the error value is `std::io::Error`. This return type means the call to
-`File::open` might succeed and return a file handle that we can read from or
-write to. The function call also might fail: For example, the file might not
-exist, or we might not have permission to access the file. The `File::open`
-function needs to have a way to tell us whether it succeeded or failed and at
-the same time give us either the file handle or error information. This
-information is exactly what the `Result` enum conveys.
+O tipo de retorno de `File::open` é um `Result<T, E>`. O parâmetro genérico `T`
+foi preenchido pela implementação de `File::open` com o tipo do valor de
+sucesso, `std::fs::File`, que é um identificador de arquivo. O tipo de `E` usado
+no valor de erro é `std::io::Error`. Esse tipo de retorno significa que a
+chamada a `File::open` pode ter sucesso e retornar um identificador de arquivo
+que podemos usar para leitura ou escrita. A chamada à função também pode falhar.
+Por exemplo, o arquivo pode não existir ou podemos não ter permissão para
+acessá-lo. A função `File::open` precisa de uma maneira de nos informar se teve
+sucesso ou se falhou e, ao mesmo tempo, nos fornecer o identificador do arquivo
+ou informações sobre o erro. É exatamente isso que o enum `Result` comunica.
 
-In the case where `File::open` succeeds, the value in the variable
-`greeting_file_result` will be an instance of `Ok` that contains a file handle.
-In the case where it fails, the value in `greeting_file_result` will be an
-instance of `Err` that contains more information about the kind of error that
-occurred.
+Se `File::open` tiver sucesso, o valor da variável `greeting_file_result` será
+uma instância de `Ok` que contém um identificador de arquivo. Em caso de falha,
+o valor de `greeting_file_result` será uma instância de `Err` que contém mais
+informações sobre o tipo de erro ocorrido.
 
-We need to add to the code in Listing 9-3 to take different actions depending
-on the value `File::open` returns. Listing 9-4 shows one way to handle the
-`Result` using a basic tool, the `match` expression that we discussed in
-Chapter 6.
+Precisamos acrescentar algo ao código da Listagem 9-3 para tomar medidas
+diferentes dependendo do valor que `File::open` retornar. A Listagem 9-4 mostra
+uma forma de tratar o `Result` usando uma ferramenta básica, a expressão `match`
+que discutimos no Capítulo 6.
 
-<Listing number="9-4" file-name="src/main.rs" caption="Using a `match` expression to handle the `Result` variants that might be returned">
+<Listing number="9-4" file-name="src/main.rs" caption="Uso de uma expressão `match` para tratar as variantes de `Result` que podem ser retornadas">
 
 ```rust,should_panic
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-04/src/main.rs}}
@@ -67,37 +67,38 @@ Chapter 6.
 
 </Listing>
 
-Note that, like the `Option` enum, the `Result` enum and its variants have been
-brought into scope by the prelude, so we don’t need to specify `Result::`
-before the `Ok` and `Err` variants in the `match` arms.
+Observe que, assim como o enum `Option`, o enum `Result` e suas variantes foram
+trazidos para o escopo pelo prelúdio, por isso não precisamos especificar
+`Result::` antes das variantes `Ok` e `Err` nos braços de `match`.
 
-When the result is `Ok`, this code will return the inner `file` value out of
-the `Ok` variant, and we then assign that file handle value to the variable
-`greeting_file`. After the `match`, we can use the file handle for reading or
-writing.
+Quando o resultado for `Ok`, esse código retornará o valor interno `file` da
+variante `Ok`, e então atribuiremos esse identificador de arquivo à variável
+`greeting_file`. Depois do `match`, podemos usar o identificador de arquivo para
+leitura ou escrita.
 
-The other arm of the `match` handles the case where we get an `Err` value from
-`File::open`. In this example, we’ve chosen to call the `panic!` macro. If
-there’s no file named _hello.txt_ in our current directory and we run this
-code, we’ll see the following output from the `panic!` macro:
+O outro braço do `match` trata o caso em que recebemos um valor `Err` de
+`File::open`. Neste exemplo, optamos por chamar a macro `panic!`. Se não houver
+um arquivo chamado _hello.txt_ no diretório atual e executarmos esse código,
+veremos a seguinte saída da macro `panic!`:
 
 ```console
 {{#include ../listings/ch09-error-handling/listing-09-04/output.txt}}
 ```
 
-As usual, this output tells us exactly what has gone wrong.
+Como de costume, essa saída nos diz exatamente o que deu errado.
 
-### Matching on Different Errors
+### Correspondência com erros distintos
 
-The code in Listing 9-4 will `panic!` no matter why `File::open` failed.
-However, we want to take different actions for different failure reasons. If
-`File::open` failed because the file doesn’t exist, we want to create the file
-and return the handle to the new file. If `File::open` failed for any other
-reason—for example, because we didn’t have permission to open the file—we still
-want the code to `panic!` in the same way it did in Listing 9-4. For this, we
-add an inner `match` expression, shown in Listing 9-5.
+O código da Listagem 9-4 chamará `panic!` independentemente do motivo da falha
+de `File::open`. No entanto, queremos tomar medidas diferentes para diferentes
+motivos de falha. Se `File::open` falhar porque o arquivo não existe, queremos
+criar o arquivo e retornar o identificador do novo arquivo. Se `File::open`
+falhar por qualquer outro motivo, por exemplo, porque não temos permissão para
+abrir o arquivo, ainda queremos que o código chame `panic!` da mesma forma que
+na Listagem 9-4. Para isso, adicionamos uma expressão `match` interna, mostrada
+na Listagem 9-5.
 
-<Listing number="9-5" file-name="src/main.rs" caption="Handling different kinds of errors in different ways">
+<Listing number="9-5" file-name="src/main.rs" caption="Tratamento de diferentes tipos de erro de maneiras distintas">
 
 <!-- ignore this test because otherwise it creates hello.txt which causes other
 tests to fail lol -->
@@ -108,32 +109,34 @@ tests to fail lol -->
 
 </Listing>
 
-The type of the value that `File::open` returns inside the `Err` variant is
-`io::Error`, which is a struct provided by the standard library. This struct
-has a method, `kind`, that we can call to get an `io::ErrorKind` value. The
-enum `io::ErrorKind` is provided by the standard library and has variants
-representing the different kinds of errors that might result from an `io`
-operation. The variant we want to use is `ErrorKind::NotFound`, which indicates
-the file we’re trying to open doesn’t exist yet. So, we match on
-`greeting_file_result`, but we also have an inner match on `error.kind()`.
+O tipo do valor que `File::open` retorna dentro da variante `Err` é `io::Error`,
+uma struct fornecida pela biblioteca padrão. Essa struct tem um método, `kind`,
+que podemos chamar para obter um valor de `io::ErrorKind`. O enum
+`io::ErrorKind` é fornecido pela biblioteca padrão e tem variantes que
+representam os diferentes tipos de erro que podem resultar de uma operação de
+`io`. A variante que queremos usar é `ErrorKind::NotFound`, que indica que o
+arquivo que estamos tentando abrir ainda não existe. Assim, fazemos a
+correspondência com `greeting_file_result`, mas também temos uma correspondência
+interna com `error.kind()`.
 
-The condition we want to check in the inner match is whether the value returned
-by `error.kind()` is the `NotFound` variant of the `ErrorKind` enum. If it is,
-we try to create the file with `File::create`. However, because `File::create`
-could also fail, we need a second arm in the inner `match` expression. When the
-file can’t be created, a different error message is printed. The second arm of
-the outer `match` stays the same, so the program panics on any error besides
-the missing file error.
+A condição que queremos verificar na correspondência interna é se o valor
+retornado por `error.kind()` é a variante `NotFound` do enum `ErrorKind`. Se
+for, tentamos criar o arquivo com `File::create`. No entanto, como
+`File::create` também pode falhar, precisamos de um segundo braço na expressão
+`match` interna. Quando não é possível criar o arquivo, uma mensagem de erro
+diferente é impressa. O segundo braço do `match` externo permanece o mesmo, de
+modo que o programa entra em pânico diante de qualquer erro que não seja o de
+arquivo inexistente.
 
-> #### Alternatives to Using `match` with `Result<T, E>`
+> #### Alternativas ao uso de `match` com `Result<T, E>`
 >
-> That’s a lot of `match`! The `match` expression is very useful but also very
-> much a primitive. In Chapter 13, you’ll learn about closures, which are used
-> with many of the methods defined on `Result<T, E>`. These methods can be more
-> concise than using `match` when handling `Result<T, E>` values in your code.
+> É muito `match`! A expressão `match` é muito útil, mas também é uma construção
+> bastante primitiva. No Capítulo 13, você aprenderá sobre closures, usadas com
+> muitos dos métodos definidos em `Result<T, E>`. Esses métodos podem ser mais
+> concisos do que usar `match` para tratar valores de `Result<T, E>` no código.
 >
-> For example, here’s another way to write the same logic as shown in Listing
-> 9-5, this time using closures and the `unwrap_or_else` method:
+> Por exemplo, aqui está outra forma de escrever a mesma lógica mostrada na
+> Listagem 9-5, desta vez usando closures e o método `unwrap_or_else`:
 >
 > <!-- CAN'T EXTRACT SEE https://github.com/rust-lang/mdBook/issues/1127 -->
 >
@@ -154,25 +157,26 @@ the missing file error.
 > }
 > ```
 >
-> Although this code has the same behavior as Listing 9-5, it doesn’t contain
-> any `match` expressions and is cleaner to read. Come back to this example
-> after you’ve read Chapter 13 and look up the `unwrap_or_else` method in the
-> standard library documentation. Many more of these methods can clean up huge,
-> nested `match` expressions when you’re dealing with errors.
+> Embora esse código tenha o mesmo comportamento que o da Listagem 9-5, não
+> contém nenhuma expressão `match` e é mais fácil de ler. Volte a esse exemplo
+> depois de ler o Capítulo 13 e consulte o método `unwrap_or_else` na
+> documentação da biblioteca padrão. Muitos outros métodos desse tipo podem
+> simplificar enormes expressões `match` aninhadas quando você estiver lidando
+> com erros.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="shortcuts-for-panic-on-error-unwrap-and-expect"></a>
 
-#### Shortcuts for Panic on Error
+#### Atalhos para entrar em pânico em caso de erro
 
-Using `match` works well enough, but it can be a bit verbose and doesn’t always
-communicate intent well. The `Result<T, E>` type has many helper methods
-defined on it to do various, more specific tasks. The `unwrap` method is a
-shortcut method implemented just like the `match` expression we wrote in
-Listing 9-4. If the `Result` value is the `Ok` variant, `unwrap` will return
-the value inside the `Ok`. If the `Result` is the `Err` variant, `unwrap` will
-call the `panic!` macro for us. Here is an example of `unwrap` in action:
+Usar `match` funciona bem, mas pode ser um pouco verboso e nem sempre comunica
+bem a intenção. O tipo `Result<T, E>` tem muitos métodos auxiliares definidos
+para realizar diversas tarefas mais específicas. O método `unwrap` é um atalho
+implementado exatamente como a expressão `match` que escrevemos na Listagem 9-4.
+Se o valor de `Result` for a variante `Ok`, `unwrap` retornará o valor contido
+no `Ok`. Se o `Result` for a variante `Err`, `unwrap` chamará a macro `panic!`
+por nós. Veja um exemplo de `unwrap` em ação:
 
 <Listing file-name="src/main.rs">
 
@@ -182,8 +186,8 @@ call the `panic!` macro for us. Here is an example of `unwrap` in action:
 
 </Listing>
 
-If we run this code without a _hello.txt_ file, we’ll see an error message from
-the `panic!` call that the `unwrap` method makes:
+Se executarmos esse código sem um arquivo _hello.txt_, veremos uma mensagem de
+erro da chamada a `panic!` que o método `unwrap` faz:
 
 <!-- manual-regeneration
 cd listings/ch09-error-handling/no-listing-04-unwrap
@@ -196,10 +200,10 @@ thread 'main' panicked at src/main.rs:4:49:
 called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
 ```
 
-Similarly, the `expect` method lets us also choose the `panic!` error message.
-Using `expect` instead of `unwrap` and providing good error messages can convey
-your intent and make tracking down the source of a panic easier. The syntax of
-`expect` looks like this:
+De modo semelhante, o método `expect` nos permite também escolher a mensagem de
+erro de `panic!`. Usar `expect` em vez de `unwrap` e fornecer boas mensagens de
+erro pode comunicar sua intenção e facilitar a localização da origem de um
+pânico. A sintaxe de `expect` é a seguinte:
 
 <Listing file-name="src/main.rs">
 
@@ -209,10 +213,10 @@ your intent and make tracking down the source of a panic easier. The syntax of
 
 </Listing>
 
-We use `expect` in the same way as `unwrap`: to return the file handle or call
-the `panic!` macro. The error message used by `expect` in its call to `panic!`
-will be the parameter that we pass to `expect`, rather than the default
-`panic!` message that `unwrap` uses. Here’s what it looks like:
+Usamos `expect` da mesma forma que `unwrap`, para retornar o identificador do
+arquivo ou chamar a macro `panic!`. A mensagem de erro usada por `expect` na
+chamada a `panic!` será o parâmetro que passarmos a `expect`, em vez da mensagem
+padrão de `panic!` que `unwrap` usa. Veja como fica:
 
 <!-- manual-regeneration
 cd listings/ch09-error-handling/no-listing-05-expect
@@ -225,25 +229,25 @@ thread 'main' panicked at src/main.rs:5:10:
 hello.txt should be included in this project: Os { code: 2, kind: NotFound, message: "No such file or directory" }
 ```
 
-In production-quality code, most Rustaceans choose `expect` rather than
-`unwrap` and give more context about why the operation is expected to always
-succeed. That way, if your assumptions are ever proven wrong, you have more
-information to use in debugging.
+Em código com qualidade de produção, a maioria dos Rustaceans prefere `expect` a
+`unwrap` e fornece mais contexto sobre por que se espera que a operação sempre
+tenha sucesso. Dessa forma, se algum dia suas suposições se mostrarem
+incorretas, você terá mais informações para usar na depuração.
 
-### Propagating Errors
+### Propagação de erros
 
-When a function’s implementation calls something that might fail, instead of
-handling the error within the function itself, you can return the error to the
-calling code so that it can decide what to do. This is known as _propagating_
-the error and gives more control to the calling code, where there might be more
-information or logic that dictates how the error should be handled than what
-you have available in the context of your code.
+Quando a implementação de uma função chama algo que pode falhar, em vez de
+tratar o erro na própria função, você pode retornar o erro ao código que a
+chamou para que ele decida o que fazer. Isso é conhecido como _propagar_ o erro
+e dá mais controle ao código que fez a chamada, que pode dispor de mais
+informações ou de mais lógica para determinar como tratar o erro do que você tem
+à disposição no contexto do seu código.
 
-For example, Listing 9-6 shows a function that reads a username from a file. If
-the file doesn’t exist or can’t be read, this function will return those errors
-to the code that called the function.
+Por exemplo, a Listagem 9-6 mostra uma função que lê um nome de usuário de um
+arquivo. Se o arquivo não existir ou não puder ser lido, essa função retornará
+esses erros ao código que a chamou.
 
-<Listing number="9-6" file-name="src/main.rs" caption="A function that returns errors to the calling code using `match`">
+<Listing number="9-6" file-name="src/main.rs" caption="Uma função que retorna erros ao código que a chamou usando `match`">
 
 <!-- Deliberately not using rustdoc_include here; the `main` function in the
 file panics. We do want to include it for reader experimentation purposes, but
@@ -255,68 +259,68 @@ don't want to include it for rustdoc testing purposes. -->
 
 </Listing>
 
-This function can be written in a much shorter way, but we’re going to start by
-doing a lot of it manually in order to explore error handling; at the end,
-we’ll show the shorter way. Let’s look at the return type of the function
-first: `Result<String, io::Error>`. This means the function is returning a
-value of the type `Result<T, E>`, where the generic parameter `T` has been
-filled in with the concrete type `String` and the generic type `E` has been
-filled in with the concrete type `io::Error`.
+É possível escrever essa função de forma muito mais curta, mas vamos começar
+fazendo boa parte do trabalho manualmente para explorar o tratamento de erros.
+No fim, mostraremos a forma mais curta. Vamos examinar primeiro o tipo de
+retorno da função, `Result<String, io::Error>`. Isso significa que a função
+retorna um valor do tipo `Result<T, E>`, em que o parâmetro genérico `T` foi
+preenchido com o tipo concreto `String` e o tipo genérico `E` foi preenchido com
+o tipo concreto `io::Error`.
 
-If this function succeeds without any problems, the code that calls this
-function will receive an `Ok` value that holds a `String`—the `username` that
-this function read from the file. If this function encounters any problems, the
-calling code will receive an `Err` value that holds an instance of `io::Error`
-that contains more information about what the problems were. We chose
-`io::Error` as the return type of this function because that happens to be the
-type of the error value returned from both of the operations we’re calling in
-this function’s body that might fail: the `File::open` function and the
-`read_to_string` method.
+Se essa função for bem-sucedida sem nenhum problema, o código que a chamar
+receberá um valor `Ok` que contém uma `String`, o `username` que a função leu do
+arquivo. Se a função encontrar algum problema, o código que a chamou receberá um
+valor `Err` que contém uma instância de `io::Error` com mais informações sobre
+os problemas encontrados. Escolhemos `io::Error` como tipo de retorno dessa
+função porque esse é justamente o tipo do valor de erro retornado pelas duas
+operações que chamamos no corpo da função e que podem falhar, a função
+`File::open` e o método `read_to_string`.
 
-The body of the function starts by calling the `File::open` function. Then, we
-handle the `Result` value with a `match` similar to the `match` in Listing 9-4.
-If `File::open` succeeds, the file handle in the pattern variable `file`
-becomes the value in the mutable variable `username_file` and the function
-continues. In the `Err` case, instead of calling `panic!`, we use the `return`
-keyword to return early out of the function entirely and pass the error value
-from `File::open`, now in the pattern variable `e`, back to the calling code as
-this function’s error value.
+O corpo da função começa com uma chamada à função `File::open`. Em seguida,
+tratamos o valor de `Result` com um `match` semelhante ao `match` da Listagem
+9-4. Se `File::open` tiver sucesso, o identificador de arquivo na variável de
+padrão `file` se tornará o valor da variável mutável `username_file`, e a função
+continuará. No caso de `Err`, em vez de chamar `panic!`, usamos a palavra-chave
+`return` para sair antecipadamente da função por completo e devolver ao código
+que a chamou o valor de erro de `File::open`, agora na variável de padrão `e`,
+como valor de erro dessa função.
 
-So, if we have a file handle in `username_file`, the function then creates a
-new `String` in variable `username` and calls the `read_to_string` method on
-the file handle in `username_file` to read the contents of the file into
-`username`. The `read_to_string` method also returns a `Result` because it
-might fail, even though `File::open` succeeded. So, we need another `match` to
-handle that `Result`: If `read_to_string` succeeds, then our function has
-succeeded, and we return the username from the file that’s now in `username`
-wrapped in an `Ok`. If `read_to_string` fails, we return the error value in the
-same way that we returned the error value in the `match` that handled the
-return value of `File::open`. However, we don’t need to explicitly say
-`return`, because this is the last expression in the function.
+Assim, se tivermos um identificador de arquivo em `username_file`, a função
+criará uma nova `String` na variável `username` e chamará o método
+`read_to_string` no identificador de arquivo em `username_file` para ler o
+conteúdo do arquivo em `username`. O método `read_to_string` também retorna um
+`Result` porque pode falhar, mesmo que `File::open` tenha tido sucesso. Por
+isso, precisamos de outro `match` para tratar esse `Result`. Se `read_to_string`
+tiver sucesso, nossa função terá sido bem-sucedida e retornaremos o nome de
+usuário lido do arquivo, que agora está em `username`, dentro de um `Ok`. Se
+`read_to_string` falhar, retornaremos o valor de erro da mesma maneira que
+retornamos o valor de erro no `match` que tratou o valor de retorno de
+`File::open`. No entanto, não precisamos escrever `return` explicitamente,
+porque essa é a última expressão da função.
 
-The code that calls this code will then handle getting either an `Ok` value
-that contains a username or an `Err` value that contains an `io::Error`. It’s
-up to the calling code to decide what to do with those values. If the calling
-code gets an `Err` value, it could call `panic!` and crash the program, use a
-default username, or look up the username from somewhere other than a file, for
-example. We don’t have enough information on what the calling code is actually
-trying to do, so we propagate all the success or error information upward for
-it to handle appropriately.
+O código que chama esse código terá então que lidar com o recebimento de um
+valor `Ok` que contém um nome de usuário ou de um valor `Err` que contém um
+`io::Error`. Cabe ao código que faz a chamada decidir o que fazer com esses
+valores. Se ele receber um valor `Err`, poderá, por exemplo, chamar `panic!` e
+encerrar abruptamente o programa, usar um nome de usuário padrão ou buscar o
+nome de usuário em algum lugar que não seja um arquivo. Não temos informações
+suficientes sobre o que o código que faz a chamada está de fato tentando fazer,
+por isso propagamos todas as informações de sucesso ou erro para que ele as
+trate de maneira adequada.
 
-This pattern of propagating errors is so common in Rust that Rust provides the
-question mark operator `?` to make this easier.
+Esse padrão de propagação de erros é tão comum em Rust que a linguagem oferece o
+operador de ponto de interrogação `?` para facilitar essa tarefa.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="a-shortcut-for-propagating-errors-the--operator"></a>
 
-#### The `?` Operator Shortcut
+#### O atalho do operador `?`
 
-Listing 9-7 shows an implementation of `read_username_from_file` that has the
-same functionality as in Listing 9-6, but this implementation uses the `?`
-operator.
+A Listagem 9-7 mostra uma implementação de `read_username_from_file` com a mesma
+funcionalidade da Listagem 9-6, mas que usa o operador `?`.
 
-<Listing number="9-7" file-name="src/main.rs" caption="A function that returns errors to the calling code using the `?` operator">
+<Listing number="9-7" file-name="src/main.rs" caption="Uma função que retorna erros ao código que a chamou usando o operador `?`">
 
 <!-- Deliberately not using rustdoc_include here; the `main` function in the
 file panics. We do want to include it for reader experimentation purposes, but
@@ -328,42 +332,41 @@ don't want to include it for rustdoc testing purposes. -->
 
 </Listing>
 
-The `?` placed after a `Result` value is defined to work in almost the same way
-as the `match` expressions that we defined to handle the `Result` values in
-Listing 9-6. If the value of the `Result` is an `Ok`, the value inside the `Ok`
-will get returned from this expression, and the program will continue. If the
-value is an `Err`, the `Err` will be returned from the whole function as if we
-had used the `return` keyword so that the error value gets propagated to the
-calling code.
+O `?` colocado após um valor de `Result` é definido para funcionar quase da
+mesma maneira que as expressões `match` que definimos para tratar os valores de
+`Result` na Listagem 9-6. Se o valor do `Result` for um `Ok`, essa expressão
+retornará o valor dentro do `Ok` e o programa continuará. Se o valor for um
+`Err`, a função inteira retornará o `Err` como se tivéssemos usado a
+palavra-chave `return`, de modo que o valor de erro seja propagado para o código
+que fez a chamada.
 
-There is a difference between what the `match` expression from Listing 9-6 does
-and what the `?` operator does: Error values that have the `?` operator called
-on them go through the `from` function, defined in the `From` trait in the
-standard library, which is used to convert values from one type into another.
-When the `?` operator calls the `from` function, the error type received is
-converted into the error type defined in the return type of the current
-function. This is useful when a function returns one error type to represent
-all the ways a function might fail, even if parts might fail for many different
-reasons.
+Há uma diferença entre o que faz a expressão `match` da Listagem 9-6 e o que faz
+o operador `?`. Os valores de erro aos quais se aplica o operador `?` passam
+pela função `from`, definida na trait `From` da biblioteca padrão, que é usada
+para converter valores de um tipo em outro. Quando o operador `?` chama a função
+`from`, o tipo de erro recebido é convertido no tipo de erro definido no tipo de
+retorno da função atual. Isso é útil quando uma função retorna um único tipo de
+erro para representar todas as formas pelas quais pode falhar, ainda que partes
+dela possam falhar por muitos motivos diferentes.
 
-For example, we could change the `read_username_from_file` function in Listing
-9-7 to return a custom error type named `OurError` that we define. If we also
-define `impl From<io::Error> for OurError` to construct an instance of
-`OurError` from an `io::Error`, then the `?` operator calls in the body of
-`read_username_from_file` will call `from` and convert the error types without
-needing to add any more code to the function.
+Por exemplo, poderíamos alterar a função `read_username_from_file` da Listagem
+9-7 para retornar um tipo de erro personalizado chamado `OurError` definido por
+nós. Se também definirmos `impl From<io::Error> for OurError` para construir uma
+instância de `OurError` a partir de um `io::Error`, então as chamadas ao
+operador `?` no corpo de `read_username_from_file` chamarão `from` e converterão
+os tipos de erro sem que seja preciso acrescentar mais código à função.
 
-In the context of Listing 9-7, the `?` at the end of the `File::open` call will
-return the value inside an `Ok` to the variable `username_file`. If an error
-occurs, the `?` operator will return early out of the whole function and give
-any `Err` value to the calling code. The same thing applies to the `?` at the
-end of the `read_to_string` call.
+No contexto da Listagem 9-7, o `?` no fim da chamada a `File::open` retornará o
+valor dentro de um `Ok` para a variável `username_file`. Se ocorrer um erro, o
+operador `?` sairá antecipadamente da função inteira e fornecerá qualquer valor
+`Err` ao código que fez a chamada. O mesmo se aplica ao `?` no fim da chamada a
+`read_to_string`.
 
-The `?` operator eliminates a lot of boilerplate and makes this function’s
-implementation simpler. We could even shorten this code further by chaining
-method calls immediately after the `?`, as shown in Listing 9-8.
+O operador `?` elimina muito código repetitivo e simplifica a implementação
+dessa função. Poderíamos até encurtar ainda mais esse código encadeando chamadas
+de método logo após o `?`, como mostra a Listagem 9-8.
 
-<Listing number="9-8" file-name="src/main.rs" caption="Chaining method calls after the `?` operator">
+<Listing number="9-8" file-name="src/main.rs" caption="Encadeamento de chamadas de método após o operador `?`">
 
 <!-- Deliberately not using rustdoc_include here; the `main` function in the
 file panics. We do want to include it for reader experimentation purposes, but
@@ -375,18 +378,19 @@ don't want to include it for rustdoc testing purposes. -->
 
 </Listing>
 
-We’ve moved the creation of the new `String` in `username` to the beginning of
-the function; that part hasn’t changed. Instead of creating a variable
-`username_file`, we’ve chained the call to `read_to_string` directly onto the
-result of `File::open("hello.txt")?`. We still have a `?` at the end of the
-`read_to_string` call, and we still return an `Ok` value containing `username`
-when both `File::open` and `read_to_string` succeed rather than returning
-errors. The functionality is again the same as in Listing 9-6 and Listing 9-7;
-this is just a different, more ergonomic way to write it.
+Movemos a criação da nova `String` em `username` para o início da função. Essa
+parte não mudou. Em vez de criar uma variável `username_file`, encadeamos a
+chamada a `read_to_string` diretamente ao resultado de
+`File::open("hello.txt")?`. Ainda temos um `?` no fim da chamada a
+`read_to_string` e ainda retornamos um valor `Ok` que contém `username` quando
+tanto `File::open` quanto `read_to_string` têm sucesso em vez de retornar erros.
+Mais uma vez, a funcionalidade é a mesma das Listagens 9-6 e 9-7. Essa é apenas
+uma forma diferente e mais ergonômica de escrevê-la.
 
-Listing 9-9 shows a way to make this even shorter using `fs::read_to_string`.
+A Listagem 9-9 mostra como encurtar ainda mais esse código usando
+`fs::read_to_string`.
 
-<Listing number="9-9" file-name="src/main.rs" caption="Using `fs::read_to_string` instead of opening and then reading the file">
+<Listing number="9-9" file-name="src/main.rs" caption="Uso de `fs::read_to_string` em vez de abrir e depois ler o arquivo">
 
 <!-- Deliberately not using rustdoc_include here; the `main` function in the
 file panics. We do want to include it for reader experimentation purposes, but
@@ -398,32 +402,32 @@ don't want to include it for rustdoc testing purposes. -->
 
 </Listing>
 
-Reading a file into a string is a fairly common operation, so the standard
-library provides the convenient `fs::read_to_string` function that opens the
-file, creates a new `String`, reads the contents of the file, puts the contents
-into that `String`, and returns it. Of course, using `fs::read_to_string`
-doesn’t give us the opportunity to explain all the error handling, so we did it
-the longer way first.
+Ler um arquivo para uma string é uma operação bastante comum, por isso a
+biblioteca padrão oferece a prática função `fs::read_to_string`, que abre o
+arquivo, cria uma nova `String`, lê o conteúdo do arquivo, coloca o conteúdo
+nessa `String` e a retorna. É claro que usar `fs::read_to_string` não nos dá a
+oportunidade de explicar todo o tratamento de erros, por isso fizemos primeiro
+da maneira mais longa.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="where-the--operator-can-be-used"></a>
 
-#### Where to Use the `?` Operator
+#### Onde usar o operador `?`
 
-The `?` operator can only be used in functions whose return type is compatible
-with the value the `?` is used on. This is because the `?` operator is defined
-to perform an early return of a value out of the function, in the same manner
-as the `match` expression we defined in Listing 9-6. In Listing 9-6, the
-`match` was using a `Result` value, and the early return arm returned an
-`Err(e)` value. The return type of the function has to be a `Result` so that
-it’s compatible with this `return`.
+O operador `?` só pode ser usado em funções cujo tipo de retorno seja compatível
+com o valor ao qual se aplica o `?`. Isso ocorre porque o operador `?` é
+definido para fazer a função retornar um valor antecipadamente, da mesma maneira
+que a expressão `match` que definimos na Listagem 9-6. Na Listagem 9-6, o
+`match` usava um valor de `Result`, e o braço de retorno antecipado retornava um
+valor `Err(e)`. O tipo de retorno da função deve ser um `Result` para ser
+compatível com esse `return`.
 
-In Listing 9-10, let’s look at the error we’ll get if we use the `?` operator
-in a `main` function with a return type that is incompatible with the type of
-the value we use `?` on.
+Na Listagem 9-10, vamos examinar o erro que receberemos se usarmos o operador
+`?` em uma função `main` com um tipo de retorno incompatível com o tipo do valor
+ao qual aplicamos `?`.
 
-<Listing number="9-10" file-name="src/main.rs" caption="Attempting to use the `?` in the `main` function that returns `()` won’t compile.">
+<Listing number="9-10" file-name="src/main.rs" caption="A tentativa de usar `?` na função `main` que retorna `()` não compilará.">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-10/src/main.rs}}
@@ -431,36 +435,35 @@ the value we use `?` on.
 
 </Listing>
 
-This code opens a file, which might fail. The `?` operator follows the `Result`
-value returned by `File::open`, but this `main` function has the return type of
-`()`, not `Result`. When we compile this code, we get the following error
-message:
+Esse código abre um arquivo, operação que pode falhar. O operador `?` vem após o
+valor de `Result` retornado por `File::open`, mas essa função `main` tem como
+tipo de retorno `()`, e não `Result`. Quando compilamos esse código, recebemos a
+seguinte mensagem de erro:
 
 ```console
 {{#include ../listings/ch09-error-handling/listing-09-10/output.txt}}
 ```
 
-This error points out that we’re only allowed to use the `?` operator in a
-function that returns `Result`, `Option`, or another type that implements
-`FromResidual`.
+Esse erro indica que só podemos usar o operador `?` em uma função que retorne
+`Result`, `Option` ou outro tipo que implemente `FromResidual`.
 
-To fix the error, you have two choices. One choice is to change the return type
-of your function to be compatible with the value you’re using the `?` operator
-on as long as you have no restrictions preventing that. The other choice is to
-use a `match` or one of the `Result<T, E>` methods to handle the `Result<T, E>`
-in whatever way is appropriate.
+Para corrigir o erro, você tem duas opções. Uma delas é alterar o tipo de
+retorno da função para que seja compatível com o valor ao qual você está
+aplicando o operador `?`, desde que não haja restrições que impeçam essa
+alteração. A outra opção é usar um `match` ou um dos métodos de `Result<T, E>`
+para tratar o `Result<T, E>` da maneira apropriada.
 
-The error message also mentioned that `?` can be used with `Option<T>` values
-as well. As with using `?` on `Result`, you can only use `?` on `Option` in a
-function that returns an `Option`. The behavior of the `?` operator when called
-on an `Option<T>` is similar to its behavior when called on a `Result<T, E>`:
-If the value is `None`, the `None` will be returned early from the function at
-that point. If the value is `Some`, the value inside the `Some` is the
-resultant value of the expression, and the function continues. Listing 9-11 has
-an example of a function that finds the last character of the first line in the
-given text.
+A mensagem de erro também mencionou que `?` pode ser usado com valores de
+`Option<T>`. Assim como acontece ao usar `?` em `Result`, você só pode usar `?`
+em `Option` em uma função que retorne um `Option`. O comportamento do operador
+`?` quando aplicado a um `Option<T>` é semelhante ao seu comportamento quando
+aplicado a um `Result<T, E>`. Se o valor for `None`, a função retornará `None`
+antecipadamente nesse ponto. Se o valor for `Some`, o valor dentro do `Some`
+será o valor resultante da expressão, e a função continuará. A Listagem 9-11
+traz um exemplo de uma função que encontra o último caractere da primeira linha
+do texto fornecido.
 
-<Listing number="9-11" caption="Using the `?` operator on an `Option<T>` value">
+<Listing number="9-11" caption="Uso do operador `?` em um valor de `Option<T>`">
 
 ```rust
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-11/src/main.rs:here}}
@@ -468,45 +471,46 @@ given text.
 
 </Listing>
 
-This function returns `Option<char>` because it’s possible that there is a
-character there, but it’s also possible that there isn’t. This code takes the
-`text` string slice argument and calls the `lines` method on it, which returns
-an iterator over the lines in the string. Because this function wants to
-examine the first line, it calls `next` on the iterator to get the first value
-from the iterator. If `text` is the empty string, this call to `next` will
-return `None`, in which case we use `?` to stop and return `None` from
-`last_char_of_first_line`. If `text` is not the empty string, `next` will
-return a `Some` value containing a string slice of the first line in `text`.
+Essa função retorna `Option<char>` porque é possível que haja um caractere ali,
+mas também é possível que não haja. Esse código recebe o argumento `text`, um
+slice de string, e chama nele o método `lines`, que retorna um iterador sobre as
+linhas da string. Como essa função quer examinar a primeira linha, chama `next`
+no iterador para obter o primeiro valor dele. Se `text` for a string vazia, essa
+chamada a `next` retornará `None`, caso em que usamos `?` para interromper a
+execução e retornar `None` de `last_char_of_first_line`. Se `text` não for a
+string vazia, `next` retornará um valor `Some` que contém um slice de string da
+primeira linha de `text`.
 
-The `?` extracts the string slice, and we can call `chars` on that string slice
-to get an iterator of its characters. We’re interested in the last character in
-this first line, so we call `last` to return the last item in the iterator.
-This is an `Option` because it’s possible that the first line is the empty
-string; for example, if `text` starts with a blank line but has characters on
-other lines, as in `"\nhi"`. However, if there is a last character on the first
-line, it will be returned in the `Some` variant. The `?` operator in the middle
-gives us a concise way to express this logic, allowing us to implement the
-function in one line. If we couldn’t use the `?` operator on `Option`, we’d
-have to implement this logic using more method calls or a `match` expression.
+O `?` extrai o slice de string, e podemos chamar `chars` nesse slice de string
+para obter um iterador sobre seus caracteres. Estamos interessados no último
+caractere dessa primeira linha, por isso chamamos `last` para retornar o último
+item do iterador. Esse é um `Option` porque é possível que a primeira linha seja
+a string vazia, por exemplo, se `text` começar com uma linha em branco, mas
+tiver caracteres em outras linhas, como em `"\nhi"`. No entanto, se houver um
+último caractere na primeira linha, ele será retornado na variante `Some`. O
+operador `?` no meio nos dá uma maneira concisa de expressar essa lógica,
+permitindo implementar a função em uma linha. Se não pudéssemos usar o operador
+`?` em `Option`, teríamos que implementar essa lógica usando mais chamadas de
+método ou uma expressão `match`.
 
-Note that you can use the `?` operator on a `Result` in a function that returns
-`Result`, and you can use the `?` operator on an `Option` in a function that
-returns `Option`, but you can’t mix and match. The `?` operator won’t
-automatically convert a `Result` to an `Option` or vice versa; in those cases,
-you can use methods like the `ok` method on `Result` or the `ok_or` method on
-`Option` to do the conversion explicitly.
+Observe que você pode usar o operador `?` em um `Result` em uma função que
+retorna `Result` e pode usar o operador `?` em um `Option` em uma função que
+retorna `Option`, mas não pode misturar os dois casos. O operador `?` não
+converterá automaticamente um `Result` em um `Option` ou vice-versa. Nesses
+casos, você pode usar métodos como o método `ok` de `Result` ou o método `ok_or`
+de `Option` para fazer a conversão explicitamente.
 
-So far, all the `main` functions we’ve used return `()`. The `main` function is
-special because it’s the entry point and exit point of an executable program,
-and there are restrictions on what its return type can be for the program to
-behave as expected.
+Até agora, todas as funções `main` que usamos retornam `()`. A função `main` é
+especial porque é o ponto de entrada e de saída de um programa executável, e há
+restrições quanto ao tipo de retorno que ela pode ter para que o programa se
+comporte como esperado.
 
-Luckily, `main` can also return a `Result<(), E>`. Listing 9-12 has the code
-from Listing 9-10, but we’ve changed the return type of `main` to be
-`Result<(), Box<dyn Error>>` and added a return value `Ok(())` to the end. This
-code will now compile.
+Felizmente, `main` também pode retornar um `Result<(), E>`. A Listagem 9-12
+contém o código da Listagem 9-10, mas alteramos o tipo de retorno de `main` para
+`Result<(), Box<dyn Error>>` e adicionamos um valor de retorno `Ok(())` ao
+final. Agora esse código compilará.
 
-<Listing number="9-12" file-name="src/main.rs" caption="Changing `main` to return `Result<(), E>` allows the use of the `?` operator on `Result` values.">
+<Listing number="9-12" file-name="src/main.rs" caption="Alterar `main` para retornar `Result<(), E>` permite usar o operador `?` em valores de `Result`.">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-12/src/main.rs}}
@@ -514,32 +518,33 @@ code will now compile.
 
 </Listing>
 
-The `Box<dyn Error>` type is a trait object, which we’ll talk about in [“Using
-Trait Objects to Abstract over Shared Behavior”][trait-objects]<!-- ignore -->
-in Chapter 18. For now, you can read `Box<dyn Error>` to mean “any kind of
-error.” Using `?` on a `Result` value in a `main` function with the error type
-`Box<dyn Error>` is allowed because it allows any `Err` value to be returned
-early. Even though the body of this `main` function will only ever return
-errors of type `std::io::Error`, by specifying `Box<dyn Error>`, this signature
-will continue to be correct even if more code that returns other errors is
-added to the body of `main`.
+O tipo `Box<dyn Error>` é um objeto de trait, do qual falaremos em [“Uso de
+objetos de trait para abstrair o comportamento
+compartilhado”][trait-objects]<!-- ignore --> no Capítulo 18. Por enquanto, você
+pode interpretar `Box<dyn Error>` como “qualquer tipo de erro”. É permitido usar
+`?` em um valor de `Result` em uma função `main` com o tipo de erro
+`Box<dyn Error>` porque isso permite retornar antecipadamente qualquer valor
+`Err`. Embora o corpo dessa função `main` só retorne erros do tipo
+`std::io::Error`, ao especificarmos `Box<dyn Error>`, essa assinatura continuará
+correta mesmo que se acrescente ao corpo de `main` mais código que retorne
+outros erros.
 
-When a `main` function returns a `Result<(), E>`, the executable will exit with
-a value of `0` if `main` returns `Ok(())` and will exit with a nonzero value if
-`main` returns an `Err` value. Executables written in C return integers when
-they exit: Programs that exit successfully return the integer `0`, and programs
-that error return some integer other than `0`. Rust also returns integers from
-executables to be compatible with this convention.
+Quando uma função `main` retorna um `Result<(), E>`, o executável termina com o
+valor `0` se `main` retornar `Ok(())` e com um valor diferente de zero se `main`
+retornar um valor `Err`. Executáveis escritos em C retornam inteiros ao
+terminar. Programas que terminam com sucesso retornam o inteiro `0`, e programas
+que terminam com erro retornam algum inteiro diferente de `0`. Rust também
+retorna inteiros dos executáveis para manter a compatibilidade com essa
+convenção.
 
-The `main` function may return any types that implement [the
-`std::process::Termination` trait][termination]<!-- ignore -->, which contains
-a function `report` that returns an `ExitCode`. Consult the standard library
-documentation for more information on implementing the `Termination` trait for
-your own types.
+A função `main` pode retornar qualquer tipo que implemente [a trait
+`std::process::Termination`][termination]<!-- ignore -->, que contém uma função
+`report` que retorna um `ExitCode`. Consulte a documentação da biblioteca padrão
+para saber mais sobre como implementar a trait `Termination` para seus próprios
+tipos.
 
-Now that we’ve discussed the details of calling `panic!` or returning `Result`,
-let’s return to the topic of how to decide which is appropriate to use in which
-cases.
+Agora que discutimos os detalhes de chamar `panic!` ou retornar `Result`, vamos
+voltar à questão de como decidir qual é a opção adequada em cada caso.
 
 [handle_failure]: ch02-00-guessing-game-tutorial.html#handling-potential-failure-with-result
 [trait-objects]: ch18-02-trait-objects.html#using-trait-objects-to-abstract-over-shared-behavior
