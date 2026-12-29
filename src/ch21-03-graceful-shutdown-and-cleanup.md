@@ -1,32 +1,32 @@
-## Graceful Shutdown and Cleanup
+## Encerramento ordenado e liberação de recursos
 
-The code in Listing 21-20 is responding to requests asynchronously through the
-use of a thread pool, as we intended. We get some warnings about the `workers`,
-`id`, and `thread` fields that we’re not using in a direct way that reminds us
-we’re not cleaning up anything. When we use the less elegant
-<kbd>ctrl</kbd>-<kbd>C</kbd> method to halt the main thread, all other threads
-are stopped immediately as well, even if they’re in the middle of serving a
-request.
+O código da Listagem 21-20 está respondendo às requisições de forma assíncrona
+por meio de um pool de threads, como pretendíamos. Recebemos alguns avisos sobre
+os campos `workers`, `id` e `thread`, que não estamos usando diretamente, o que
+nos lembra que não estamos fazendo nenhuma limpeza. Quando usamos o método menos
+elegante de pressionar <kbd>ctrl</kbd>-<kbd>C</kbd> para interromper a thread
+principal, todas as outras threads também são interrompidas imediatamente, mesmo
+que estejam no meio do atendimento de uma requisição.
 
-Next, then, we’ll implement the `Drop` trait to call `join` on each of the
-threads in the pool so that they can finish the requests they’re working on
-before closing. Then, we’ll implement a way to tell the threads they should
-stop accepting new requests and shut down. To see this code in action, we’ll
-modify our server to accept only two requests before gracefully shutting down
-its thread pool.
+A seguir, então, implementaremos a trait `Drop` para chamar `join` em cada uma
+das threads do pool de modo que elas possam concluir as requisições em que estão
+trabalhando antes de encerrar. Depois, implementaremos uma maneira de dizer às
+threads que devem parar de aceitar novas requisições e encerrar sua execução.
+Para ver esse código em ação, modificaremos nosso servidor para aceitar apenas
+duas requisições antes de encerrar seu pool de threads de forma ordenada.
 
-One thing to notice as we go: None of this affects the parts of the code that
-handle executing the closures, so everything here would be the same if we were
-using a thread pool for an async runtime.
+Um detalhe a observar à medida que avançamos é que nada disso afeta as partes do
+código que tratam da execução das closures, portanto tudo aqui seria igual se
+estivéssemos usando um pool de threads para um runtime assíncrono.
 
-### Implementing the `Drop` Trait on `ThreadPool`
+### Implementação da trait `Drop` em `ThreadPool`
 
-Let’s start with implementing `Drop` on our thread pool. When the pool is
-dropped, our threads should all join to make sure they finish their work.
-Listing 21-22 shows a first attempt at a `Drop` implementation; this code won’t
-quite work yet.
+Vamos começar implementando `Drop` em nosso pool de threads. Quando o pool for
+descartado, devemos fazer a junção de todas as nossas threads para garantir que
+terminem seu trabalho. A Listagem 21-22 mostra uma primeira tentativa de
+implementação de `Drop`. Esse código ainda não funcionará como esperado.
 
-<Listing number="21-22" file-name="src/lib.rs" caption="Joining each thread when the thread pool goes out of scope">
+<Listing number="21-22" file-name="src/lib.rs" caption="Junção de cada thread quando o pool de threads sai de escopo">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-22/src/lib.rs:here}}
@@ -34,44 +34,47 @@ quite work yet.
 
 </Listing>
 
-First, we loop through each of the thread pool `workers`. We use `&mut` for this
-because `self` is a mutable reference, and we also need to be able to mutate
-`worker`. For each `worker`, we print a message saying that this particular
-`Worker` instance is shutting down, and then we call `join` on that `Worker`
-instance’s thread. If the call to `join` fails, we use `unwrap` to make Rust
-panic and go into an ungraceful shutdown.
+Primeiro, percorremos cada um dos elementos de `workers` do pool de threads.
+Usamos `&mut` para isso porque `self` é uma referência mutável e também
+precisamos poder alterar `worker`. Para cada `worker`, imprimimos uma mensagem
+dizendo que essa instância específica de `Worker` está sendo encerrada e depois
+chamamos `join` na thread dessa instância de `Worker`. Se a chamada a `join`
+falhar, usamos `unwrap` para fazer o Rust entrar em pânico e iniciar um
+encerramento abrupto.
 
-Here is the error we get when we compile this code:
+Aqui está o erro que obtemos ao compilar esse código:
 
 ```console
 {{#include ../listings/ch21-web-server/listing-21-22/output.txt}}
 ```
 
-The error tells us we can’t call `join` because we only have a mutable borrow
-of each `worker` and `join` takes ownership of its argument. To solve this
-issue, we need to move the thread out of the `Worker` instance that owns
-`thread` so that `join` can consume the thread. One way to do this is to take
-the same approach we took in Listing 18-15. If `Worker` held an
-`Option<thread::JoinHandle<()>>`, we could call the `take` method on the
-`Option` to move the value out of the `Some` variant and leave a `None` variant
-in its place. In other words, a `Worker` that is running would have a `Some`
-variant in `thread`, and when we wanted to clean up a `Worker`, we’d replace
-`Some` with `None` so that the `Worker` wouldn’t have a thread to run.
+O erro nos diz que não podemos chamar `join` porque só temos um empréstimo
+mutável de cada `worker` e `join` assume o ownership de seu argumento. Para
+resolver esse problema, precisamos mover a thread para fora da instância de
+`Worker` que é proprietária de `thread` para que `join` possa consumir a thread.
+Uma maneira de fazer isso é adotar a mesma abordagem que adotamos na Listagem
+18-15. Se `Worker` contivesse um `Option<thread::JoinHandle<()>>`, poderíamos
+chamar o método `take` no `Option` para mover o valor para fora da variante
+`Some` e deixar uma variante `None` em seu lugar. Em outras palavras, um
+`Worker` em execução teria uma variante `Some` em `thread` e, quando quiséssemos
+liberar os recursos de um `Worker`, substituiríamos `Some` por `None` para que o
+`Worker` não tivesse uma thread para executar.
 
-However, the _only_ time this would come up would be when dropping the
-`Worker`. In exchange, we’d have to deal with an
-`Option<thread::JoinHandle<()>>` anywhere we accessed `worker.thread`.
-Idiomatic Rust uses `Option` quite a bit, but when you find yourself wrapping
-something you know will always be present in an `Option` as a workaround like
-this, it’s a good idea to look for alternative approaches to make your code
-cleaner and less error-prone.
+No entanto, o _único_ momento em que isso seria necessário seria ao descartar o
+`Worker`. Em contrapartida, teríamos de lidar com um
+`Option<thread::JoinHandle<()>>` em todo lugar em que acessássemos
+`worker.thread`. O Rust idiomático usa bastante `Option`, mas, quando você se vê
+envolvendo em um `Option` algo que sabe que sempre estará presente para
+contornar um problema como esse, é uma boa ideia procurar abordagens
+alternativas para tornar seu código mais limpo e menos propenso a erros.
 
-In this case, a better alternative exists: the `Vec::drain` method. It accepts
-a range parameter to specify which items to remove from the vector and returns
-an iterator of those items. Passing the `..` range syntax will remove *every*
-value from the vector.
+Neste caso, existe uma alternativa melhor, o método `Vec::drain`. Ele aceita um
+parâmetro de intervalo para especificar quais itens remover do vetor e retorna
+um iterador desses itens. Passar a sintaxe de intervalo `..` removerá *todos* os
+valores do vetor.
 
-So, we need to update the `ThreadPool` `drop` implementation like this:
+Assim, em `ThreadPool`, precisamos atualizar a implementação de `drop` desta
+forma:
 
 <Listing file-name="src/lib.rs">
 
@@ -81,32 +84,33 @@ So, we need to update the `ThreadPool` `drop` implementation like this:
 
 </Listing>
 
-This resolves the compiler error and does not require any other changes to our
-code. Note that, because drop can be called when panicking, the unwrap
-could also panic and cause a double panic, which immediately crashes the
-program and ends any cleanup in progress. This is fine for an example program,
-but it isn’t recommended for production code.
+Isso resolve o erro do compilador e não exige nenhuma outra alteração em nosso
+código. Observe que, como drop pode ser chamado durante um pânico, o unwrap
+também poderia entrar em pânico e causar um pânico duplo, que provoca uma falha
+imediata do programa e encerra qualquer limpeza em andamento. Isso é aceitável
+para um programa de exemplo, mas não é recomendado para código de produção.
 
-### Signaling to the Threads to Stop Listening for Jobs
+### Sinalização para que as threads parem de aguardar tarefas
 
-With all the changes we’ve made, our code compiles without any warnings.
-However, the bad news is that this code doesn’t function the way we want it to
-yet. The key is the logic in the closures run by the threads of the `Worker`
-instances: At the moment, we call `join`, but that won’t shut down the threads,
-because they `loop` forever looking for jobs. If we try to drop our
-`ThreadPool` with our current implementation of `drop`, the main thread will
-block forever, waiting for the first thread to finish.
+Com todas as alterações que fizemos, nosso código compila sem nenhum aviso. No
+entanto, a má notícia é que esse código ainda não funciona como queremos. A
+chave está na lógica das closures executadas pelas threads das instâncias de
+`Worker`. No momento, chamamos `join`, mas isso não encerrará as threads porque
+elas ficam para sempre em um `loop` procurando trabalhos. Se tentarmos descartar
+nosso `ThreadPool` com a implementação atual de `drop`, a thread principal
+ficará bloqueada para sempre, esperando que a primeira thread termine.
 
-To fix this problem, we’ll need a change in the `ThreadPool` `drop`
-implementation and then a change in the `Worker` loop.
+Para corrigir esse problema, precisaremos alterar em `ThreadPool` a
+implementação de `drop` e depois alterar o laço de `Worker`.
 
-First, we’ll change the `ThreadPool` `drop` implementation to explicitly drop
-the `sender` before waiting for the threads to finish. Listing 21-23 shows the
-changes to `ThreadPool` to explicitly drop `sender`. Unlike with the thread,
-here we _do_ need to use an `Option` to be able to move `sender` out of
-`ThreadPool` with `Option::take`.
+Primeiro, em `ThreadPool`, alteraremos a implementação de `drop` para descartar
+explicitamente o `sender` antes de esperar que as threads terminem. A Listagem
+21-23 mostra as alterações em `ThreadPool` para descartar explicitamente
+`sender`. Ao contrário do que ocorreu com a thread, aqui _de fato_ precisamos
+usar um `Option` para poder mover `sender` para fora de `ThreadPool` com
+`Option::take`.
 
-<Listing number="21-23" file-name="src/lib.rs" caption="Explicitly dropping `sender` before joining the `Worker` threads">
+<Listing number="21-23" file-name="src/lib.rs" caption="Descarte explícito de `sender` antes da junção das threads de `Worker`">
 
 ```rust,noplayground,not_desired_behavior
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-23/src/lib.rs:here}}
@@ -114,13 +118,14 @@ here we _do_ need to use an `Option` to be able to move `sender` out of
 
 </Listing>
 
-Dropping `sender` closes the channel, which indicates no more messages will be
-sent. When that happens, all the calls to `recv` that the `Worker` instances do
-in the infinite loop will return an error. In Listing 21-24, we change the
-`Worker` loop to gracefully exit the loop in that case, which means the threads
-will finish when the `ThreadPool` `drop` implementation calls `join` on them.
+Descartar `sender` fecha o canal, o que indica que não serão enviadas mais
+mensagens. Quando isso acontecer, todas as chamadas a `recv` que as instâncias
+de `Worker` fazem no laço infinito retornarão um erro. Na Listagem 21-24,
+alteramos o laço de `Worker` para sair do laço de forma ordenada nesse caso, o
+que significa que as threads terminarão quando, em `ThreadPool`, a implementação
+de `drop` chamar `join` nelas.
 
-<Listing number="21-24" file-name="src/lib.rs" caption="Explicitly breaking out of the loop when `recv` returns an error">
+<Listing number="21-24" file-name="src/lib.rs" caption="Saída explícita do laço quando `recv` retorna um erro">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-24/src/lib.rs:here}}
@@ -128,10 +133,11 @@ will finish when the `ThreadPool` `drop` implementation calls `join` on them.
 
 </Listing>
 
-To see this code in action, let’s modify `main` to accept only two requests
-before gracefully shutting down the server, as shown in Listing 21-25.
+Para ver esse código em ação, vamos modificar `main` para aceitar apenas duas
+requisições antes de encerrar o servidor de forma ordenada, como mostra a
+Listagem 21-25.
 
-<Listing number="21-25" file-name="src/main.rs" caption="Shutting down the server after serving two requests by exiting the loop">
+<Listing number="21-25" file-name="src/main.rs" caption="Encerramento do servidor após atender a duas requisições saindo do laço">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch21-web-server/listing-21-25/src/main.rs:here}}
@@ -139,16 +145,17 @@ before gracefully shutting down the server, as shown in Listing 21-25.
 
 </Listing>
 
-You wouldn’t want a real-world web server to shut down after serving only two
-requests. This code just demonstrates that the graceful shutdown and cleanup is
-in working order.
+Você não gostaria que um servidor web do mundo real se encerrasse depois de
+atender a apenas duas requisições. Esse código apenas demonstra que o
+encerramento ordenado e a limpeza estão funcionando.
 
-The `take` method is defined in the `Iterator` trait and limits the iteration
-to the first two items at most. The `ThreadPool` will go out of scope at the
-end of `main`, and the `drop` implementation will run.
+O método `take` é definido na trait `Iterator` e limita a iteração, no máximo,
+aos dois primeiros itens. O `ThreadPool` sairá de escopo no fim de `main`, e a
+implementação de `drop` será executada.
 
-Start the server with `cargo run` and make three requests. The third request
-should error, and in your terminal, you should see output similar to this:
+Inicie o servidor com `cargo run` e faça três requisições. A terceira requisição
+deve resultar em erro e, no terminal, você deverá ver uma saída semelhante a
+esta:
 
 <!-- manual-regeneration
 cd listings/ch21-web-server/listing-21-25
@@ -179,28 +186,31 @@ Shutting down worker 2
 Shutting down worker 3
 ```
 
-You might see a different ordering of `Worker` IDs and messages printed. We can
-see how this code works from the messages: `Worker` instances 0 and 3 got the
-first two requests. The server stopped accepting connections after the second
-connection, and the `Drop` implementation on `ThreadPool` starts executing
-before `Worker 3` even starts its job. Dropping the `sender` disconnects all the
-`Worker` instances and tells them to shut down. The `Worker` instances each
-print a message when they disconnect, and then the thread pool calls `join` to
-wait for each `Worker` thread to finish.
+Talvez você veja os IDs de `Worker` e as mensagens impressas em uma ordem
+diferente. Pelas mensagens, podemos ver como esse código funciona. As instâncias
+de `Worker` 0 e 3 receberam as duas primeiras requisições. O servidor parou de
+aceitar conexões depois da segunda conexão, e a implementação de `Drop` em
+`ThreadPool` começa a ser executada antes mesmo de `Worker 3` começar seu
+trabalho. Descartar o `sender` desconecta todas as instâncias de `Worker` e diz
+a elas que encerrem sua execução. Cada instância de `Worker` imprime uma
+mensagem ao se desconectar, e depois o pool de threads chama `join` para esperar
+que cada thread de `Worker` termine.
 
-Notice one interesting aspect of this particular execution: The `ThreadPool`
-dropped the `sender`, and before any `Worker` received an error, we tried to
-join `Worker 0`. `Worker 0` had not yet gotten an error from `recv`, so the main
-thread blocked, waiting for `Worker 0` to finish. In the meantime, `Worker 3`
-received a job and then all threads received an error. When `Worker 0` finished,
-the main thread waited for the rest of the `Worker` instances to finish. At that
-point, they had all exited their loops and stopped.
+Observe um aspecto interessante dessa execução em particular. O `ThreadPool`
+descartou o `sender` e, antes de qualquer `Worker` receber um erro, tentamos
+fazer a junção de `Worker 0`. Como `Worker 0` ainda não havia recebido um erro
+de `recv`, a thread principal ficou bloqueada, esperando que `Worker 0`
+terminasse. Enquanto isso, `Worker 3` recebeu um trabalho e depois todas as
+threads receberam um erro. Quando `Worker 0` terminou, a thread principal
+esperou que as demais instâncias de `Worker` terminassem. A essa altura, todas
+já haviam saído de seus laços e parado.
 
-Congrats! We’ve now completed our project; we have a basic web server that uses
-a thread pool to respond asynchronously. We’re able to perform a graceful
-shutdown of the server, which cleans up all the threads in the pool.
+Parabéns! Agora concluímos nosso projeto e temos um servidor web básico que usa
+um pool de threads para responder de forma assíncrona. Somos capazes de realizar
+um encerramento ordenado do servidor, que libera os recursos de todas as threads
+do pool.
 
-Here’s the full code for reference:
+Aqui está o código completo para referência:
 
 <Listing file-name="src/main.rs">
 
@@ -218,21 +228,22 @@ Here’s the full code for reference:
 
 </Listing>
 
-We could do more here! If you want to continue enhancing this project, here are
-some ideas:
+Poderíamos fazer mais aqui! Se quiser continuar aprimorando este projeto, aqui
+estão algumas ideias:
 
-- Add more documentation to `ThreadPool` and its public methods.
-- Add tests of the library’s functionality.
-- Change calls to `unwrap` to more robust error handling.
-- Use `ThreadPool` to perform some task other than serving web requests.
-- Find a thread pool crate on [crates.io](https://crates.io/) and implement a
-  similar web server using the crate instead. Then, compare its API and
-  robustness to the thread pool we implemented.
+- Adicione mais documentação a `ThreadPool` e a seus métodos públicos.
+- Adicione testes da funcionalidade da biblioteca.
+- Substitua as chamadas a `unwrap` por um tratamento de erros mais robusto.
+- Use `ThreadPool` para realizar alguma tarefa além de atender a requisições
+  web.
+- Encontre um crate de pool de threads no [crates.io](https://crates.io/) e
+  implemente um servidor web semelhante usando esse crate. Depois, compare a API
+  e a robustez dele com as do pool de threads que implementamos.
 
-## Summary
+## Resumo
 
-Well done! You’ve made it to the end of the book! We want to thank you for
-joining us on this tour of Rust. You’re now ready to implement your own Rust
-projects and help with other people’s projects. Keep in mind that there is a
-welcoming community of other Rustaceans who would love to help you with any
-challenges you encounter on your Rust journey.
+Muito bem! Você chegou ao fim do livro! Queremos agradecer por nos acompanhar
+neste passeio pelo Rust. Agora você está pronto para implementar seus próprios
+projetos em Rust e ajudar nos projetos de outras pessoas. Tenha em mente que há
+uma comunidade acolhedora de outros Rustaceans que adorariam ajudar você com
+quaisquer desafios que encontrar em sua jornada com o Rust.
