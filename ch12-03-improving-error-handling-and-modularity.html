@@ -1,0 +1,1075 @@
+<!DOCTYPE HTML>
+<html lang="pt-BR" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Refatoração para melhorar a modularidade e o tratamento de erros - A linguagem de programação Rust</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-2459343d.css">
+        <link rel="stylesheet" href="css/chrome-ae938929.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="ferris-d33b75bf.css">
+        <link rel="stylesheet" href="theme/2018-edition-4e126c62.css">
+        <link rel="stylesheet" href="theme/semantic-notes-9b5766c0.css">
+        <link rel="stylesheet" href="theme/listing-cab26221.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-fb60aec8.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-c25029b6.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">A linguagem de programação Rust</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/enthonyaraujo/book-ptbr" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h2 id="refatoração-para-melhorar-a-modularidade-e-o-tratamento-de-erros"><a class="header" href="#refatoração-para-melhorar-a-modularidade-e-o-tratamento-de-erros">Refatoração para melhorar a modularidade e o tratamento de erros</a></h2>
+<p>Para melhorar nosso programa, vamos corrigir quatro problemas relacionados à
+estrutura do programa e à forma como ele trata erros potenciais. Primeiro, a
+função <code>main</code> agora realiza duas tarefas: analisa argumentos e lê arquivos. À
+medida que o programa crescer, o número de tarefas distintas com que a função
+<code>main</code> lidará aumentará. Quanto mais responsabilidades uma função adquire, mais
+difícil será raciocinar sobre ela, mais difícil será testá-la e mais difícil
+será modificá-la sem quebrar uma de suas partes. É melhor separar a
+funcionalidade de forma que cada função seja responsável por uma única tarefa.</p>
+<p>Este problema também está ligado ao segundo problema: embora <code>query</code> e
+<code>file_path</code> sejam variáveis de configuração do nosso programa, variáveis como
+<code>contents</code> são usadas para executar a lógica do programa. Quanto mais longa se
+torna a função <code>main</code>, mais variáveis teremos que trazer para o escopo. Quanto
+mais variáveis estiverem no escopo, mais difícil será manter o controle do
+propósito de cada uma. É melhor agrupar as variáveis de configuração em uma
+struct para tornar seu propósito claro.</p>
+<p>O terceiro problema é que usamos <code>expect</code> para imprimir uma mensagem de erro
+quando a leitura do arquivo falha, mas a mensagem de erro imprime apenas
+<code>Should have been able to read the file</code>. A leitura de um arquivo pode falhar de várias formas:
+por exemplo, o arquivo pode estar ausente ou podemos não ter permissão para
+abri-lo. Atualmente, independentemente da situação, imprimiríamos a mesma
+mensagem de erro para tudo, o que não forneceria ao usuário nenhuma informação!</p>
+<p>Quarto, usamos <code>expect</code> para lidar com um erro, e se o usuário executar nosso
+programa sem especificar um número suficiente de argumentos, ele receberá um
+erro <code>index out of bounds</code> do Rust que não explica claramente o problema. Seria
+melhor se todo o código de tratamento de erros estivesse em um único local, para
+que os futuros responsáveis pela manutenção tivessem apenas um lugar para
+consultar o código caso a lógica de tratamento de erros precisasse ser alterada.
+Ter todo o código de tratamento de erros em um único local também garantirá que
+estamos imprimindo mensagens significativas para nossos usuários finais.</p>
+<p>Vamos resolver esses quatro problemas refatorando nosso projeto.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="separation-of-concerns-for-binary-projects"></a></p>
+<h3 id="separação-de-responsabilidades-em-projetos-binários"><a class="header" href="#separação-de-responsabilidades-em-projetos-binários">Separação de responsabilidades em projetos binários</a></h3>
+<p>O problema organizacional de atribuir a responsabilidade por múltiplas tarefas à
+função <code>main</code> é comum em muitos projetos binários. Como consequência, muitos
+programadores em Rust acham útil dividir as diferentes responsabilidades de um
+programa binário quando a função <code>main</code> começa a se tornar grande. Esse processo
+tem os seguintes passos:</p>
+<ul>
+<li>Divida seu programa em um arquivo <em>main.rs</em> e um arquivo <em>lib.rs</em> e mova a
+lógica do programa para <em>lib.rs</em>.</li>
+<li>Desde que sua lógica de análise de linha de comando seja pequena, ela pode
+permanecer na função <code>main</code>.</li>
+<li>Quando a lógica de análise de linha de comando começa a se tornar complicada,
+extraia-a da função <code>main</code> para outras funções ou tipos.</li>
+</ul>
+<p>As responsabilidades que permanecem na função <code>main</code> após este processo devem
+ser limitadas às seguintes:</p>
+<ul>
+<li>Chamada à lógica de análise de argumentos com os valores dos argumentos</li>
+<li>Preparação de quaisquer outras configurações</li>
+<li>Chamada a uma função <code>run</code> no arquivo <em>lib.rs</em></li>
+<li>Tratamento do erro se <code>run</code> retornar um erro</li>
+</ul>
+<p>Este padrão trata da separação de responsabilidades: <em>main.rs</em> encarrega-se de
+executar o programa e <em>lib.rs</em> trata de toda a lógica da tarefa em questão. Como
+você não pode testar diretamente a função <code>main</code>, essa estrutura permite testar
+toda a lógica do seu programa movendo-a para fora da função <code>main</code>. O código que
+permanece na função <code>main</code> será pequeno o suficiente para que se possa verificar
+se está correto apenas lendo-o. Vamos reescrever nosso programa seguindo esse
+processo.</p>
+<h4 id="extração-do-analisador-de-argumentos"><a class="header" href="#extração-do-analisador-de-argumentos">Extração do analisador de argumentos</a></h4>
+<p>Vamos extrair a funcionalidade de análise de argumentos para uma função que será
+chamada pela função <code>main</code>. A Listagem 12-5 mostra o novo início da função
+<code>main</code> que chama uma nova função <code>parse_config</code>, que definiremos em
+<em>src/main.rs</em>.</p>
+<figure class="listing" id="listing-12-5">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore"><span class="boring">use std::env;
+</span><span class="boring">use std::fs;
+</span><span class="boring">
+</span>fn main() {
+    let args: Vec&lt;String&gt; = env::args().collect();
+
+    let (query, file_path) = parse_config(&amp;args);
+
+    // --snip--
+<span class="boring">
+</span><span class="boring">    println!("Searching for {query}");
+</span><span class="boring">    println!("In file {file_path}");
+</span><span class="boring">
+</span><span class="boring">    let contents = fs::read_to_string(file_path)
+</span><span class="boring">        .expect("Should have been able to read the file");
+</span><span class="boring">
+</span><span class="boring">    println!("With text:\n{contents}");
+</span>}
+
+fn parse_config(args: &amp;[String]) -&gt; (&amp;str, &amp;str) {
+    let query = &amp;args[1];
+    let file_path = &amp;args[2];
+
+    (query, file_path)
+}</code></pre>
+<figcaption><a href="#listing-12-5">Listing 12-5</a>: Extração de uma função <code>parse_config</code> de <code>main</code></figcaption>
+</figure>
+<p>Ainda estamos coletando os argumentos da linha de comando em um vetor, mas em
+vez de atribuir o valor do argumento no índice 1 à variável <code>query</code> e o valor do
+argumento no índice 2 à variável <code>file_path</code> dentro da função <code>main</code>, passamos
+todo o vetor para a função <code>parse_config</code>. A função <code>parse_config</code> então contém
+a lógica que determina qual argumento vai em qual variável e retorna os valores
+para <code>main</code>. Ainda criamos as variáveis <code>query</code> e <code>file_path</code> dentro de <code>main</code>,
+mas <code>main</code> não tem mais a responsabilidade de determinar a correspondência entre
+os argumentos da linha de comando e as variáveis.</p>
+<p>Essa reestruturação pode parecer excessiva para nosso pequeno programa, mas
+estamos refatorando em passos pequenos e incrementais. Após fazer essa
+alteração, execute o programa novamente para verificar se a análise de
+argumentos ainda funciona. É bom verificar seu progresso com frequência, para
+ajudar a identificar a causa de problemas quando eles ocorrerem.</p>
+<h4 id="agrupamento-de-valores-de-configuração"><a class="header" href="#agrupamento-de-valores-de-configuração">Agrupamento de valores de configuração</a></h4>
+<p>Podemos dar outro passo pequeno para aprimorar ainda mais a função
+<code>parse_config</code>. Atualmente, estamos retornando uma tupla, mas então
+imediatamente a desmontamos novamente em partes individuais. Isso é um sinal de
+que talvez não tenhamos a abstração correta ainda.</p>
+<p>Outro indício de que há espaço para melhorias é a parte <code>config</code> de
+<code>parse_config</code>, que implica que os dois valores que retornamos estão
+relacionados e fazem parte de um mesmo valor de configuração. Atualmente, não
+estamos transmitindo essa relação na estrutura dos dados, a não ser pelo
+agrupamento dos dois valores em uma tupla. Em vez disso, colocaremos os dois
+valores em uma única struct e daremos a cada campo da struct um nome
+significativo. Isso fará com que os futuros responsáveis pela manutenção desse
+código entendam melhor como os diferentes valores se relacionam e qual a sua
+finalidade.</p>
+<p>A Listagem 12-6 mostra as melhorias na função <code>parse_config</code>.</p>
+<figure class="listing" id="listing-12-6">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust should_panic noplayground"><span class="boring">use std::env;
+</span><span class="boring">use std::fs;
+</span><span class="boring">
+</span>fn main() {
+    let args: Vec&lt;String&gt; = env::args().collect();
+
+    let config = parse_config(&amp;args);
+
+    println!("Searching for {}", config.query);
+    println!("In file {}", config.file_path);
+
+    let contents = fs::read_to_string(config.file_path)
+        .expect("Should have been able to read the file");
+
+    // --snip--
+<span class="boring">
+</span><span class="boring">    println!("With text:\n{contents}");
+</span>}
+
+struct Config {
+    query: String,
+    file_path: String,
+}
+
+fn parse_config(args: &amp;[String]) -&gt; Config {
+    let query = args[1].clone();
+    let file_path = args[2].clone();
+
+    Config { query, file_path }
+}</code></pre>
+<figcaption><a href="#listing-12-6">Listing 12-6</a>: Refatoração de <code>parse_config</code> para retornar uma instância da struct <code>Config</code></figcaption>
+</figure>
+<p>Adicionamos uma struct chamada <code>Config</code> definida com os campos <code>query</code> e
+<code>file_path</code>. A assinatura de <code>parse_config</code> agora indica que ela retorna um
+valor de <code>Config</code>. No corpo de <code>parse_config</code>, onde antes retornávamos slices de
+string que fazem referência a valores de <code>String</code> em <code>args</code>, agora definimos
+<code>Config</code> para que detenha o ownership de valores de <code>String</code>. A variável <code>args</code>
+em <code>main</code> é a proprietária dos valores dos argumentos e só permite que a função
+<code>parse_config</code> os tome emprestados, o que significa que violaríamos as regras de
+empréstimo do Rust se <code>Config</code> tentasse assumir o ownership dos valores em
+<code>args</code>.</p>
+<p>Existem várias formas de gerenciar os dados de <code>String</code>. A mais simples, embora
+um pouco ineficiente, é chamar o método <code>clone</code> nos valores. Isso fará uma cópia
+completa dos dados para que a instância de <code>Config</code> os possua, o que consome
+mais tempo e memória do que armazenar uma referência aos dados da string. No
+entanto, clonar os dados torna nosso código muito simples, pois não precisamos
+gerenciar os lifetimes das referências. Nesse caso, sacrificar um pouco de
+desempenho para ganhar simplicidade vale a pena.</p>
+<section class="note" aria-role="note">
+<h3 id="vantagens-e-desvantagens-do-uso-de-clone"><a class="header" href="#vantagens-e-desvantagens-do-uso-de-clone">Vantagens e desvantagens do uso de <code>clone</code></a></h3>
+<p>Há uma tendência entre muitos Rustaceans de evitar o uso de <code>clone</code> para
+resolver problemas de ownership devido ao custo em tempo de execução. No
+<a href="ch13-00-functional-features.html">Capítulo 13</a><!-- ignore -->, você aprenderá a usar métodos mais
+eficientes nessa situação. Mas, por enquanto, é aceitável copiar algumas
+strings para continuar avançando, pois essas cópias serão feitas apenas uma
+vez e o caminho do arquivo e a string de consulta são muito pequenos. É melhor
+ter um programa funcional que seja um pouco ineficiente do que tentar otimizar
+o código ao extremo já na primeira tentativa. À medida que você se tornar mais
+experiente com o Rust, será mais fácil começar com a solução mais eficiente,
+mas, por enquanto, chamar <code>clone</code> é perfeitamente aceitável.</p>
+</section>
+<p>Atualizamos <code>main</code> para que coloque a instância de <code>Config</code> retornada por
+<code>parse_config</code> em uma variável chamada <code>config</code>, e atualizamos o código que
+anteriormente usava as variáveis separadas <code>query</code> e <code>file_path</code> para que agora
+utilize os campos da struct <code>Config</code>.</p>
+<p>Agora nosso código transmite com mais clareza que <code>query</code> e <code>file_path</code> estão
+relacionados e que seu propósito é configurar como o programa funcionará.
+Qualquer código que utilize esses valores sabe onde encontrá-los na instância
+<code>config</code>, nos campos nomeados de acordo com seu propósito.</p>
+<h4 id="criação-de-um-construtor-para-config"><a class="header" href="#criação-de-um-construtor-para-config">Criação de um construtor para <code>Config</code></a></h4>
+<p>Até agora, extraímos a lógica responsável por analisar os argumentos da linha de
+comando da função <code>main</code> e a colocamos em uma função chamada <code>parse_config</code>.
+Isso nos ajudou a perceber que os valores <code>query</code> e <code>file_path</code> estavam
+relacionados, e que essa relação deveria ser expressa no código. Adicionamos
+então uma struct <code>Config</code> para dar um nome à finalidade comum de <code>query</code> e
+<code>file_path</code>, e para poder retornar os nomes dos valores como nomes de campos da
+struct a partir da função <code>parse_config</code>.</p>
+<p>Então, agora que o propósito da função <code>parse_config</code> é criar uma instância de
+<code>Config</code>, podemos mudar <code>parse_config</code> de uma função simples para uma função
+chamada <code>new</code> associada à struct <code>Config</code>. Fazer essa mudança tornará o código
+mais idiomático. Podemos criar instâncias de tipos da biblioteca padrão, como
+<code>String</code>, chamando <code>String::new</code>. Da mesma forma, ao mudar <code>parse_config</code> para
+uma função <code>new</code> associada a <code>Config</code>, seremos capazes de criar instâncias de
+<code>Config</code> chamando <code>Config::new</code>. A Listagem 12-7 mostra as mudanças que
+precisamos fazer.</p>
+<figure class="listing" id="listing-12-7">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust should_panic noplayground"><span class="boring">use std::env;
+</span><span class="boring">use std::fs;
+</span><span class="boring">
+</span>fn main() {
+    let args: Vec&lt;String&gt; = env::args().collect();
+
+    let config = Config::new(&amp;args);
+<span class="boring">
+</span><span class="boring">    println!("Searching for {}", config.query);
+</span><span class="boring">    println!("In file {}", config.file_path);
+</span><span class="boring">
+</span><span class="boring">    let contents = fs::read_to_string(config.file_path)
+</span><span class="boring">        .expect("Should have been able to read the file");
+</span><span class="boring">
+</span><span class="boring">    println!("With text:\n{contents}");
+</span>
+    // --snip--
+}
+
+// --snip--
+
+<span class="boring">struct Config {
+</span><span class="boring">    query: String,
+</span><span class="boring">    file_path: String,
+</span><span class="boring">}
+</span><span class="boring">
+</span>impl Config {
+    fn new(args: &amp;[String]) -&gt; Config {
+        let query = args[1].clone();
+        let file_path = args[2].clone();
+
+        Config { query, file_path }
+    }
+}</code></pre>
+<figcaption><a href="#listing-12-7">Listing 12-7</a>: Alteração de <code>parse_config</code> para <code>Config::new</code></figcaption>
+</figure>
+<p>Atualizamos <code>main</code> onde chamávamos <code>parse_config</code> para chamar agora
+<code>Config::new</code>. Mudamos o nome de <code>parse_config</code> para <code>new</code> e movemos a função
+para dentro de um bloco <code>impl</code>, o que associa a função <code>new</code> à struct <code>Config</code>.
+Tente compilar novamente este código para garantir que funcione.</p>
+<h3 id="correção-do-tratamento-de-erros"><a class="header" href="#correção-do-tratamento-de-erros">Correção do tratamento de erros</a></h3>
+<p>Agora vamos trabalhar na correção do nosso tratamento de erros. Lembre-se de que
+tentar acessar os valores no vetor <code>args</code> no índice 1 ou no índice 2 fará o
+programa entrar em pânico se o vetor contiver menos de três itens. Tente
+executar o programa sem nenhum argumento. Veja o resultado:</p>
+<pre><code class="language-console">$ cargo run
+   Compiling minigrep v0.1.0 (file:///projects/minigrep)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.0s
+     Running `target/debug/minigrep`
+
+thread 'main' (6023615) panicked at src/main.rs:27:21:
+index out of bounds: the len is 1 but the index is 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+</code></pre>
+<p>A linha <code>index out of bounds: the len is 1 but the index is 1</code> é uma mensagem de
+erro destinada aos programadores. Ela não ajudará nossos usuários finais a
+entenderem o que deveriam fazer em vez disso. Vamos corrigir isso agora.</p>
+<h4 id="melhoria-da-mensagem-de-erro"><a class="header" href="#melhoria-da-mensagem-de-erro">Melhoria da mensagem de erro</a></h4>
+<p>Na Listagem 12-8, adicionamos uma verificação na função <code>new</code> que irá confirmar
+que o slice é longo o suficiente antes de acessar o índice 1 e o índice 2. Se o
+slice não for longo o suficiente, o programa entra em pânico e exibe uma
+mensagem de erro melhor.</p>
+<figure class="listing" id="listing-12-8">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore"><span class="boring">use std::env;
+</span><span class="boring">use std::fs;
+</span><span class="boring">
+</span><span class="boring">fn main() {
+</span><span class="boring">    let args: Vec&lt;String&gt; = env::args().collect();
+</span><span class="boring">
+</span><span class="boring">    let config = Config::new(&amp;args);
+</span><span class="boring">
+</span><span class="boring">    println!("Searching for {}", config.query);
+</span><span class="boring">    println!("In file {}", config.file_path);
+</span><span class="boring">
+</span><span class="boring">    let contents = fs::read_to_string(config.file_path)
+</span><span class="boring">        .expect("Should have been able to read the file");
+</span><span class="boring">
+</span><span class="boring">    println!("With text:\n{contents}");
+</span><span class="boring">}
+</span><span class="boring">
+</span><span class="boring">struct Config {
+</span><span class="boring">    query: String,
+</span><span class="boring">    file_path: String,
+</span><span class="boring">}
+</span><span class="boring">
+</span><span class="boring">impl Config {
+</span>    // --snip--
+    fn new(args: &amp;[String]) -&gt; Config {
+        if args.len() &lt; 3 {
+            panic!("not enough arguments");
+        }
+        // --snip--
+<span class="boring">
+</span><span class="boring">        let query = args[1].clone();
+</span><span class="boring">        let file_path = args[2].clone();
+</span><span class="boring">
+</span><span class="boring">        Config { query, file_path }
+</span><span class="boring">    }
+</span><span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-12-8">Listing 12-8</a>: Adição de uma verificação do número de argumentos</figcaption>
+</figure>
+<p>Este código é semelhante à <a href="ch09-03-to-panic-or-not-to-panic.html#creating-custom-types-for-validation">função <code>Guess::new</code> que escrevemos na Listagem
+9-13</a><!-- ignore -->, onde chamávamos <code>panic!</code> quando o
+argumento <code>value</code> estava fora do intervalo de valores válidos. Aqui, em vez de
+verificar um intervalo de valores, estamos verificando se o comprimento de
+<code>args</code> é pelo menos <code>3</code> e o restante da função pode operar sob a suposição de
+que essa condição foi atendida. Se <code>args</code> tiver menos de três itens, essa
+condição será <code>true</code>, e chamaremos a macro <code>panic!</code> para encerrar o programa
+imediatamente.</p>
+<p>Com essas poucas linhas adicionais de código no método <code>new</code>, vamos executar o
+programa sem nenhum argumento novamente para ver como é o erro agora:</p>
+<pre><code class="language-console">$ cargo run
+   Compiling minigrep v0.1.0 (file:///projects/minigrep)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.0s
+     Running `target/debug/minigrep`
+
+thread 'main' (6023776) panicked at src/main.rs:26:13:
+not enough arguments
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+</code></pre>
+<p>Essa saída é melhor. Agora temos uma mensagem de erro razoável. No entanto,
+também temos informações excessivas que não queremos fornecer aos nossos
+usuários. Talvez a técnica que usamos na Listagem 9-13 não seja a melhor para
+esse caso: uma chamada a <code>panic!</code> é mais apropriada para um problema de
+programação do que para um problema de uso, <a href="ch09-03-to-panic-or-not-to-panic.html#guidelines-for-error-handling">como discutido no Capítulo
+9</a><!-- ignore -->. Em vez disso, usaremos a outra técnica
+que você aprendeu no Capítulo 9 — <a href="ch09-02-recoverable-errors-with-result.html">retornar um
+<code>Result</code></a><!-- ignore --> que indica sucesso ou um erro.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="returning-a-result-from-new-instead-of-calling-panic"></a></p>
+<h4 id="retorno-de-um-result-em-vez-de-uma-chamada-a-panic"><a class="header" href="#retorno-de-um-result-em-vez-de-uma-chamada-a-panic">Retorno de um <code>Result</code> em vez de uma chamada a <code>panic!</code></a></h4>
+<p>Em vez disso, podemos retornar um valor de <code>Result</code> que conterá uma instância de
+<code>Config</code> no caso de sucesso e descreverá o problema no caso de erro. Vamos
+também mudar o nome da função de <code>new</code> para <code>build</code>, pois muitos programadores
+esperam que funções <code>new</code> nunca falhem. Quando <code>Config::build</code> se comunica com
+<code>main</code>, podemos usar o tipo <code>Result</code> para indicar que houve um problema. Então,
+podemos alterar <code>main</code> para converter a variante <code>Err</code> em um erro mais prático
+para nossos usuários, sem o texto adicional sobre <code>thread 'main'</code> e <code>RUST_BACKTRACE</code> que uma chamada a <code>panic!</code> gera.</p>
+<p>A Listagem 12-9 mostra as alterações que precisamos fazer no valor de retorno da
+função que agora chamamos de <code>Config::build</code> e no corpo da função para que ela
+retorne um <code>Result</code>. Observe que isso não compilará até que também atualizemos
+<code>main</code>, o que faremos na próxima listagem.</p>
+<figure class="listing" id="listing-12-9">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore does_not_compile"><span class="boring">use std::env;
+</span><span class="boring">use std::fs;
+</span><span class="boring">
+</span><span class="boring">fn main() {
+</span><span class="boring">    let args: Vec&lt;String&gt; = env::args().collect();
+</span><span class="boring">
+</span><span class="boring">    let config = Config::new(&amp;args);
+</span><span class="boring">
+</span><span class="boring">    println!("Searching for {}", config.query);
+</span><span class="boring">    println!("In file {}", config.file_path);
+</span><span class="boring">
+</span><span class="boring">    let contents = fs::read_to_string(config.file_path)
+</span><span class="boring">        .expect("Should have been able to read the file");
+</span><span class="boring">
+</span><span class="boring">    println!("With text:\n{contents}");
+</span><span class="boring">}
+</span><span class="boring">
+</span><span class="boring">struct Config {
+</span><span class="boring">    query: String,
+</span><span class="boring">    file_path: String,
+</span><span class="boring">}
+</span><span class="boring">
+</span>impl Config {
+    fn build(args: &amp;[String]) -&gt; Result&lt;Config, &amp;'static str&gt; {
+        if args.len() &lt; 3 {
+            return Err("not enough arguments");
+        }
+
+        let query = args[1].clone();
+        let file_path = args[2].clone();
+
+        Ok(Config { query, file_path })
+    }
+}</code></pre>
+<figcaption><a href="#listing-12-9">Listing 12-9</a>: Retorno de um <code>Result</code> pela função <code>Config::build</code></figcaption>
+</figure>
+<p>Nossa função <code>build</code> retorna um <code>Result</code> com uma instância de <code>Config</code> no caso
+de sucesso e um literal de string no caso de erro. Os valores de erro serão
+sempre literais de string que possuem o lifetime <code>'static</code>.</p>
+<p>Nós fizemos duas alterações no corpo da função: em vez de chamar <code>panic!</code> quando
+o usuário não passa argumentos suficientes, agora retornamos um valor <code>Err</code>, e
+envolvemos o valor de retorno <code>Config</code> em um <code>Ok</code>. Essas mudanças fazem com que
+a função fique de acordo com sua nova assinatura de tipo.</p>
+<p>Retornar um valor <code>Err</code> da função <code>Config::build</code> permite que a função <code>main</code>
+trate o valor <code>Result</code> retornado pela função <code>build</code> e encerre o processo de
+forma mais limpa no caso de erro.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="calling-confignew-and-handling-errors"></a></p>
+<h4 id="chamada-de-configbuild-e-tratamento-de-erros"><a class="header" href="#chamada-de-configbuild-e-tratamento-de-erros">Chamada de <code>Config::build</code> e tratamento de erros</a></h4>
+<p>Para lidar com o caso de erro e imprimir uma mensagem amigável ao usuário,
+precisamos atualizar <code>main</code> para lidar com o <code>Result</code> retornado por
+<code>Config::build</code>, como mostrado na Listagem 12-10. Vamos também assumir a
+responsabilidade de encerrar a ferramenta de linha de comando com um código de
+saída diferente de zero, deixando de lado o <code>panic!</code> e implementando isso
+manualmente. Um código de saída diferente de zero é uma convenção para indicar
+ao processo que chamou nosso programa que o programa encerrou em estado de erro.</p>
+<figure class="listing" id="listing-12-10">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore"><span class="boring">use std::env;
+</span><span class="boring">use std::fs;
+</span>use std::process;
+
+fn main() {
+    let args: Vec&lt;String&gt; = env::args().collect();
+
+    let config = Config::build(&amp;args).unwrap_or_else(|err| {
+        println!("Problem parsing arguments: {err}");
+        process::exit(1);
+    });
+
+    // --snip--
+<span class="boring">
+</span><span class="boring">    println!("Searching for {}", config.query);
+</span><span class="boring">    println!("In file {}", config.file_path);
+</span><span class="boring">
+</span><span class="boring">    let contents = fs::read_to_string(config.file_path)
+</span><span class="boring">        .expect("Should have been able to read the file");
+</span><span class="boring">
+</span><span class="boring">    println!("With text:\n{contents}");
+</span><span class="boring">}
+</span><span class="boring">
+</span><span class="boring">struct Config {
+</span><span class="boring">    query: String,
+</span><span class="boring">    file_path: String,
+</span><span class="boring">}
+</span><span class="boring">
+</span><span class="boring">impl Config {
+</span><span class="boring">    fn build(args: &amp;[String]) -&gt; Result&lt;Config, &amp;'static str&gt; {
+</span><span class="boring">        if args.len() &lt; 3 {
+</span><span class="boring">            return Err("not enough arguments");
+</span><span class="boring">        }
+</span><span class="boring">
+</span><span class="boring">        let query = args[1].clone();
+</span><span class="boring">        let file_path = args[2].clone();
+</span><span class="boring">
+</span><span class="boring">        Ok(Config { query, file_path })
+</span><span class="boring">    }
+</span><span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-12-10">Listing 12-10</a>: Encerramento com um código de erro se a construção de uma instância de <code>Config</code> falhar</figcaption>
+</figure>
+<p>Nesta listagem, usamos um método que ainda não tratamos com detalhes:
+<code>unwrap_or_else</code>, definido em <code>Result&lt;T, E&gt;</code> pela biblioteca padrão. O uso de
+<code>unwrap_or_else</code> permite definir um tratamento personalizado de erro que não
+envolve <code>panic!</code>. Se o <code>Result</code> for um valor <code>Ok</code>, o comportamento desse método
+é semelhante ao de <code>unwrap</code>: ele retorna o valor interno que o <code>Ok</code> está
+envolvendo. No entanto, se o valor for um <code>Err</code>, esse método chama o código
+dentro da closure, que é uma função anônima que definimos e passamos como
+argumento para <code>unwrap_or_else</code>. Vamos abordar closures com mais detalhes no
+<a href="ch13-00-functional-features.html">Capítulo 13</a><!-- ignore -->. Por enquanto, você só precisa saber que
+<code>unwrap_or_else</code> passará o valor interno do <code>Err</code>, que, neste caso, é a string
+estática <code>"not enough arguments"</code> que adicionamos na Listagem 12-9, para a nossa
+closure por meio do argumento <code>err</code> que aparece entre as barras verticais. O
+código dentro da closure então pode usar o valor <code>err</code> quando for executado.</p>
+<p>Adicionamos uma nova linha <code>use</code> para trazer <code>process</code> da biblioteca padrão para
+o escopo. O código dentro da closure que será executado no caso de erro tem
+apenas duas linhas. Imprimimos o valor <code>err</code> e então chamamos <code>process::exit</code>. A
+função <code>process::exit</code> interromperá imediatamente o programa e retornará o
+número passado como código de saída. Isso é semelhante ao tratamento baseado em
+<code>panic!</code> que usamos na Listagem 12-8, mas não obtemos mais as saídas adicionais.
+Vamos testar:</p>
+<pre><code class="language-console">$ cargo run
+   Compiling minigrep v0.1.0 (file:///projects/minigrep)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.48s
+     Running `target/debug/minigrep`
+Problem parsing arguments: not enough arguments
+</code></pre>
+<p>Ótimo! Esta saída é muito mais amigável para nossos usuários.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="extracting-logic-from-the-main-function"></a></p>
+<h3 id="extração-da-lógica-de-main"><a class="header" href="#extração-da-lógica-de-main">Extração da lógica de <code>main</code></a></h3>
+<p>Agora que terminamos a refatoração da análise de configuração, vamos voltar para
+a lógica do programa. Como afirmamos em <a href="#separation-of-concerns-for-binary-projects">“Separação de responsabilidades em
+projetos binários”</a><!-- ignore -->,
+extrairemos uma função chamada <code>run</code> que conterá toda a lógica atualmente
+presente na função <code>main</code> que não esteja relacionada à configuração inicial ou
+ao tratamento de erros. Quando terminarmos, a função <code>main</code> será concisa e fácil
+de verificar por inspeção, e seremos capazes de escrever testes para toda a
+outra lógica.</p>
+<p>A Listagem 12-11 mostra a pequena melhoria incremental de extrair uma função
+<code>run</code>.</p>
+<figure class="listing" id="listing-12-11">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore"><span class="boring">use std::env;
+</span><span class="boring">use std::fs;
+</span><span class="boring">use std::process;
+</span><span class="boring">
+</span>fn main() {
+    // --snip--
+
+<span class="boring">    let args: Vec&lt;String&gt; = env::args().collect();
+</span><span class="boring">
+</span><span class="boring">    let config = Config::build(&amp;args).unwrap_or_else(|err| {
+</span><span class="boring">        println!("Problem parsing arguments: {err}");
+</span><span class="boring">        process::exit(1);
+</span><span class="boring">    });
+</span><span class="boring">
+</span>    println!("Searching for {}", config.query);
+    println!("In file {}", config.file_path);
+
+    run(config);
+}
+
+fn run(config: Config) {
+    let contents = fs::read_to_string(config.file_path)
+        .expect("Should have been able to read the file");
+
+    println!("With text:\n{contents}");
+}
+
+// --snip--
+<span class="boring">
+</span><span class="boring">struct Config {
+</span><span class="boring">    query: String,
+</span><span class="boring">    file_path: String,
+</span><span class="boring">}
+</span><span class="boring">
+</span><span class="boring">impl Config {
+</span><span class="boring">    fn build(args: &amp;[String]) -&gt; Result&lt;Config, &amp;'static str&gt; {
+</span><span class="boring">        if args.len() &lt; 3 {
+</span><span class="boring">            return Err("not enough arguments");
+</span><span class="boring">        }
+</span><span class="boring">
+</span><span class="boring">        let query = args[1].clone();
+</span><span class="boring">        let file_path = args[2].clone();
+</span><span class="boring">
+</span><span class="boring">        Ok(Config { query, file_path })
+</span><span class="boring">    }
+</span><span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-12-11">Listing 12-11</a>: Extração de uma função <code>run</code> que contém a lógica restante do programa</figcaption>
+</figure>
+<p>A função <code>run</code> agora contém toda a lógica restante da função <code>main</code>, iniciando
+pela leitura do arquivo. A função <code>run</code> recebe a instância <code>Config</code> como
+argumento.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="returning-errors-from-the-run-function"></a></p>
+<h4 id="retorno-de-erros-de-run"><a class="header" href="#retorno-de-erros-de-run">Retorno de erros de <code>run</code></a></h4>
+<p>Com a lógica restante do programa separada na função <code>run</code>, podemos melhorar o
+tratamento de erros, da mesma forma que fizemos com <code>Config::build</code> na Listagem
+12-9. Em vez de permitir que o programa entre em pânico chamando <code>expect</code>, a
+função <code>run</code> retornará um <code>Result&lt;T, E&gt;</code> quando algo der errado. Isso permitirá
+que consolidemos ainda mais a lógica de tratamento de erros dentro de <code>main</code> de
+forma amigável ao usuário. A Listagem 12-12 mostra as alterações que precisamos
+fazer na assinatura e no corpo da função <code>run</code>.</p>
+<figure class="listing" id="listing-12-12">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore"><span class="boring">use std::env;
+</span><span class="boring">use std::fs;
+</span><span class="boring">use std::process;
+</span>use std::error::Error;
+
+// --snip--
+
+<span class="boring">
+</span><span class="boring">fn main() {
+</span><span class="boring">    let args: Vec&lt;String&gt; = env::args().collect();
+</span><span class="boring">
+</span><span class="boring">    let config = Config::build(&amp;args).unwrap_or_else(|err| {
+</span><span class="boring">        println!("Problem parsing arguments: {err}");
+</span><span class="boring">        process::exit(1);
+</span><span class="boring">    });
+</span><span class="boring">
+</span><span class="boring">    println!("Searching for {}", config.query);
+</span><span class="boring">    println!("In file {}", config.file_path);
+</span><span class="boring">
+</span><span class="boring">    run(config);
+</span><span class="boring">}
+</span><span class="boring">
+</span>fn run(config: Config) -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {
+    let contents = fs::read_to_string(config.file_path)?;
+
+    println!("With text:\n{contents}");
+
+    Ok(())
+}
+<span class="boring">
+</span><span class="boring">struct Config {
+</span><span class="boring">    query: String,
+</span><span class="boring">    file_path: String,
+</span><span class="boring">}
+</span><span class="boring">
+</span><span class="boring">impl Config {
+</span><span class="boring">    fn build(args: &amp;[String]) -&gt; Result&lt;Config, &amp;'static str&gt; {
+</span><span class="boring">        if args.len() &lt; 3 {
+</span><span class="boring">            return Err("not enough arguments");
+</span><span class="boring">        }
+</span><span class="boring">
+</span><span class="boring">        let query = args[1].clone();
+</span><span class="boring">        let file_path = args[2].clone();
+</span><span class="boring">
+</span><span class="boring">        Ok(Config { query, file_path })
+</span><span class="boring">    }
+</span><span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-12-12">Listing 12-12</a>: Alteração da função <code>run</code> para retornar <code>Result</code></figcaption>
+</figure>
+<p>Fizemos três mudanças significativas aqui. Primeiro, mudamos o tipo de retorno
+da função <code>run</code> para <code>Result&lt;(), Box&lt;dyn Error&gt;&gt;</code>. Essa função retornava
+anteriormente o tipo unitário, <code>()</code>, e continuamos com esse valor como retorno
+no caso de <code>Ok</code>.</p>
+<p>Para o tipo de erro, usamos o objeto de trait <code>Box&lt;dyn Error&gt;</code> (e trazemos
+<code>std::error::Error</code> para o escopo com uma instrução <code>use</code> no início). Vamos
+abordar os objetos de trait no <a href="ch18-00-oop.html">Capítulo 18</a><!-- ignore -->. Por enquanto,
+basta saber que <code>Box&lt;dyn Error&gt;</code> significa que a função retornará um tipo que
+implementa a trait <code>Error</code>, mas não é necessário especificar qual será o tipo
+específico do valor de retorno. Isso nos dá flexibilidade para retornar valores
+de erro que possam ter tipos diferentes em casos diferentes. A palavra-chave
+<code>dyn</code> é abreviação de <em>dinâmico</em>.</p>
+<p>Segundo, removemos a chamada a <code>expect</code> em favor do operador <code>?</code>, como discutido
+no <a href="ch09-02-recoverable-errors-with-result.html#a-shortcut-for-propagating-errors-the--operator">Capítulo 9</a><!-- ignore -->. Em vez de chamar <code>panic!</code> em
+caso de erro, o <code>?</code> retornará o valor de erro da função atual para o chamador
+tratar.</p>
+<p>Terceiro, a função <code>run</code> agora retorna um valor <code>Ok</code> no caso de sucesso.
+Declaramos o tipo de sucesso da função <code>run</code> como <code>()</code> na assinatura, o que
+significa que precisamos colocar o valor do tipo unitário dentro do valor <code>Ok</code>.
+Essa sintaxe <code>Ok(())</code> pode parecer um pouco estranha no início. Mas usar <code>()</code>
+dessa forma é a maneira idiomática de indicar que estamos chamando <code>run</code> apenas
+para seus efeitos colaterais. Ela não retorna um valor de que precisamos.</p>
+<p>Quando você executa este código, ele compilará, mas exibirá uma advertência:</p>
+<pre><code class="language-console">$ cargo run -- the poem.txt
+   Compiling minigrep v0.1.0 (file:///projects/minigrep)
+warning: unused `Result` that must be used
+  --&gt; src/main.rs:19:5
+   |
+19 |     run(config);
+   |     ^^^^^^^^^^^
+   |
+   = note: this `Result` may be an `Err` variant, which should be handled
+   = note: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default
+help: use `let _ = ...` to ignore the resulting value
+   |
+19 |     let _ = run(config);
+   |     +++++++
+
+warning: `minigrep` (bin "minigrep") generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.71s
+     Running `target/debug/minigrep the poem.txt`
+Searching for the
+In file poem.txt
+With text:
+I'm nobody! Who are you?
+Are you nobody, too?
+Then there's a pair of us - don't tell!
+They'd banish us, you know.
+
+How dreary to be somebody!
+How public, like a frog
+To tell your name the livelong day
+To an admiring bog!
+
+</code></pre>
+<p>O Rust nos diz que nosso código ignorou o valor <code>Result</code> e o valor <code>Result</code> pode
+indicar que ocorreu um erro. Mas não estamos verificando se houve ou não um
+erro, e o compilador nos lembra que provavelmente queríamos ter algum código de
+tratamento de erros aqui! Vamos corrigir esse problema agora.</p>
+<h4 id="tratamento-dos-erros-retornados-por-run-em-main"><a class="header" href="#tratamento-dos-erros-retornados-por-run-em-main">Tratamento dos erros retornados por <code>run</code> em <code>main</code></a></h4>
+<p>Vamos verificar erros e tratá-los usando uma técnica semelhante à que usamos com
+<code>Config::build</code> na Listagem 12-10, mas com uma pequena diferença:</p>
+<p><span class="filename">Nome do arquivo: src/main.rs</span></p>
+<pre><code class="language-rust ignore"><span class="boring">use std::env;
+</span><span class="boring">use std::error::Error;
+</span><span class="boring">use std::fs;
+</span><span class="boring">use std::process;
+</span><span class="boring">
+</span>fn main() {
+    // --snip--
+
+<span class="boring">    let args: Vec&lt;String&gt; = env::args().collect();
+</span><span class="boring">
+</span><span class="boring">    let config = Config::build(&amp;args).unwrap_or_else(|err| {
+</span><span class="boring">        println!("Problem parsing arguments: {err}");
+</span><span class="boring">        process::exit(1);
+</span><span class="boring">    });
+</span><span class="boring">
+</span>    println!("Searching for {}", config.query);
+    println!("In file {}", config.file_path);
+
+    if let Err(e) = run(config) {
+        println!("Application error: {e}");
+        process::exit(1);
+    }
+}
+<span class="boring">
+</span><span class="boring">fn run(config: Config) -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {
+</span><span class="boring">    let contents = fs::read_to_string(config.file_path)?;
+</span><span class="boring">
+</span><span class="boring">    println!("With text:\n{contents}");
+</span><span class="boring">
+</span><span class="boring">    Ok(())
+</span><span class="boring">}
+</span><span class="boring">
+</span><span class="boring">struct Config {
+</span><span class="boring">    query: String,
+</span><span class="boring">    file_path: String,
+</span><span class="boring">}
+</span><span class="boring">
+</span><span class="boring">impl Config {
+</span><span class="boring">    fn build(args: &amp;[String]) -&gt; Result&lt;Config, &amp;'static str&gt; {
+</span><span class="boring">        if args.len() &lt; 3 {
+</span><span class="boring">            return Err("not enough arguments");
+</span><span class="boring">        }
+</span><span class="boring">
+</span><span class="boring">        let query = args[1].clone();
+</span><span class="boring">        let file_path = args[2].clone();
+</span><span class="boring">
+</span><span class="boring">        Ok(Config { query, file_path })
+</span><span class="boring">    }
+</span><span class="boring">}</span></code></pre>
+<p>Usamos <code>if let</code> em vez de <code>unwrap_or_else</code> para verificar se <code>run</code> retorna um
+valor <code>Err</code> e chamar <code>process::exit(1)</code> se isso ocorrer. A função <code>run</code> não
+retorna um valor ao qual queiramos aplicar <code>unwrap</code> da mesma forma que
+<code>Config::build</code> retorna a instância <code>Config</code>. Como <code>run</code> retorna <code>()</code> no caso de
+sucesso, apenas nos interessa detectar um erro, portanto não precisamos de
+<code>unwrap_or_else</code> para retornar o valor desempacotado, que seria apenas <code>()</code>.</p>
+<p>Os corpos das funções <code>if let</code> e <code>unwrap_or_else</code> são os mesmos nos dois casos:
+nós imprimimos o erro e saímos.</p>
+<h3 id="separação-do-código-em-um-crate-de-biblioteca"><a class="header" href="#separação-do-código-em-um-crate-de-biblioteca">Separação do código em um crate de biblioteca</a></h3>
+<p>Nosso projeto <code>minigrep</code> está indo muito bem! Agora vamos dividir o arquivo
+<em>src/main.rs</em> e colocar algum código no arquivo <em>src/lib.rs</em>. Dessa forma,
+podemos testar o código e ter um arquivo <em>src/main.rs</em> com menos
+responsabilidades.</p>
+<p>Vamos definir o código responsável pela busca de texto em <em>src/lib.rs</em> em vez de
+<em>src/main.rs</em>, o que nos permitirá (ou permitirá a qualquer outro usuário da
+nossa biblioteca <code>minigrep</code>) chamar a função de busca a partir de outros
+contextos além do nosso binário <code>minigrep</code>.</p>
+<p>Primeiro, vamos definir a assinatura da função <code>search</code> no arquivo <em>src/lib.rs</em>,
+como mostrado na Listagem 12-13, com um corpo que chama a macro
+<code>unimplemented!</code>. Explicaremos a assinatura com mais detalhe quando completarmos
+a implementação.</p>
+<figure class="listing" id="listing-12-13">
+<span class="file-name">Filename: src/lib.rs</span>
+<pre><code class="language-rust ignore does_not_compile">pub fn search&lt;'a&gt;(query: &amp;str, contents: &amp;'a str) -&gt; Vec&lt;&amp;'a str&gt; {
+    unimplemented!();
+}</code></pre>
+<figcaption><a href="#listing-12-13">Listing 12-13</a>: Definição da função <code>search</code> em <em>src/lib.rs</em></figcaption>
+</figure>
+<p>Nós usamos a palavra-chave <code>pub</code> na definição da função para indicar que
+<code>search</code> faz parte da API pública do nosso crate de biblioteca. Agora temos um
+crate de biblioteca que podemos usar a partir do nosso crate binário e que
+podemos testar!</p>
+<p>Agora precisamos trazer o código definido em <em>src/lib.rs</em> para o escopo do crate
+binário em <em>src/main.rs</em> e chamá-lo, como mostrado na Listagem 12-14.</p>
+<figure class="listing" id="listing-12-14">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore"><span class="boring">use std::env;
+</span><span class="boring">use std::error::Error;
+</span><span class="boring">use std::fs;
+</span><span class="boring">use std::process;
+</span><span class="boring">
+</span>// --snip--
+use minigrep::search;
+
+fn main() {
+    // --snip--
+<span class="boring">    let args: Vec&lt;String&gt; = env::args().collect();
+</span><span class="boring">
+</span><span class="boring">    let config = Config::build(&amp;args).unwrap_or_else(|err| {
+</span><span class="boring">        println!("Problem parsing arguments: {err}");
+</span><span class="boring">        process::exit(1);
+</span><span class="boring">    });
+</span><span class="boring">
+</span><span class="boring">    if let Err(e) = run(config) {
+</span><span class="boring">        println!("Application error: {e}");
+</span><span class="boring">        process::exit(1);
+</span><span class="boring">    }
+</span>}
+
+// --snip--
+
+<span class="boring">
+</span><span class="boring">struct Config {
+</span><span class="boring">    query: String,
+</span><span class="boring">    file_path: String,
+</span><span class="boring">}
+</span><span class="boring">
+</span><span class="boring">impl Config {
+</span><span class="boring">    fn build(args: &amp;[String]) -&gt; Result&lt;Config, &amp;'static str&gt; {
+</span><span class="boring">        if args.len() &lt; 3 {
+</span><span class="boring">            return Err("not enough arguments");
+</span><span class="boring">        }
+</span><span class="boring">
+</span><span class="boring">        let query = args[1].clone();
+</span><span class="boring">        let file_path = args[2].clone();
+</span><span class="boring">
+</span><span class="boring">        Ok(Config { query, file_path })
+</span><span class="boring">    }
+</span><span class="boring">}
+</span><span class="boring">
+</span>fn run(config: Config) -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {
+    let contents = fs::read_to_string(config.file_path)?;
+
+    for line in search(&amp;config.query, &amp;contents) {
+        println!("{line}");
+    }
+
+    Ok(())
+}</code></pre>
+<figcaption><a href="#listing-12-14">Listing 12-14</a>: Uso do crate de biblioteca <code>minigrep</code> e de sua função <code>search</code> em <em>src/main.rs</em></figcaption>
+</figure>
+<p>Adicionamos uma linha <code>use minigrep::search</code> para trazer a função <code>search</code> do
+crate de biblioteca para o escopo do crate binário. Em seguida, na função <code>run</code>,
+em vez de imprimir o conteúdo do arquivo, chamamos a função <code>search</code> e passamos
+o valor <code>config.query</code> e <code>contents</code> como argumentos. Em seguida, <code>run</code> utilizará
+um laço <code>for</code> para imprimir cada linha retornada pela função <code>search</code> que
+corresponde à consulta. Este também é um bom momento para remover as chamadas
+<code>println!</code> na função <code>main</code> que exibiam a consulta e o caminho do arquivo, para
+que o programa imprima apenas os resultados da busca (se não houver erros).</p>
+<p>Note que a função de busca irá coletar todos os resultados em um vetor que será
+retornado antes de qualquer impressão acontecer. Esta implementação pode ser
+lenta para exibir resultados ao fazer buscas em arquivos grandes, porque os
+resultados não são impressos enquanto são encontrados. Discutiremos uma possível
+forma de corrigir isso usando iteradores no Capítulo 13.</p>
+<p>Ufa! Deu muito trabalho, mas preparamos o terreno para ter sucesso no futuro.
+Agora é muito mais fácil tratar os erros e tornamos o código mais modular. Daqui
+em diante, faremos quase todo o trabalho em <em>src/lib.rs</em>.</p>
+<p>Vamos aproveitar essa nova modularidade fazendo algo que teria sido difícil com
+o código antigo, mas é fácil com o novo código: vamos escrever alguns testes!</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch12-02-reading-a-file.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch12-04-testing-the-librarys-functionality.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch12-02-reading-a-file.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch12-04-testing-the-librarys-functionality.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-c2a407aa.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="ferris-2317480c.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,1356 @@
+<!DOCTYPE HTML>
+<html lang="pt-BR" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Programação de um jogo de adivinhação - A linguagem de programação Rust</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-2459343d.css">
+        <link rel="stylesheet" href="css/chrome-ae938929.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="ferris-d33b75bf.css">
+        <link rel="stylesheet" href="theme/2018-edition-4e126c62.css">
+        <link rel="stylesheet" href="theme/semantic-notes-9b5766c0.css">
+        <link rel="stylesheet" href="theme/listing-cab26221.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-fb60aec8.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-c25029b6.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">A linguagem de programação Rust</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/enthonyaraujo/book-ptbr" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="programação-de-um-jogo-de-adivinhação"><a class="header" href="#programação-de-um-jogo-de-adivinhação">Programação de um jogo de adivinhação</a></h1>
+<p>Vamos mergulhar no Rust desenvolvendo juntos um projeto prático! Este capítulo
+apresenta alguns conceitos comuns do Rust ao mostrar como usá-los em um programa
+real. Você aprenderá sobre <code>let</code>, <code>match</code>, métodos, funções associadas, crates
+externos e muito mais! Nos próximos capítulos, exploraremos essas ideias em mais
+detalhes. Neste capítulo, você praticará apenas os fundamentos.</p>
+<p>Vamos implementar um problema clássico de programação para iniciantes: um jogo
+de adivinhação. Ele funciona assim: o programa gera um número inteiro aleatório
+entre 1 e 100. Em seguida, pede ao jogador que dê um palpite. Depois de receber
+o palpite, o programa indica se o valor é baixo ou alto demais. Se o palpite
+estiver correto, o jogo exibirá uma mensagem de parabéns e terminará.</p>
+<h2 id="configuração-de-um-novo-projeto"><a class="header" href="#configuração-de-um-novo-projeto">Configuração de um novo projeto</a></h2>
+<p>Para configurar um novo projeto, vá até o diretório <em>projects</em> que você criou no
+Capítulo 1 e crie um projeto com o Cargo, assim:</p>
+<pre><code class="language-console">$ cargo new guessing_game
+$ cd guessing_game
+</code></pre>
+<p>O primeiro comando, <code>cargo new</code>, recebe o nome do projeto (<code>guessing_game</code>) como
+primeiro argumento. O segundo comando muda para o diretório do novo projeto.</p>
+<p>Veja o arquivo <em>Cargo.toml</em> gerado:</p>
+<!-- manual-regeneration
+cd listings/ch02-guessing-game-tutorial
+rm -rf no-listing-01-cargo-new
+cargo new no-listing-01-cargo-new --name guessing_game
+cd no-listing-01-cargo-new
+cargo run > output.txt 2>&1
+cd ../../..
+-->
+<p><span class="filename">Nome do arquivo: Cargo.toml</span></p>
+<pre><code class="language-toml">[package]
+name = "guessing_game"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+</code></pre>
+<p>Como vimos no Capítulo 1, <code>cargo new</code> gera um programa “Hello, world!” para
+você. Confira o arquivo <em>src/main.rs</em>:</p>
+<p><span class="filename">Nome do arquivo: src/main.rs</span></p>
+<pre class="playground"><code class="language-rust edition2024">fn main() {
+    println!("Hello, world!");
+}</code></pre>
+<p>Agora vamos compilar e executar esse programa “Hello, world!” em uma única etapa
+com o comando <code>cargo run</code>:</p>
+<pre><code class="language-console">$ cargo run
+   Compiling guessing_game v0.1.0 (file:///projects/guessing_game)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running `target/debug/guessing_game`
+Hello, world!
+</code></pre>
+<p>O comando <code>run</code> é útil quando você precisa fazer iterações rápidas em um
+projeto, como faremos neste jogo, testando rapidamente cada iteração antes de
+passar para a próxima.</p>
+<p>Abra novamente o arquivo <em>src/main.rs</em>. Você escreverá todo o código nesse
+arquivo.</p>
+<h2 id="processamento-de-um-palpite"><a class="header" href="#processamento-de-um-palpite">Processamento de um palpite</a></h2>
+<p>A primeira parte do programa do jogo de adivinhação solicitará uma entrada ao
+usuário, processará essa entrada e verificará se ela está no formato esperado.
+Para começar, permitiremos que o jogador dê um palpite. Digite o código da
+Listagem 2-1 em <em>src/main.rs</em>.</p>
+<figure class="listing" id="listing-2-1">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore">use std::io;
+
+fn main() {
+    println!("Guess the number!");
+
+    println!("Please input your guess.");
+
+    let mut guess = String::new();
+
+    io::stdin()
+        .read_line(&amp;mut guess)
+        .expect("Failed to read line");
+
+    println!("You guessed: {guess}");
+}</code></pre>
+<figcaption><a href="#listing-2-1">Listing 2-1</a>: Código que recebe um palpite do usuário e o imprime</figcaption>
+</figure>
+<p>Esse código contém muitas informações, então vamos examiná-lo linha por linha.
+Para obter a entrada do usuário e depois imprimir o resultado como saída,
+precisamos trazer a biblioteca de entrada e saída <code>io</code> para o escopo. A
+biblioteca <code>io</code> faz parte da biblioteca padrão, conhecida como <code>std</code>:</p>
+<pre><code class="language-rust ignore">use std::io;
+<span class="boring">
+</span><span class="boring">fn main() {
+</span><span class="boring">    println!("Guess the number!");
+</span><span class="boring">
+</span><span class="boring">    println!("Please input your guess.");
+</span><span class="boring">
+</span><span class="boring">    let mut guess = String::new();
+</span><span class="boring">
+</span><span class="boring">    io::stdin()
+</span><span class="boring">        .read_line(&amp;mut guess)
+</span><span class="boring">        .expect("Failed to read line");
+</span><span class="boring">
+</span><span class="boring">    println!("You guessed: {guess}");
+</span><span class="boring">}</span></code></pre>
+<p>Por padrão, o Rust traz para o escopo de todo programa um conjunto de itens
+definidos na biblioteca padrão. Esse conjunto é chamado de <em>prelude</em>, e você
+pode ver tudo o que ele contém <a href="https://doc.rust-lang.org/stable/std/prelude/index.html">na documentação da biblioteca padrão</a>.</p>
+<p>Se um tipo que você quer usar não estiver no prelude, será preciso trazê-lo
+explicitamente para o escopo com uma instrução <code>use</code>. A biblioteca <code>std::io</code>
+oferece vários recursos úteis, entre eles a possibilidade de aceitar entradas do
+usuário.</p>
+<p>Como vimos no Capítulo 1, a função <code>main</code> é o ponto de entrada do programa:</p>
+<pre><code class="language-rust ignore"><span class="boring">use std::io;
+</span><span class="boring">
+</span>fn main() {
+<span class="boring">    println!("Guess the number!");
+</span><span class="boring">
+</span><span class="boring">    println!("Please input your guess.");
+</span><span class="boring">
+</span><span class="boring">    let mut guess = String::new();
+</span><span class="boring">
+</span><span class="boring">    io::stdin()
+</span><span class="boring">        .read_line(&amp;mut guess)
+</span><span class="boring">        .expect("Failed to read line");
+</span><span class="boring">
+</span><span class="boring">    println!("You guessed: {guess}");
+</span><span class="boring">}</span></code></pre>
+<p>A sintaxe <code>fn</code> declara uma nova função, os parênteses, <code>()</code>, indicam que não há
+parâmetros e a chave de abertura, <code>{</code>, inicia o corpo da função.</p>
+<p>Como você também aprendeu no Capítulo 1, <code>println!</code> é uma macro que imprime uma
+string na tela:</p>
+<pre><code class="language-rust ignore"><span class="boring">use std::io;
+</span><span class="boring">
+</span><span class="boring">fn main() {
+</span>    println!("Guess the number!");
+
+    println!("Please input your guess.");
+<span class="boring">
+</span><span class="boring">    let mut guess = String::new();
+</span><span class="boring">
+</span><span class="boring">    io::stdin()
+</span><span class="boring">        .read_line(&amp;mut guess)
+</span><span class="boring">        .expect("Failed to read line");
+</span><span class="boring">
+</span><span class="boring">    println!("You guessed: {guess}");
+</span><span class="boring">}</span></code></pre>
+<p>Esse código imprime uma mensagem que apresenta o jogo e solicita uma entrada ao
+usuário.</p>
+<h3 id="storing-values-with-variables"><a class="header" href="#storing-values-with-variables">Storing Values with Variables</a></h3>
+<p>Em seguida, criaremos uma <em>variável</em> para armazenar a entrada do usuário, assim:</p>
+<pre><code class="language-rust ignore"><span class="boring">use std::io;
+</span><span class="boring">
+</span><span class="boring">fn main() {
+</span><span class="boring">    println!("Guess the number!");
+</span><span class="boring">
+</span><span class="boring">    println!("Please input your guess.");
+</span><span class="boring">
+</span>    let mut guess = String::new();
+<span class="boring">
+</span><span class="boring">    io::stdin()
+</span><span class="boring">        .read_line(&amp;mut guess)
+</span><span class="boring">        .expect("Failed to read line");
+</span><span class="boring">
+</span><span class="boring">    println!("You guessed: {guess}");
+</span><span class="boring">}</span></code></pre>
+<p>Agora o programa está ficando interessante! Há muita coisa acontecendo nessa
+pequena linha. Usamos a instrução <code>let</code> para criar a variável. Veja outro
+exemplo:</p>
+<pre><code class="language-rust ignore">let apples = 5;</code></pre>
+<p>Essa linha cria uma variável chamada <code>apples</code> e a vincula ao valor <code>5</code>. Em Rust,
+as variáveis são imutáveis por padrão, ou seja, depois que damos um valor à
+variável, esse valor não muda. Discutiremos esse conceito em detalhes na seção
+<a href="ch03-01-variables-and-mutability.html#variables-and-mutability">“Variáveis e mutabilidade”</a><!-- ignore --> do
+Capítulo 3. Para tornar uma variável mutável, adicionamos <code>mut</code> antes do nome da
+variável:</p>
+<pre><code class="language-rust ignore">let apples = 5; // immutable
+let mut bananas = 5; // mutable</code></pre>
+<section class="note" aria-role="note">
+<p>Note: A sintaxe <code>//</code> inicia um comentário que se estende até o fim da linha. O
+Rust ignora tudo o que está nos comentários. Discutiremos os comentários
+em mais detalhes no <a href="ch03-04-comments.html">Capítulo 3</a><!-- ignore -->.</p>
+</section>
+<p>Voltando ao programa do jogo de adivinhação, agora você sabe que <code>let mut guess</code>
+introduzirá uma variável mutável chamada <code>guess</code>. O sinal de igual (<code>=</code>) diz ao
+Rust que queremos vincular algo à variável agora. À direita do sinal de igual
+está o valor ao qual <code>guess</code> é vinculada, que é o resultado da chamada a
+<code>String::new</code>, uma função que retorna uma nova instância de <code>String</code>.
+<a href="https://doc.rust-lang.org/stable/std/string/struct.String.html"><code>String</code></a><!-- ignore --> é um tipo de string fornecido pela biblioteca
+padrão que representa um trecho de texto de tamanho expansível codificado em
+UTF-8.</p>
+<p>A sintaxe <code>::</code> na linha de <code>::new</code> indica que <code>new</code> é uma função associada ao
+tipo <code>String</code>. Uma <em>função associada</em> é uma função implementada em um tipo,
+neste caso <code>String</code>. Essa função <code>new</code> cria uma nova string vazia. Você
+encontrará uma função <code>new</code> em muitos tipos porque esse é um nome comum para uma
+função que cria um novo valor de algum tipo.</p>
+<p>Em suma, a linha <code>let mut guess = String::new();</code> criou uma variável mutável
+que, no momento, está vinculada a uma nova instância vazia de <code>String</code>. Ufa!</p>
+<h3 id="como-receber-a-entrada-do-usuário"><a class="header" href="#como-receber-a-entrada-do-usuário">Como receber a entrada do usuário</a></h3>
+<p>Lembre-se de que incluímos a funcionalidade de entrada e saída da biblioteca
+padrão com <code>use std::io;</code> na primeira linha do programa. Agora chamaremos a
+função <code>stdin</code> do módulo <code>io</code>, o que nos permitirá lidar com a entrada do
+usuário:</p>
+<pre><code class="language-rust ignore"><span class="boring">use std::io;
+</span><span class="boring">
+</span><span class="boring">fn main() {
+</span><span class="boring">    println!("Guess the number!");
+</span><span class="boring">
+</span><span class="boring">    println!("Please input your guess.");
+</span><span class="boring">
+</span><span class="boring">    let mut guess = String::new();
+</span><span class="boring">
+</span>    io::stdin()
+        .read_line(&amp;mut guess)
+<span class="boring">        .expect("Failed to read line");
+</span><span class="boring">
+</span><span class="boring">    println!("You guessed: {guess}");
+</span><span class="boring">}</span></code></pre>
+<p>Se não tivéssemos importado o módulo <code>io</code> com <code>use std::io;</code> no início do
+programa, ainda poderíamos usar a função escrevendo essa chamada como
+<code>std::io::stdin</code>. A função <code>stdin</code> retorna uma instância de
+<a href="https://doc.rust-lang.org/stable/std/io/struct.Stdin.html"><code>std::io::Stdin</code></a><!-- ignore -->, um tipo que representa um
+identificador de acesso à entrada padrão do terminal.</p>
+<p>Em seguida, a linha <code>.read_line(&amp;mut guess)</code> chama o método
+<a href="https://doc.rust-lang.org/stable/std/io/struct.Stdin.html#method.read_line"><code>read_line</code></a><!--
+ignore --> no identificador de acesso à entrada padrão para obter a entrada do
+usuário. Também passamos <code>&amp;mut guess</code> como argumento para <code>read_line</code> para
+indicar em qual string armazenar a entrada do usuário. O trabalho de <code>read_line</code>
+consiste em receber tudo o que o usuário digitar na entrada padrão e acrescentar
+esse conteúdo a uma string (sem sobrescrever o que ela já contém). Por isso,
+passamos essa string como argumento. O argumento de tipo string precisa ser
+mutável para que o método possa alterar o conteúdo da string.</p>
+<p>O <code>&amp;</code> indica que esse argumento é uma <em>referência</em>, que permite que várias
+partes do código acessem um mesmo dado sem precisar copiá-lo várias vezes na
+memória. As referências são um recurso complexo, e uma das grandes vantagens do
+Rust é a segurança e a facilidade com que se podem usar referências. Você não
+precisa conhecer muitos desses detalhes para terminar este programa. Por
+enquanto, basta saber que, assim como as variáveis, as referências são imutáveis
+por padrão. Portanto, para tornar a referência mutável, você precisa escrever
+<code>&amp;mut guess</code> em vez de <code>&amp;guess</code>. (O Capítulo 4 explicará as referências com mais
+profundidade.)</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="handling-potential-failure-with-the-result-type"></a></p>
+<h3 id="handling-potential-failure-with-result"><a class="header" href="#handling-potential-failure-with-result">Handling Potential Failure with <code>Result</code></a></h3>
+<p>Ainda estamos trabalhando nessa linha de código. Agora estamos discutindo uma
+terceira linha de texto, mas observe que ela ainda faz parte de uma única linha
+lógica de código. A próxima parte é este método:</p>
+<pre><code class="language-rust ignore"><span class="boring">use std::io;
+</span><span class="boring">
+</span><span class="boring">fn main() {
+</span><span class="boring">    println!("Guess the number!");
+</span><span class="boring">
+</span><span class="boring">    println!("Please input your guess.");
+</span><span class="boring">
+</span><span class="boring">    let mut guess = String::new();
+</span><span class="boring">
+</span><span class="boring">    io::stdin()
+</span><span class="boring">        .read_line(&amp;mut guess)
+</span>        .expect("Failed to read line");
+<span class="boring">
+</span><span class="boring">    println!("You guessed: {guess}");
+</span><span class="boring">}</span></code></pre>
+<p>Poderíamos ter escrito esse código assim:</p>
+<pre><code class="language-rust ignore">io::stdin().read_line(&amp;mut guess).expect("Failed to read line");</code></pre>
+<p>No entanto, é difícil ler uma linha longa, por isso é melhor dividi-la. Muitas
+vezes é aconselhável inserir uma quebra de linha e outros espaços em branco para
+ajudar a dividir linhas longas ao chamar um método com a sintaxe
+<code>.method_name()</code>. Agora vamos discutir o que essa linha faz.</p>
+<p>Como mencionamos, <code>read_line</code> coloca tudo o que o usuário digita na string que
+passamos a ele, mas também retorna um valor <code>Result</code>. <a href="https://doc.rust-lang.org/stable/std/result/enum.Result.html"><code>Result</code></a><!--
+ignore --> é uma <a href="ch06-00-enums.html"><em>enumeração</em></a><!-- ignore -->, frequentemente chamada de
+<em>enum</em>, um tipo que pode estar em um de vários estados possíveis. Chamamos cada
+estado possível de <em>variante</em>.</p>
+<p>O <a href="ch06-00-enums.html">Capítulo 6</a><!-- ignore --> abordará os enums em mais detalhes. A
+finalidade desses tipos <code>Result</code> é codificar informações sobre o tratamento de
+erros.</p>
+<p>As variantes de <code>Result</code> são <code>Ok</code> e <code>Err</code>. A variante <code>Ok</code> indica que a operação
+foi bem-sucedida e contém o valor gerado com sucesso. A variante <code>Err</code> significa
+que a operação falhou e contém informações sobre como ou por que ela falhou.</p>
+<p>Os valores do tipo <code>Result</code>, como os de qualquer tipo, têm métodos definidos
+para eles. Uma instância de <code>Result</code> tem um <a href="https://doc.rust-lang.org/stable/std/result/enum.Result.html#method.expect">método
+<code>expect</code></a><!-- ignore --> que você pode chamar. Se essa instância de
+<code>Result</code> for um valor <code>Err</code>, o método <code>expect</code> fará com que o programa termine
+abruptamente e exiba a mensagem que você passou como argumento para <code>expect</code>. Se
+o método <code>read_line</code> retornar um <code>Err</code>, isso provavelmente será consequência de
+um erro do sistema operacional subjacente. Se essa instância de <code>Result</code> for um
+valor <code>Ok</code>, o método <code>expect</code> obterá o valor de retorno contido em <code>Ok</code> e
+retornará apenas esse valor para que você possa usá-lo. Neste caso, esse valor é
+o número de bytes da entrada do usuário.</p>
+<p>Se você não chamar <code>expect</code>, o programa compilará, mas você receberá um aviso:</p>
+<pre><code class="language-console">$ cargo build
+   Compiling guessing_game v0.1.0 (file:///projects/guessing_game)
+warning: unused `Result` that must be used
+  --&gt; src/main.rs:10:5
+   |
+10 |     io::stdin().read_line(&amp;mut guess);
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this `Result` may be an `Err` variant, which should be handled
+   = note: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default
+help: use `let _ = ...` to ignore the resulting value
+   |
+10 |     let _ = io::stdin().read_line(&amp;mut guess);
+   |     +++++++
+
+warning: `guessing_game` (bin "guessing_game") generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.59s
+</code></pre>
+<p>O Rust avisa que você não usou o valor <code>Result</code> retornado por <code>read_line</code>,
+indicando que o programa não tratou um possível erro.</p>
+<p>A maneira correta de eliminar o aviso é de fato escrever código para tratar o
+erro, mas, no nosso caso, queremos apenas que o programa termine abruptamente
+quando ocorrer um problema. Por isso, podemos usar <code>expect</code>. Você aprenderá
+sobre a recuperação de erros no <a href="ch09-02-recoverable-errors-with-result.html">Capítulo 9</a><!-- ignore -->.</p>
+<h3 id="impressão-de-valores-com-os-marcadores-de-posição-de-println"><a class="header" href="#impressão-de-valores-com-os-marcadores-de-posição-de-println">Impressão de valores com os marcadores de posição de <code>println!</code></a></h3>
+<p>Além da chave de fechamento, resta apenas uma linha para discutir no código que
+temos até agora:</p>
+<pre><code class="language-rust ignore"><span class="boring">use std::io;
+</span><span class="boring">
+</span><span class="boring">fn main() {
+</span><span class="boring">    println!("Guess the number!");
+</span><span class="boring">
+</span><span class="boring">    println!("Please input your guess.");
+</span><span class="boring">
+</span><span class="boring">    let mut guess = String::new();
+</span><span class="boring">
+</span><span class="boring">    io::stdin()
+</span><span class="boring">        .read_line(&amp;mut guess)
+</span><span class="boring">        .expect("Failed to read line");
+</span><span class="boring">
+</span>    println!("You guessed: {guess}");
+<span class="boring">}</span></code></pre>
+<p>Essa linha imprime a string que agora contém a entrada do usuário. O par de
+chaves <code>{}</code> é um marcador de posição: imagine <code>{}</code> como pequenas pinças de
+caranguejo que seguram um valor no lugar. Ao imprimir o valor de uma variável, o
+nome dela pode ficar entre as chaves. Ao imprimir o resultado da avaliação de
+uma expressão, coloque chaves vazias na string de formatação e, depois dessa
+string, uma lista de expressões separadas por vírgulas a serem impressas, na
+mesma ordem, em cada marcador de posição com chaves vazias. A impressão de uma
+variável e do resultado de uma expressão em uma única chamada a <code>println!</code>
+ficaria assim:</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let x = 5;
+let y = 10;
+
+println!("x = {x} and y + 2 = {}", y + 2);
+<span class="boring">}</span></code></pre>
+<p>Esse código imprimiria <code>x = 5 and y + 2 = 12</code>.</p>
+<h3 id="teste-da-primeira-parte"><a class="header" href="#teste-da-primeira-parte">Teste da primeira parte</a></h3>
+<p>Vamos testar a primeira parte do jogo de adivinhação. Execute-a usando
+<code>cargo run</code>:</p>
+<!-- manual-regeneration
+cd listings/ch02-guessing-game-tutorial/listing-02-01/
+cargo clean
+cargo run
+input 6 -->
+<pre><code class="language-console">$ cargo run
+   Compiling guessing_game v0.1.0 (file:///projects/guessing_game)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.44s
+     Running `target/debug/guessing_game`
+Guess the number!
+Please input your guess.
+6
+You guessed: 6
+</code></pre>
+<p>A esta altura, a primeira parte do jogo está pronta: recebemos a entrada do
+teclado e, em seguida, a imprimimos.</p>
+<h2 id="geração-de-um-número-secreto"><a class="header" href="#geração-de-um-número-secreto">Geração de um número secreto</a></h2>
+<p>Agora precisamos gerar um número secreto que o usuário tentará adivinhar. O
+número secreto deve ser diferente a cada partida para que seja divertido jogar
+mais de uma vez. Usaremos um número aleatório entre 1 e 100 para que o jogo não
+seja difícil demais. O Rust ainda não inclui recursos para gerar números
+aleatórios na biblioteca padrão. No entanto, a equipe do Rust disponibiliza o
+<a href="https://crates.io/crates/rand">crate <code>rand</code></a> com essa funcionalidade.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="using-a-crate-to-get-more-functionality"></a></p>
+<h3 id="como-ampliar-a-funcionalidade-com-um-crate"><a class="header" href="#como-ampliar-a-funcionalidade-com-um-crate">Como ampliar a funcionalidade com um crate</a></h3>
+<p>Lembre-se de que um crate é uma coleção de arquivos de código-fonte Rust. O
+projeto que estamos desenvolvendo é um crate binário, ou seja, um executável. O
+crate <code>rand</code> é um crate de biblioteca, que contém código destinado ao uso em
+outros programas e não pode ser executado por conta própria.</p>
+<p>É na coordenação de crates externos que o Cargo realmente se destaca. Antes de
+escrever código que use <code>rand</code>, precisamos modificar o arquivo <em>Cargo.toml</em> para
+incluir o crate <code>rand</code> como dependência. Abra esse arquivo agora e adicione a
+linha a seguir ao final, abaixo do cabeçalho da seção <code>[dependencies]</code> que o
+Cargo criou para você. Especifique <code>rand</code> exatamente como mostramos aqui, com
+este número de versão, ou os exemplos de código deste tutorial poderão não
+funcionar:</p>
+<!-- When updating the version of `rand` used, also update the version of
+`rand` used in these files so they all match:
+
+* ch01-01-installation.md
+* ch07-04-bringing-paths-into-scope-with-the-use-keyword.md
+* ch14-03-cargo-workspaces.md
+-->
+<p><span class="filename">Nome do arquivo: Cargo.toml</span></p>
+<pre><code class="language-toml">[dependencies]
+rand = "0.10.1"
+</code></pre>
+<p>No arquivo <em>Cargo.toml</em>, tudo o que vem depois de um cabeçalho faz parte da
+seção correspondente, que se estende até o início de outra seção. Em
+<code>[dependencies]</code>, você informa ao Cargo de quais crates externos seu projeto
+depende e de quais versões desses crates precisa. Neste caso, especificamos o
+crate <code>rand</code> com o especificador de versão semântica <code>0.10.1</code>. O Cargo entende o
+<a href="http://semver.org">versionamento semântico</a><!-- ignore --> (às vezes chamado de <em>SemVer</em>),
+um padrão para escrever números de versão. O especificador <code>0.10.1</code> é, na
+verdade, uma forma abreviada de <code>^0.10.1</code>, que significa qualquer versão a
+partir da 0.10.1 e anterior à 0.11.0.</p>
+<p>O Cargo considera que essas versões têm APIs públicas compatíveis com a versão
+0.10.1, e essa especificação garante que você obtenha a versão de correção mais
+recente que ainda compile com o código deste capítulo. Não há garantia de que a
+versão 0.11.0 ou qualquer versão posterior tenha a mesma API usada nos exemplos
+a seguir.</p>
+<p>Agora, sem mudar nada no código, vamos compilar o projeto, como mostra a
+Listagem 2-2.</p>
+<!-- manual-regeneration
+cd listings/ch02-guessing-game-tutorial/listing-02-02/
+rm Cargo.lock
+cargo clean
+cargo build -->
+<figure class="listing" id="listing-2-2">
+<pre><code class="language-console">$ cargo build
+    Updating crates.io index
+     Locking 8 packages to latest Rust 1.96.0 compatible versions
+  Downloaded rand_core v0.10.1
+  Downloaded chacha20 v0.10.1
+  Downloaded rand v0.10.1
+  Downloaded 3 crates (162.9KiB) in 0.59s
+   Compiling libc v0.2.186
+   Compiling rand_core v0.10.1
+   Compiling getrandom v0.4.3
+   Compiling cfg-if v1.0.4
+   Compiling chacha20 v0.10.1
+   Compiling rand v0.10.1
+   Compiling guessing_game v0.1.0 (file:///projects/guessing_game)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.03s
+</code></pre>
+<figcaption><a href="#listing-2-2">Listing 2-2</a>: A saída da execução de <code>cargo build</code> após a adição do crate <code>rand</code> como dependência</figcaption>
+</figure>
+<p>Talvez você veja números de versão diferentes (mas todos serão compatíveis com o
+código, graças ao SemVer!) e linhas diferentes (dependendo do sistema
+operacional), e as linhas podem aparecer em outra ordem.</p>
+<p>Quando incluímos uma dependência externa, o Cargo busca as versões mais recentes
+de tudo o que essa dependência exige no <em>registro</em>, que é uma cópia de dados do
+<a href="https://crates.io/">Crates.io</a>. O Crates.io é onde as pessoas do ecossistema Rust
+publicam seus projetos Rust de código aberto para que outras pessoas possam
+usá-los.</p>
+<p>Depois de atualizar o registro, o Cargo verifica a seção <code>[dependencies]</code> e
+baixa todos os crates listados que ainda não foram baixados. Neste caso, embora
+tenhamos listado apenas <code>rand</code> como dependência, o Cargo também obteve outros
+crates dos quais <code>rand</code> depende para funcionar. Depois de baixar os crates, o
+Rust os compila e, em seguida, compila o projeto com as dependências
+disponíveis.</p>
+<p>Se você executar <code>cargo build</code> de novo imediatamente, sem fazer nenhuma
+alteração, não verá outra saída além da linha <code>Finished</code>. O Cargo sabe que já
+baixou e compilou as dependências e que você não alterou nada a respeito delas
+no arquivo <em>Cargo.toml</em>. O Cargo também sabe que você não mudou nada no código,
+por isso também não o recompila. Sem nada a fazer, ele simplesmente encerra a
+execução.</p>
+<p>Se você abrir o arquivo <em>src/main.rs</em>, fizer uma alteração trivial, salvar o
+arquivo e compilar novamente, verá apenas duas linhas de saída:</p>
+<!-- manual-regeneration
+cd listings/ch02-guessing-game-tutorial/listing-02-02/
+touch src/main.rs
+cargo build -->
+<pre><code class="language-console">$ cargo build
+   Compiling guessing_game v0.1.0 (file:///projects/guessing_game)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+</code></pre>
+<p>Essas linhas mostram que o Cargo só atualiza a compilação com a pequena
+alteração feita no arquivo <em>src/main.rs</em>. Suas dependências não mudaram, então o
+Cargo sabe que pode reutilizar o que já baixou e compilou para elas.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="ensuring-reproducible-builds-with-the-cargo-lock-file"></a></p>
+<h4 id="como-garantir-compilações-reproduzíveis"><a class="header" href="#como-garantir-compilações-reproduzíveis">Como garantir compilações reproduzíveis</a></h4>
+<p>O Cargo tem um mecanismo que garante que seja possível gerar novamente o mesmo
+artefato toda vez que você ou qualquer outra pessoa compilar seu código: o Cargo
+usará apenas as versões das dependências que você especificou até que indique o
+contrário. Por exemplo, suponha que na próxima semana seja lançada a versão
+0.10.2 do crate <code>rand</code> e que essa versão contenha a correção de um erro
+importante, mas também uma regressão que fará seu código parar de funcionar.
+Para lidar com isso, o Rust cria o arquivo <em>Cargo.lock</em> na primeira vez que você
+executa <code>cargo build</code>, de modo que agora temos esse arquivo no diretório
+<em>guessing_game</em>.</p>
+<p>Quando você compila um projeto pela primeira vez, o Cargo determina todas as
+versões das dependências que atendem aos critérios e as grava no arquivo
+<em>Cargo.lock</em>. Nas próximas vezes que compilar o projeto, o Cargo verá que o
+arquivo <em>Cargo.lock</em> existe e usará as versões especificadas nele em vez de
+fazer todo o trabalho de determinar as versões novamente. Assim, você obtém
+automaticamente uma compilação reproduzível. Em outras palavras, graças ao
+arquivo <em>Cargo.lock</em>, seu projeto permanecerá na versão 0.10.1 até que você faça
+uma atualização explícita. Como o arquivo <em>Cargo.lock</em> é importante para que as
+compilações sejam reproduzíveis, ele costuma ser incluído no controle de versão
+junto com o restante do código do projeto.</p>
+<h4 id="atualização-de-um-crate-para-obter-uma-nova-versão"><a class="header" href="#atualização-de-um-crate-para-obter-uma-nova-versão">Atualização de um crate para obter uma nova versão</a></h4>
+<p>Quando você <em>realmente</em> quiser atualizar um crate, o Cargo oferece o comando
+<code>update</code>, que ignorará o arquivo <em>Cargo.lock</em> e determinará as versões mais
+recentes que atendem às suas especificações em <em>Cargo.toml</em>. Em seguida, o Cargo
+gravará essas versões no arquivo <em>Cargo.lock</em>. Caso contrário, por padrão, o
+Cargo só procurará versões posteriores à 0.10.1 e anteriores à 0.11.0. Se o
+crate <code>rand</code> tiver lançado as duas novas versões 0.10.2 e 0.999.0, você verá o
+seguinte ao executar <code>cargo update</code>:</p>
+<!-- manual-regeneration
+cd listings/ch02-guessing-game-tutorial/listing-02-02/
+cargo update
+assuming there is a new version of rand; otherwise use another update
+as a guide to creating the hypothetical output shown here -->
+<pre><code class="language-console">$ cargo update
+    Updating crates.io index
+     Locking 1 package to latest Rust 1.96.0 compatible version
+    Updating rand v0.10.1 -&gt; v0.10.2 (available: v0.999.0)
+</code></pre>
+<p>O Cargo ignora a versão 0.999.0. A esta altura, você também notará uma alteração
+no arquivo <em>Cargo.lock</em> indicando que a versão do crate <code>rand</code> em uso agora é a
+0.10.2. Para usar a versão 0.999.0 de <code>rand</code> ou qualquer versão da série
+0.999.<em>x</em>, você teria de atualizar o arquivo <em>Cargo.toml</em> para que ficasse assim
+(não faça essa alteração de fato, pois os exemplos a seguir pressupõem que você
+esteja usando <code>rand</code> 0.10):</p>
+<pre><code class="language-toml">[dependencies]
+rand = "0.999.0"
+</code></pre>
+<p>Na próxima vez que você executar <code>cargo build</code>, o Cargo atualizará o registro de
+crates disponíveis e reavaliará os requisitos de <code>rand</code> de acordo com a nova
+versão que você especificou.</p>
+<p>Há muito mais a dizer sobre o <a href="https://doc.rust-lang.org/cargo/">Cargo</a><!-- ignore --> e <a href="https://doc.rust-lang.org/cargo/reference/publishing.html">seu
+ecossistema</a><!-- ignore -->, que discutiremos no Capítulo 14, mas,
+por enquanto, isso é tudo o que você precisa saber. O Cargo facilita muito a
+reutilização de bibliotecas, de modo que os Rustaceans podem escrever projetos
+menores compostos de vários pacotes.</p>
+<h3 id="generating-a-random-number"><a class="header" href="#generating-a-random-number">Generating a Random Number</a></h3>
+<p>Vamos começar a usar <code>rand</code> para gerar um número a ser adivinhado. O próximo
+passo é atualizar <em>src/main.rs</em>, como mostra a Listagem 2-3.</p>
+<figure class="listing" id="listing-2-3">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore">use std::io;
+
+use rand::prelude::*;
+
+fn main() {
+    println!("Guess the number!");
+
+    let secret_number = rand::rng().random_range(1..=100);
+
+    println!("The secret number is: {secret_number}");
+
+    println!("Please input your guess.");
+
+    let mut guess = String::new();
+
+    io::stdin()
+        .read_line(&amp;mut guess)
+        .expect("Failed to read line");
+
+    println!("You guessed: {guess}");
+}</code></pre>
+<figcaption><a href="#listing-2-3">Listing 2-3</a>: Adição de código para gerar um número aleatório</figcaption>
+</figure>
+<p>Primeiro, adicionamos a linha <code>use rand::prelude::*;</code>. O módulo <code>prelude</code> contém
+as partes mais usadas do crate <code>rand</code>, e <code>use</code> disponibiliza esses itens no
+escopo do nosso programa.</p>
+<p>Em seguida, adicionamos duas linhas no meio. Na primeira, chamamos a função
+<code>rand::rng</code>, que nos fornece o gerador de números aleatórios específico que
+vamos usar: um gerador local à thread de execução atual, cuja semente é
+fornecida pelo sistema operacional. Depois, chamamos o método <code>random_range</code> no
+gerador de números aleatórios. Esse método é definido pela trait <code>RngExt</code>, que
+faz parte do módulo <code>rand::prelude</code> que trouxemos para o escopo com a instrução
+<code>use rand::prelude::*;</code>. O método <code>random_range</code> recebe uma expressão de intervalo
+como argumento e gera um número aleatório nesse intervalo. O tipo de expressão
+de intervalo que usamos aqui tem a forma <code>start..=end</code> e inclui os limites
+inferior e superior, portanto precisamos especificar <code>1..=100</code> para solicitar um
+número entre 1 e 100.</p>
+<section class="note" aria-role="note">
+<p>Note: Não há como saber de antemão o que trazer para o escopo e quais métodos
+e funções chamar de um crate, por isso cada crate tem uma documentação
+com instruções de uso. Outro recurso interessante do Cargo é que
+executar o comando <code>cargo doc --open</code> gera localmente a documentação
+fornecida por todas as dependências e a abre no navegador. Se tiver
+interesse em outras funcionalidades do crate <code>rand</code>, por exemplo,
+execute <code>cargo doc --open</code> e clique em <code>rand</code> na barra lateral esquerda.</p>
+</section>
+<p>A segunda linha nova imprime o número secreto. Isso é útil durante o
+desenvolvimento do programa para podermos testá-lo, mas vamos excluir essa linha
+da versão final. O jogo não tem muita graça se o programa imprime a resposta
+assim que começa!</p>
+<p>Experimente executar o programa algumas vezes:</p>
+<!-- manual-regeneration
+cd listings/ch02-guessing-game-tutorial/listing-02-03/
+cargo run
+4
+cargo run
+5
+-->
+<pre><code class="language-console">$ cargo run
+   Compiling guessing_game v0.1.0 (file:///projects/guessing_game)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `target/debug/guessing_game`
+Guess the number!
+The secret number is: 7
+Please input your guess.
+4
+You guessed: 4
+
+$ cargo run
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `target/debug/guessing_game`
+Guess the number!
+The secret number is: 83
+Please input your guess.
+5
+You guessed: 5
+</code></pre>
+<p>Você deverá obter números aleatórios diferentes, todos entre 1 e 100. Se receber
+avisos, pode ignorá-los com segurança. Se ocorrerem erros, verifique se há uma
+linha <code>rand = "0.10.1"</code> no seu <em>Cargo.toml</em>, pois versões futuras de <code>rand</code>
+podem ter uma API diferente, mas qualquer versão da série <code>0.10</code> deve funcionar
+com o código deste capítulo.</p>
+<h2 id="comparing-the-guess-to-the-secret-number"><a class="header" href="#comparing-the-guess-to-the-secret-number">Comparing the Guess to the Secret Number</a></h2>
+<p>Agora que temos a entrada do usuário e um número aleatório, podemos compará-los.
+A Listagem 2-4 mostra essa etapa. Observe que esse código ainda não compilará,
+como explicaremos a seguir.</p>
+<figure class="listing" id="listing-2-4">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore does_not_compile">use std::cmp::Ordering;
+use std::io;
+
+use rand::prelude::*;
+
+fn main() {
+    // --snip--
+<span class="boring">    println!("Guess the number!");
+</span><span class="boring">
+</span><span class="boring">    let secret_number = rand::rng().random_range(1..=100);
+</span><span class="boring">
+</span><span class="boring">    println!("The secret number is: {secret_number}");
+</span><span class="boring">
+</span><span class="boring">    println!("Please input your guess.");
+</span><span class="boring">
+</span><span class="boring">    let mut guess = String::new();
+</span><span class="boring">
+</span><span class="boring">    io::stdin()
+</span><span class="boring">        .read_line(&amp;mut guess)
+</span><span class="boring">        .expect("Failed to read line");
+</span>
+    println!("You guessed: {guess}");
+
+    match guess.cmp(&amp;secret_number) {
+        Ordering::Less =&gt; println!("Too small!"),
+        Ordering::Greater =&gt; println!("Too big!"),
+        Ordering::Equal =&gt; println!("You win!"),
+    }
+}</code></pre>
+<figcaption><a href="#listing-2-4">Listing 2-4</a>: Tratamento dos possíveis valores de retorno da comparação entre dois números</figcaption>
+</figure>
+<p>Primeiro, acrescentamos outra instrução <code>use</code>, trazendo para o escopo um tipo da
+biblioteca padrão chamado <code>std::cmp::Ordering</code>. O tipo <code>Ordering</code> é outro enum e
+tem as variantes <code>Less</code>, <code>Greater</code> e <code>Equal</code>. Esses são os três resultados
+possíveis ao comparar dois valores.</p>
+<p>Em seguida, acrescentamos ao final cinco linhas que usam o tipo <code>Ordering</code>. O
+método <code>cmp</code> compara dois valores e pode ser chamado em qualquer coisa que possa
+ser comparada. Ele recebe uma referência àquilo com que se quer fazer a
+comparação: aqui, compara <code>guess</code> com <code>secret_number</code>. Depois, retorna uma
+variante do enum <code>Ordering</code> que trouxemos para o escopo com a instrução <code>use</code>.
+Usamos uma expressão <a href="ch06-02-match.html"><code>match</code></a><!-- ignore --> para decidir o que fazer em
+seguida com base na variante de <code>Ordering</code> retornada pela chamada a <code>cmp</code> com os
+valores de <code>guess</code> e <code>secret_number</code>.</p>
+<p>Uma expressão <code>match</code> é composta de <em>braços</em>. Um braço consiste em um <em>padrão</em>
+com o qual se verifica a correspondência e no código que deve ser executado se o
+valor fornecido a <code>match</code> corresponder ao padrão desse braço. O Rust recebe o
+valor fornecido a <code>match</code> e examina o padrão de cada braço, um por vez. Os
+padrões e a construção <code>match</code> são recursos poderosos do Rust: permitem
+expressar diversas situações que o código pode encontrar e garantem que você
+trate todas elas. Esses recursos serão abordados em detalhes nos capítulos 6 e
+19, respectivamente.</p>
+<p>Vamos examinar um exemplo com a expressão <code>match</code> que usamos aqui. Suponha que o
+palpite do usuário seja 50 e o número secreto gerado aleatoriamente desta vez
+seja 38.</p>
+<p>Quando o código comparar 50 com 38, o método <code>cmp</code> retornará <code>Ordering::Greater</code>
+porque 50 é maior que 38. A expressão <code>match</code> recebe o valor <code>Ordering::Greater</code>
+e começa a verificar o padrão de cada braço. Ela examina o padrão do primeiro
+braço, <code>Ordering::Less</code>, e vê que o valor <code>Ordering::Greater</code> não corresponde a
+<code>Ordering::Less</code>, por isso ignora o código desse braço e passa para o próximo. O
+padrão do braço seguinte é <code>Ordering::Greater</code>, que <em>de fato</em> corresponde a
+<code>Ordering::Greater</code>! O código associado a esse braço será executado e imprimirá
+<code>Too big!</code> na tela. A expressão <code>match</code> termina na primeira correspondência
+bem-sucedida, portanto, nesse cenário, não examinará o último braço.</p>
+<p>No entanto, o código da Listagem 2-4 ainda não compilará. Vamos experimentar:</p>
+<!--
+The error numbers in this output should be that of the code **WITHOUT** the
+anchor or snip comments
+-->
+<pre><code class="language-console">$ cargo build
+   Compiling libc v0.2.186
+   Compiling getrandom v0.4.3
+   Compiling rand_core v0.10.1
+   Compiling cfg-if v1.0.0
+   Compiling chacha20 v0.10.1
+   Compiling rand v0.10.1
+   Compiling guessing_game v0.1.0 (file:///projects/guessing_game)
+error[E0308]: mismatched types
+  --&gt; src/main.rs:23:21
+   |
+23 |     match guess.cmp(&amp;secret_number) {
+   |                 --- ^^^^^^^^^^^^^^ expected `&amp;String`, found `&amp;{integer}`
+   |                 |
+   |                 arguments to this method are incorrect
+   |
+   = note: expected reference `&amp;String`
+              found reference `&amp;{integer}`
+note: method defined here
+  --&gt; /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:1012:7
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `guessing_game` (bin "guessing_game") due to 1 previous error
+</code></pre>
+<p>O ponto central da mensagem de erro é que há <em>tipos incompatíveis</em>. O Rust tem
+um sistema de tipos forte e estático. No entanto, também conta com inferência de
+tipos. Quando escrevemos <code>let mut guess = String::new()</code>, o Rust conseguiu
+inferir que <code>guess</code> deveria ser uma <code>String</code> e não exigiu que escrevêssemos o
+tipo. Já <code>secret_number</code> é de um tipo numérico. Vários tipos numéricos do Rust
+admitem valores entre 1 e 100: <code>i32</code>, um número de 32 bits, <code>u32</code>, um número de
+32 bits sem sinal, <code>i64</code>, um número de 64 bits, entre outros. A menos que se
+especifique o contrário, o Rust usa <code>i32</code> por padrão, que é o tipo de
+<code>secret_number</code>, a menos que você adicione em outro lugar informações de tipo
+que levem o Rust a inferir um tipo numérico diferente. O erro ocorre porque o
+Rust não consegue comparar uma string com um tipo numérico.</p>
+<p>Em última análise, queremos converter a <code>String</code> que o programa lê como entrada
+em um tipo numérico para podermos compará-la numericamente com o número secreto.
+Para isso, adicionamos esta linha ao corpo da função <code>main</code>:</p>
+<p><span class="filename">Nome do arquivo: src/main.rs</span></p>
+<pre><code class="language-rust ignore"><span class="boring">use std::cmp::Ordering;
+</span><span class="boring">use std::io;
+</span><span class="boring">
+</span><span class="boring">use rand::prelude::*;
+</span><span class="boring">
+</span><span class="boring">fn main() {
+</span><span class="boring">    println!("Guess the number!");
+</span><span class="boring">
+</span><span class="boring">    let secret_number = rand::rng().random_range(1..=100);
+</span><span class="boring">
+</span><span class="boring">    println!("The secret number is: {secret_number}");
+</span><span class="boring">
+</span><span class="boring">    println!("Please input your guess.");
+</span><span class="boring">
+</span>    // --snip--
+
+    let mut guess = String::new();
+
+    io::stdin()
+        .read_line(&amp;mut guess)
+        .expect("Failed to read line");
+
+    let guess: u32 = guess.trim().parse().expect("Please type a number!");
+
+    println!("You guessed: {guess}");
+
+    match guess.cmp(&amp;secret_number) {
+        Ordering::Less =&gt; println!("Too small!"),
+        Ordering::Greater =&gt; println!("Too big!"),
+        Ordering::Equal =&gt; println!("You win!"),
+    }
+<span class="boring">}</span></code></pre>
+<p>A linha é:</p>
+<pre><code class="language-rust ignore">let guess: u32 = guess.trim().parse().expect("Please type a number!");</code></pre>
+<p>Criamos uma variável chamada <code>guess</code>. Mas espere, o programa já não tem uma
+variável chamada <code>guess</code>? Tem, mas, felizmente, o Rust permite sombrear o valor
+anterior de <code>guess</code> com um novo valor. O <em>sombreamento</em> permite reutilizar o
+nome da variável <code>guess</code> em vez de nos obrigar a criar duas variáveis com nomes
+distintos, como <code>guess_str</code> e <code>guess</code>, por exemplo. Abordaremos isso em mais
+detalhes no <a href="ch03-01-variables-and-mutability.html#shadowing">Capítulo 3</a><!-- ignore -->, mas, por enquanto, saiba que
+esse recurso é usado com frequência quando se quer converter um valor de um tipo
+para outro.</p>
+<p>Vinculamos essa nova variável à expressão <code>guess.trim().parse()</code>. O <code>guess</code> da
+expressão refere-se à variável <code>guess</code> original, que continha a entrada como uma
+string. O método <code>trim</code> de uma instância de <code>String</code> elimina todos os espaços em
+branco no início e no fim, o que precisamos fazer antes de converter a string
+para um <code>u32</code>, que só pode conter dados numéricos. O usuário precisa pressionar
+<kbd>enter</kbd> para atender à solicitação de <code>read_line</code> e dar seu palpite, o
+que acrescenta um caractere de nova linha à string. Por exemplo, se o usuário
+digitar <kbd>5</kbd> e pressionar <kbd>enter</kbd>, <code>guess</code> ficará assim: <code>5\n</code>.
+O <code>\n</code> representa uma “nova linha”. (No Windows, pressionar <kbd>enter</kbd>
+resulta em um retorno de carro e uma nova linha, <code>\r\n</code>.) O método <code>trim</code>
+elimina <code>\n</code> ou <code>\r\n</code>, deixando apenas <code>5</code>.</p>
+<p>O <a href="https://doc.rust-lang.org/stable/std/primitive.str.html#method.parse">método <code>parse</code> das strings</a><!-- ignore --> converte uma string para
+outro tipo. Aqui, nós o usamos para converter uma string em um número.
+Precisamos informar ao Rust o tipo numérico exato que queremos usando
+<code>let guess: u32</code>. Os dois-pontos (<code>:</code>) após <code>guess</code> indicam ao Rust que
+anotaremos o tipo da variável. O Rust tem alguns tipos numéricos nativos. O
+<code>u32</code> que vemos aqui é um inteiro de 32 bits sem sinal. É uma boa escolha padrão
+para um número positivo pequeno. Você conhecerá outros tipos numéricos no
+<a href="ch03-02-data-types.html#integer-types">Capítulo 3</a><!-- ignore -->.</p>
+<p>Além disso, a anotação <code>u32</code> neste programa de exemplo e a comparação com
+<code>secret_number</code> fazem com que o Rust infira que <code>secret_number</code> também deve ser
+um <code>u32</code>. Assim, agora a comparação será entre dois valores do mesmo tipo!</p>
+<p>O método <code>parse</code> só funciona com caracteres que podem ser convertidos
+logicamente em números e, por isso, pode facilmente causar erros. Se, por
+exemplo, a string contivesse <code>A👍%</code>, não haveria como convertê-la em um número.
+Como pode falhar, o método <code>parse</code> retorna um tipo <code>Result</code>, assim como o método
+<code>read_line</code> (discutido anteriormente em <a href="#handling-potential-failure-with-result">“Tratamento de possíveis falhas com
+<code>Result</code>”</a><!-- ignore -->). Trataremos
+esse <code>Result</code> da mesma maneira, usando novamente o método <code>expect</code>. Se <code>parse</code>
+retornar a variante <code>Err</code> de <code>Result</code> por não ter conseguido criar um número a
+partir da string, a chamada a <code>expect</code> fará o jogo terminar abruptamente e
+imprimirá a mensagem que fornecermos. Se <code>parse</code> conseguir converter a string em
+um número, retornará a variante <code>Ok</code> de <code>Result</code>, e <code>expect</code> retornará o número
+que queremos obter do valor <code>Ok</code>.</p>
+<p>Vamos executar o programa agora:</p>
+<!-- manual-regeneration
+cd listings/ch02-guessing-game-tutorial/no-listing-03-convert-string-to-number/
+touch src/main.rs
+cargo run
+  76
+-->
+<pre><code class="language-console">$ cargo run
+   Compiling guessing_game v0.1.0 (file:///projects/guessing_game)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.26s
+     Running `target/debug/guessing_game`
+Guess the number!
+The secret number is: 58
+Please input your guess.
+  76
+You guessed: 76
+Too big!
+</code></pre>
+<p>Ótimo! Mesmo com os espaços adicionados antes do palpite, o programa conseguiu
+identificar que o usuário deu o palpite 76. Execute o programa algumas vezes
+para verificar as diferenças de comportamento com diferentes tipos de entrada:
+acerte o número, dê um palpite alto demais e dê um palpite baixo demais.</p>
+<p>Agora a maior parte do jogo está funcionando, mas o usuário só pode dar um
+palpite. Vamos mudar isso adicionando um laço!</p>
+<h2 id="como-permitir-vários-palpites-com-um-laço"><a class="header" href="#como-permitir-vários-palpites-com-um-laço">Como permitir vários palpites com um laço</a></h2>
+<p>A palavra-chave <code>loop</code> cria um laço infinito. Adicionaremos um laço para dar aos
+usuários mais chances de adivinhar o número:</p>
+<p><span class="filename">Nome do arquivo: src/main.rs</span></p>
+<pre><code class="language-rust ignore"><span class="boring">use std::cmp::Ordering;
+</span><span class="boring">use std::io;
+</span><span class="boring">
+</span><span class="boring">use rand::prelude::*;
+</span><span class="boring">
+</span><span class="boring">fn main() {
+</span><span class="boring">    println!("Guess the number!");
+</span><span class="boring">
+</span><span class="boring">    let secret_number = rand::rng().random_range(1..=100);
+</span><span class="boring">
+</span>    // --snip--
+
+    println!("The secret number is: {secret_number}");
+
+    loop {
+        println!("Please input your guess.");
+
+        // --snip--
+
+<span class="boring">
+</span><span class="boring">        let mut guess = String::new();
+</span><span class="boring">
+</span><span class="boring">        io::stdin()
+</span><span class="boring">            .read_line(&amp;mut guess)
+</span><span class="boring">            .expect("Failed to read line");
+</span><span class="boring">
+</span><span class="boring">        let guess: u32 = guess.trim().parse().expect("Please type a number!");
+</span><span class="boring">
+</span><span class="boring">        println!("You guessed: {guess}");
+</span><span class="boring">
+</span>        match guess.cmp(&amp;secret_number) {
+            Ordering::Less =&gt; println!("Too small!"),
+            Ordering::Greater =&gt; println!("Too big!"),
+            Ordering::Equal =&gt; println!("You win!"),
+        }
+    }
+}</code></pre>
+<p>Como você pode ver, movemos tudo a partir da solicitação do palpite para dentro
+de um laço. Lembre-se de recuar cada linha dentro do laço em mais quatro espaços
+e execute o programa novamente. Agora o programa pedirá outro palpite
+indefinidamente, o que acaba introduzindo um novo problema. Parece que o usuário
+não consegue sair!</p>
+<p>O usuário sempre pode interromper o programa com o atalho de teclado
+<kbd>ctrl</kbd>-<kbd>C</kbd>. Mas há outra forma de escapar desse monstro
+insaciável, como mencionamos na discussão de <code>parse</code> em <a href="#comparing-the-guess-to-the-secret-number">“Comparação do palpite
+com o número
+secreto”</a><!-- ignore -->: se o
+usuário digitar uma resposta que não seja um número, o programa terminará
+abruptamente. Podemos aproveitar isso para permitir que o usuário saia, como
+mostramos aqui:</p>
+<!-- manual-regeneration
+cd listings/ch02-guessing-game-tutorial/no-listing-04-looping/
+touch src/main.rs
+cargo run
+(too small guess)
+(too big guess)
+(correct guess)
+quit
+-->
+<pre><code class="language-console">$ cargo run
+   Compiling guessing_game v0.1.0 (file:///projects/guessing_game)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running `target/debug/guessing_game`
+Guess the number!
+The secret number is: 59
+Please input your guess.
+45
+You guessed: 45
+Too small!
+Please input your guess.
+60
+You guessed: 60
+Too big!
+Please input your guess.
+59
+You guessed: 59
+You win!
+Please input your guess.
+quit
+
+thread 'main' (6694925) panicked at src/main.rs:28:47:
+Please type a number!: ParseIntError { kind: InvalidDigit }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+</code></pre>
+<p>Digitar <code>quit</code> encerrará o jogo, mas, como você perceberá, o mesmo acontecerá
+com qualquer outra entrada que não seja um número. Isso está longe do ideal,
+para dizer o mínimo. Queremos que o jogo também termine quando o jogador acertar
+o número.</p>
+<h3 id="quitting-after-a-correct-guess"><a class="header" href="#quitting-after-a-correct-guess">Quitting After a Correct Guess</a></h3>
+<p>Vamos programar o jogo para terminar quando o usuário vencer, adicionando uma
+instrução <code>break</code>:</p>
+<p><span class="filename">Nome do arquivo: src/main.rs</span></p>
+<pre><code class="language-rust ignore"><span class="boring">use std::cmp::Ordering;
+</span><span class="boring">use std::io;
+</span><span class="boring">
+</span><span class="boring">use rand::prelude::*;
+</span><span class="boring">
+</span><span class="boring">fn main() {
+</span><span class="boring">    println!("Guess the number!");
+</span><span class="boring">
+</span><span class="boring">    let secret_number = rand::rng().random_range(1..=100);
+</span><span class="boring">
+</span><span class="boring">    println!("The secret number is: {secret_number}");
+</span><span class="boring">
+</span><span class="boring">    loop {
+</span><span class="boring">        println!("Please input your guess.");
+</span><span class="boring">
+</span><span class="boring">        let mut guess = String::new();
+</span><span class="boring">
+</span><span class="boring">        io::stdin()
+</span><span class="boring">            .read_line(&amp;mut guess)
+</span><span class="boring">            .expect("Failed to read line");
+</span><span class="boring">
+</span><span class="boring">        let guess: u32 = guess.trim().parse().expect("Please type a number!");
+</span><span class="boring">
+</span><span class="boring">        println!("You guessed: {guess}");
+</span><span class="boring">
+</span>        // --snip--
+
+        match guess.cmp(&amp;secret_number) {
+            Ordering::Less =&gt; println!("Too small!"),
+            Ordering::Greater =&gt; println!("Too big!"),
+            Ordering::Equal =&gt; {
+                println!("You win!");
+                break;
+            }
+        }
+    }
+}</code></pre>
+<p>Adicionar a linha <code>break</code> depois de <code>You win!</code> faz o programa sair do laço
+quando o usuário acerta o número secreto. Sair do laço também significa sair do
+programa, porque o laço é a última parte de <code>main</code>.</p>
+<h3 id="tratamento-de-entradas-inválidas"><a class="header" href="#tratamento-de-entradas-inválidas">Tratamento de entradas inválidas</a></h3>
+<p>Para refinar ainda mais o comportamento do jogo, em vez de encerrar abruptamente
+o programa quando o usuário digitar algo que não seja um número, vamos fazer o
+jogo ignorar essa entrada para que o usuário possa continuar dando palpites.
+Podemos fazer isso alterando a linha em que <code>guess</code> é convertida de uma <code>String</code>
+para um <code>u32</code>, como mostra a Listagem 2-5.</p>
+<figure class="listing" id="listing-2-5">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore"><span class="boring">use std::cmp::Ordering;
+</span><span class="boring">use std::io;
+</span><span class="boring">
+</span><span class="boring">use rand::prelude::*;
+</span><span class="boring">
+</span><span class="boring">fn main() {
+</span><span class="boring">    println!("Guess the number!");
+</span><span class="boring">
+</span><span class="boring">    let secret_number = rand::rng().random_range(1..=100);
+</span><span class="boring">
+</span><span class="boring">    println!("The secret number is: {secret_number}");
+</span><span class="boring">
+</span><span class="boring">    loop {
+</span><span class="boring">        println!("Please input your guess.");
+</span><span class="boring">
+</span><span class="boring">        let mut guess = String::new();
+</span><span class="boring">
+</span>        // --snip--
+
+        io::stdin()
+            .read_line(&amp;mut guess)
+            .expect("Failed to read line");
+
+        let guess: u32 = match guess.trim().parse() {
+            Ok(num) =&gt; num,
+            Err(_) =&gt; continue,
+        };
+
+        println!("You guessed: {guess}");
+
+        // --snip--
+<span class="boring">
+</span><span class="boring">        match guess.cmp(&amp;secret_number) {
+</span><span class="boring">            Ordering::Less =&gt; println!("Too small!"),
+</span><span class="boring">            Ordering::Greater =&gt; println!("Too big!"),
+</span><span class="boring">            Ordering::Equal =&gt; {
+</span><span class="boring">                println!("You win!");
+</span><span class="boring">                break;
+</span><span class="boring">            }
+</span><span class="boring">        }
+</span><span class="boring">    }
+</span><span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-2-5">Listing 2-5</a>: Como ignorar um palpite não numérico e pedir outro em vez de encerrar o programa abruptamente</figcaption>
+</figure>
+<p>Substituímos a chamada a <code>expect</code> por uma expressão <code>match</code> para tratar o erro
+em vez de encerrar o programa abruptamente quando ele ocorrer. Lembre-se de que
+<code>parse</code> retorna um tipo <code>Result</code> e de que <code>Result</code> é um enum com as variantes
+<code>Ok</code> e <code>Err</code>. Usamos aqui uma expressão <code>match</code>, como fizemos com o resultado
+<code>Ordering</code> do método <code>cmp</code>.</p>
+<p>Se <code>parse</code> conseguir converter a string em um número, retornará um valor <code>Ok</code>
+que contém o número resultante. Esse valor <code>Ok</code> corresponderá ao padrão do
+primeiro braço, e a expressão <code>match</code> simplesmente retornará o valor <code>num</code> que
+<code>parse</code> produziu e colocou dentro do valor <code>Ok</code>. Esse número ficará exatamente
+onde queremos, na nova variável <code>guess</code> que estamos criando.</p>
+<p>Se <code>parse</code> <em>não</em> conseguir converter a string em um número, retornará um valor
+<code>Err</code> com mais informações sobre o erro. O valor <code>Err</code> não corresponde ao padrão
+<code>Ok(num)</code> do primeiro braço de <code>match</code>, mas corresponde ao padrão <code>Err(_)</code> do
+segundo braço. O sublinhado, <code>_</code>, é um valor que abrange todos os casos. Neste
+exemplo, estamos dizendo que queremos uma correspondência com todos os valores
+<code>Err</code>, independentemente das informações que contenham. Assim, o programa
+executará o código do segundo braço, <code>continue</code>, que instrui o programa a passar
+para a próxima iteração do <code>loop</code> e pedir outro palpite. Na prática, portanto, o
+programa ignora todos os erros que <code>parse</code> possa encontrar!</p>
+<p>Agora tudo no programa deve funcionar como esperado. Vamos experimentar:</p>
+<!-- manual-regeneration
+cd listings/ch02-guessing-game-tutorial/listing-02-05/
+cargo run
+(too small guess)
+(too big guess)
+foo
+(correct guess)
+-->
+<pre><code class="language-console">$ cargo run
+   Compiling guessing_game v0.1.0 (file:///projects/guessing_game)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running `target/debug/guessing_game`
+Guess the number!
+The secret number is: 61
+Please input your guess.
+10
+You guessed: 10
+Too small!
+Please input your guess.
+99
+You guessed: 99
+Too big!
+Please input your guess.
+foo
+Please input your guess.
+61
+You guessed: 61
+You win!
+</code></pre>
+<p>Excelente! Com um último pequeno ajuste, terminaremos o jogo de adivinhação.
+Lembre-se de que o programa ainda imprime o número secreto. Isso funcionou bem
+para os testes, mas estraga o jogo. Vamos excluir o <code>println!</code> que exibe o
+número secreto. A Listagem 2-6 mostra o código final.</p>
+<figure class="listing" id="listing-2-6">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore">use std::cmp::Ordering;
+use std::io;
+
+use rand::prelude::*;
+
+fn main() {
+    println!("Guess the number!");
+
+    let secret_number = rand::rng().random_range(1..=100);
+
+    loop {
+        println!("Please input your guess.");
+
+        let mut guess = String::new();
+
+        io::stdin()
+            .read_line(&amp;mut guess)
+            .expect("Failed to read line");
+
+        let guess: u32 = match guess.trim().parse() {
+            Ok(num) =&gt; num,
+            Err(_) =&gt; continue,
+        };
+
+        println!("You guessed: {guess}");
+
+        match guess.cmp(&amp;secret_number) {
+            Ordering::Less =&gt; println!("Too small!"),
+            Ordering::Greater =&gt; println!("Too big!"),
+            Ordering::Equal =&gt; {
+                println!("You win!");
+                break;
+            }
+        }
+    }
+}</code></pre>
+<figcaption><a href="#listing-2-6">Listing 2-6</a>: Código completo do jogo de adivinhação</figcaption>
+</figure>
+<p>A esta altura, você já criou o jogo de adivinhação com sucesso. Parabéns!</p>
+<h2 id="resumo"><a class="header" href="#resumo">Resumo</a></h2>
+<p>Este projeto foi uma maneira prática de apresentar a você muitos conceitos novos
+do Rust: <code>let</code>, <code>match</code>, funções, o uso de crates externos e muito mais. Nos
+próximos capítulos, você conhecerá esses conceitos em mais detalhes. O Capítulo
+3 aborda conceitos presentes na maioria das linguagens de programação, como
+variáveis, tipos de dados e funções, e mostra como usá-los em Rust. O Capítulo 4
+explora o ownership, um recurso que diferencia o Rust de outras linguagens. O
+Capítulo 5 discute structs e a sintaxe de métodos, e o Capítulo 6 explica como
+funcionam os enums.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch01-03-hello-cargo.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch03-00-common-programming-concepts.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch01-03-hello-cargo.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch03-00-common-programming-concepts.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-c2a407aa.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="ferris-2317480c.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

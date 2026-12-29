@@ -1,0 +1,967 @@
+<!DOCTYPE HTML>
+<html lang="pt-BR" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Sintaxe de padrões - A linguagem de programação Rust</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-2459343d.css">
+        <link rel="stylesheet" href="css/chrome-ae938929.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="ferris-d33b75bf.css">
+        <link rel="stylesheet" href="theme/2018-edition-4e126c62.css">
+        <link rel="stylesheet" href="theme/semantic-notes-9b5766c0.css">
+        <link rel="stylesheet" href="theme/listing-cab26221.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-fb60aec8.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-c25029b6.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">A linguagem de programação Rust</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/enthonyaraujo/book-ptbr" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h2 id="sintaxe-de-padrões"><a class="header" href="#sintaxe-de-padrões">Sintaxe de padrões</a></h2>
+<p>Nesta seção, reunimos toda a sintaxe válida em padrões e discutimos por que e
+quando você pode querer usar cada uma de suas formas.</p>
+<h3 id="correspondência-com-literais"><a class="header" href="#correspondência-com-literais">Correspondência com literais</a></h3>
+<p>Como vimos no Capítulo 6, você pode verificar a correspondência de padrões
+diretamente com literais. O código a seguir apresenta alguns exemplos:</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    let x = 1;
+
+    match x {
+        1 =&gt; println!("one"),
+        2 =&gt; println!("two"),
+        3 =&gt; println!("three"),
+        _ =&gt; println!("anything"),
+    }
+<span class="boring">}</span></code></pre>
+<p>Esse código imprime <code>one</code> porque o valor em <code>x</code> é <code>1</code>. Essa sintaxe é útil
+quando você quer que seu código execute uma ação se receber um determinado valor
+concreto.</p>
+<h3 id="correspondência-com-variáveis-nomeadas"><a class="header" href="#correspondência-com-variáveis-nomeadas">Correspondência com variáveis nomeadas</a></h3>
+<p>Variáveis nomeadas são padrões irrefutáveis que correspondem a qualquer valor, e
+já as usamos muitas vezes neste livro. No entanto, há uma complicação quando
+você usa variáveis nomeadas em expressões <code>match</code>, <code>if let</code> ou <code>while let</code>. Como
+cada um desses tipos de expressão inicia um novo escopo, as variáveis declaradas
+como parte de um padrão dentro dessas expressões sombrearão as de mesmo nome
+fora das construções, como acontece com todas as variáveis. Na Listagem 19-11,
+declaramos uma variável chamada <code>x</code> com o valor <code>Some(5)</code> e uma variável <code>y</code> com
+o valor <code>10</code>. Depois, criamos uma expressão <code>match</code> sobre o valor <code>x</code>. Examine
+os padrões nos braços de correspondência e o <code>println!</code> no fim e tente descobrir
+o que o código imprimirá antes de executá-lo ou continuar a leitura.</p>
+<figure class="listing" id="listing-19-11">
+<span class="file-name">Filename: src/main.rs</span>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    let x = Some(5);
+    let y = 10;
+
+    match x {
+        Some(50) =&gt; println!("Got 50"),
+        Some(y) =&gt; println!("Matched, y = {y}"),
+        _ =&gt; println!("Default case, x = {x:?}"),
+    }
+
+    println!("at the end: x = {x:?}, y = {y}");
+<span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-19-11">Listing 19-11</a>: Uma expressão <code>match</code> com um braço que introduz uma nova variável que sombreia uma variável <code>y</code> existente</figcaption>
+</figure>
+<p>Vamos examinar o que acontece quando a expressão <code>match</code> é executada. O padrão
+no primeiro braço de correspondência não corresponde ao valor definido para <code>x</code>,
+portanto o código prossegue.</p>
+<p>O padrão no segundo braço de correspondência introduz uma nova variável chamada
+<code>y</code> que corresponderá a qualquer valor dentro de um valor <code>Some</code>. Como estamos
+em um novo escopo dentro da expressão <code>match</code>, essa é uma nova variável <code>y</code>, e
+não o <code>y</code> que declaramos no início com o valor <code>10</code>. Esse novo vínculo de <code>y</code>
+corresponderá a qualquer valor dentro de um <code>Some</code>, que é o que temos em <code>x</code>.
+Portanto, esse novo <code>y</code> se vincula ao valor interno do <code>Some</code> em <code>x</code>. Esse valor
+é <code>5</code>, de modo que a expressão desse braço é executada e imprime
+<code>Matched, y = 5</code>.</p>
+<p>Se <code>x</code> fosse um valor <code>None</code> em vez de <code>Some(5)</code>, os padrões nos dois primeiros
+braços não teriam correspondido, de modo que o valor teria correspondido ao
+sublinhado. Não introduzimos a variável <code>x</code> no padrão do braço com o sublinhado,
+portanto o <code>x</code> na expressão ainda é o <code>x</code> externo que não foi sombreado. Nesse
+caso hipotético, o <code>match</code> imprimiria <code>Default case, x = None</code>.</p>
+<p>Quando a expressão <code>match</code> termina, seu escopo chega ao fim, assim como o escopo
+do <code>y</code> interno. O último <code>println!</code> produz <code>at the end: x = Some(5), y = 10</code>.</p>
+<p>Para criar uma expressão <code>match</code> que compare os valores de <code>x</code> e <code>y</code> externos,
+em vez de introduzir uma nova variável que sombreie a variável <code>y</code> existente,
+precisaríamos usar uma condicional de guarda de correspondência. Falaremos sobre
+guardas de correspondência mais adiante, na seção <a href="#adding-conditionals-with-match-guards">“Adição de condicionais com
+guardas de
+correspondência”</a><!-- ignore -->.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="multiple-patterns"></a></p>
+<h3 id="correspondência-com-vários-padrões"><a class="header" href="#correspondência-com-vários-padrões">Correspondência com vários padrões</a></h3>
+<p>Em expressões <code>match</code>, você pode verificar a correspondência com vários padrões
+usando a sintaxe <code>|</code>, que é o operador <em>ou</em> de padrões. Por exemplo, no código a
+seguir, comparamos o valor de <code>x</code> com os braços de correspondência, dos quais o
+primeiro tem uma opção <em>ou</em>, o que significa que, se o valor de <code>x</code> corresponder
+a qualquer um dos valores nesse braço, o código desse braço será executado:</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    let x = 1;
+
+    match x {
+        1 | 2 =&gt; println!("one or two"),
+        3 =&gt; println!("three"),
+        _ =&gt; println!("anything"),
+    }
+<span class="boring">}</span></code></pre>
+<p>Esse código imprime <code>one or two</code>.</p>
+<h3 id="correspondência-com-intervalos-de-valores-usando-"><a class="header" href="#correspondência-com-intervalos-de-valores-usando-">Correspondência com intervalos de valores usando <code>..=</code></a></h3>
+<p>A sintaxe <code>..=</code> nos permite verificar a correspondência com um intervalo
+inclusivo de valores. No código a seguir, quando um padrão corresponder a
+qualquer um dos valores dentro do intervalo especificado, o braço correspondente
+será executado:</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    let x = 5;
+
+    match x {
+        1..=5 =&gt; println!("one through five"),
+        _ =&gt; println!("something else"),
+    }
+<span class="boring">}</span></code></pre>
+<p>Se <code>x</code> for <code>1</code>, <code>2</code>, <code>3</code>, <code>4</code> ou <code>5</code>, o primeiro braço corresponderá. Para
+verificar a correspondência com vários valores, essa sintaxe é mais conveniente
+do que usar o operador <code>|</code> para expressar a mesma ideia. Se usássemos <code>|</code>,
+teríamos de especificar <code>1 | 2 | 3 | 4 | 5</code>. Especificar um intervalo é muito mais curto, especialmente se
+quisermos verificar a correspondência com, digamos, qualquer número entre 1 e
+1.000!</p>
+<p>O compilador verifica em tempo de compilação se o intervalo não está vazio e,
+como os únicos tipos para os quais o Rust pode determinar se um intervalo está
+vazio ou não são <code>char</code> e valores numéricos, os intervalos só são permitidos com
+valores numéricos ou do tipo <code>char</code>.</p>
+<p>Veja um exemplo que usa intervalos de valores <code>char</code>:</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    let x = 'c';
+
+    match x {
+        'a'..='j' =&gt; println!("early ASCII letter"),
+        'k'..='z' =&gt; println!("late ASCII letter"),
+        _ =&gt; println!("something else"),
+    }
+<span class="boring">}</span></code></pre>
+<p>O Rust consegue determinar que <code>'c'</code> está dentro do intervalo do primeiro padrão
+e imprime <code>early ASCII letter</code>.</p>
+<h3 id="desestruturação-para-separar-as-partes-de-um-valor"><a class="header" href="#desestruturação-para-separar-as-partes-de-um-valor">Desestruturação para separar as partes de um valor</a></h3>
+<p>Também podemos usar padrões para desestruturar structs, enums e tuplas a fim de
+usar diferentes partes desses valores. Vamos examinar cada valor.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="destructuring-structs"></a></p>
+<h4 id="structs"><a class="header" href="#structs">Structs</a></h4>
+<p>A Listagem 19-12 mostra uma struct <code>Point</code> com dois campos, <code>x</code> e <code>y</code>, que
+podemos separar usando um padrão com uma instrução <code>let</code>.</p>
+<figure class="listing" id="listing-19-12">
+<span class="file-name">Filename: src/main.rs</span>
+<pre class="playground"><code class="language-rust edition2024">struct Point {
+    x: i32,
+    y: i32,
+}
+
+fn main() {
+    let p = Point { x: 0, y: 7 };
+
+    let Point { x: a, y: b } = p;
+    assert_eq!(0, a);
+    assert_eq!(7, b);
+}</code></pre>
+<figcaption><a href="#listing-19-12">Listing 19-12</a>: Desestruturação dos campos de uma struct em variáveis separadas</figcaption>
+</figure>
+<p>Esse código cria as variáveis <code>a</code> e <code>b</code> que correspondem aos valores dos campos
+<code>x</code> e <code>y</code> da struct <code>p</code>. Esse exemplo mostra que os nomes das variáveis no
+padrão não precisam corresponder aos nomes dos campos da struct. No entanto, é
+comum fazer os nomes das variáveis corresponderem aos nomes dos campos para
+facilitar a lembrança de quais variáveis vieram de quais campos. Devido a esse
+uso comum e ao fato de que escrever <code>let Point { x: x, y: y } = p;</code> envolve
+muita duplicação, o Rust tem uma forma abreviada para padrões que correspondem a
+campos de structs. Você só precisa listar os nomes dos campos da struct, e as
+variáveis criadas a partir do padrão terão os mesmos nomes. A Listagem 19-13 se
+comporta da mesma maneira que o código da Listagem 19-12, mas as variáveis
+criadas no padrão de <code>let</code> são <code>x</code> e <code>y</code> em vez de <code>a</code> e <code>b</code>.</p>
+<figure class="listing" id="listing-19-13">
+<span class="file-name">Filename: src/main.rs</span>
+<pre class="playground"><code class="language-rust edition2024">struct Point {
+    x: i32,
+    y: i32,
+}
+
+fn main() {
+    let p = Point { x: 0, y: 7 };
+
+    let Point { x, y } = p;
+    assert_eq!(0, x);
+    assert_eq!(7, y);
+}</code></pre>
+<figcaption><a href="#listing-19-13">Listing 19-13</a>: Desestruturação de campos de uma struct usando a forma abreviada para campos de structs</figcaption>
+</figure>
+<p>Esse código cria as variáveis <code>x</code> e <code>y</code> que correspondem aos campos <code>x</code> e <code>y</code> da
+variável <code>p</code>. O resultado é que as variáveis <code>x</code> e <code>y</code> contêm os valores da
+struct <code>p</code>.</p>
+<p>Também podemos desestruturar usando valores literais como parte do padrão da
+struct em vez de criar variáveis para todos os campos. Isso nos permite testar
+se alguns campos têm determinados valores enquanto criamos variáveis para
+desestruturar os demais campos.</p>
+<p>Na Listagem 19-14, temos uma expressão <code>match</code> que separa os valores de <code>Point</code>
+em três casos, os pontos que ficam exatamente sobre o eixo <code>x</code> (o que é verdade
+quando <code>y = 0</code>), os que ficam sobre o eixo <code>y</code> (<code>x = 0</code>) ou os que não ficam
+sobre nenhum dos eixos.</p>
+<figure class="listing" id="listing-19-14">
+<span class="file-name">Filename: src/main.rs</span>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">struct Point {
+</span><span class="boring">    x: i32,
+</span><span class="boring">    y: i32,
+</span><span class="boring">}
+</span><span class="boring">
+</span>fn main() {
+    let p = Point { x: 0, y: 7 };
+
+    match p {
+        Point { x, y: 0 } =&gt; println!("On the x axis at {x}"),
+        Point { x: 0, y } =&gt; println!("On the y axis at {y}"),
+        Point { x, y } =&gt; {
+            println!("On neither axis: ({x}, {y})");
+        }
+    }
+}</code></pre>
+<figcaption><a href="#listing-19-14">Listing 19-14</a>: Desestruturação e correspondência com valores literais em um único padrão</figcaption>
+</figure>
+<p>O primeiro braço corresponderá a qualquer ponto que esteja sobre o eixo <code>x</code> ao
+especificar que o campo <code>y</code> corresponde se seu valor corresponder ao literal
+<code>0</code>. O padrão ainda cria uma variável <code>x</code> que podemos usar no código desse
+braço.</p>
+<p>Da mesma forma, o segundo braço corresponde a qualquer ponto sobre o eixo <code>y</code> ao
+especificar que o campo <code>x</code> corresponde se seu valor for <code>0</code>, e cria uma
+variável <code>y</code> para o valor do campo <code>y</code>. O terceiro braço não especifica nenhum
+literal, portanto corresponde a qualquer outro <code>Point</code> e cria variáveis tanto
+para o campo <code>x</code> quanto para o campo <code>y</code>.</p>
+<p>Neste exemplo, o valor <code>p</code> corresponde ao segundo braço pelo fato de <code>x</code> conter
+um <code>0</code>, portanto esse código imprimirá <code>On the y axis at 7</code>.</p>
+<p>Lembre-se de que uma expressão <code>match</code> para de verificar os braços assim que
+encontra o primeiro padrão correspondente, portanto, embora
+<code>Point { x: 0, y: 0 }</code> esteja tanto no eixo <code>x</code> quanto no eixo <code>y</code>, esse código
+só imprimiria <code>On the x axis at 0</code>.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="destructuring-enums"></a></p>
+<h4 id="enums"><a class="header" href="#enums">Enums</a></h4>
+<p>Já desestruturamos enums neste livro (por exemplo, na Listagem 6-5 do Capítulo
+6), mas ainda não discutimos explicitamente que o padrão para desestruturar um
+enum corresponde à maneira como os dados armazenados dentro dele são definidos.
+Como exemplo, na Listagem 19-15, usamos o enum <code>Message</code> da Listagem 6-2 e
+escrevemos um <code>match</code> com padrões que desestruturarão cada valor interno.</p>
+<figure class="listing" id="listing-19-15">
+<span class="file-name">Filename: src/main.rs</span>
+<pre class="playground"><code class="language-rust edition2024">enum Message {
+    Quit,
+    Move { x: i32, y: i32 },
+    Write(String),
+    ChangeColor(i32, i32, i32),
+}
+
+fn main() {
+    let msg = Message::ChangeColor(0, 160, 255);
+
+    match msg {
+        Message::Quit =&gt; {
+            println!("The Quit variant has no data to destructure.");
+        }
+        Message::Move { x, y } =&gt; {
+            println!("Move in the x direction {x} and in the y direction {y}");
+        }
+        Message::Write(text) =&gt; {
+            println!("Text message: {text}");
+        }
+        Message::ChangeColor(r, g, b) =&gt; {
+            println!("Change color to red {r}, green {g}, and blue {b}");
+        }
+    }
+}</code></pre>
+<figcaption><a href="#listing-19-15">Listing 19-15</a>: Desestruturação de variantes de enum que contêm diferentes tipos de valores</figcaption>
+</figure>
+<p>Esse código imprimirá <code>Change color to red 0, green 160, and blue 255</code>.
+Experimente mudar o valor de <code>msg</code> para ver o código dos outros braços ser
+executado.</p>
+<p>Para variantes de enum sem dados, como <code>Message::Quit</code>, não podemos
+desestruturar mais o valor. Só podemos verificar a correspondência com o valor
+literal <code>Message::Quit</code>, e não há variáveis nesse padrão.</p>
+<p>Para variantes de enum semelhantes a structs, como <code>Message::Move</code>, podemos usar
+um padrão semelhante ao que especificamos para verificar a correspondência com
+structs. Após o nome da variante, colocamos chaves e então listamos os campos
+com variáveis para separar as partes a serem usadas no código desse braço. Aqui
+usamos a forma abreviada, como fizemos na Listagem 19-13.</p>
+<p>Para variantes de enum semelhantes a tuplas, como <code>Message::Write</code>, que contém
+uma tupla com um elemento, e <code>Message::ChangeColor</code>, que contém uma tupla com
+três elementos, o padrão é semelhante ao que especificamos para verificar a
+correspondência com tuplas. O número de variáveis no padrão deve corresponder ao
+número de elementos na variante cuja correspondência estamos verificando.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="destructuring-nested-structs-and-enums"></a></p>
+<h4 id="structs-e-enums-aninhados"><a class="header" href="#structs-e-enums-aninhados">Structs e enums aninhados</a></h4>
+<p>Até agora, todos os nossos exemplos verificaram a correspondência de structs ou
+enums com apenas um nível de profundidade, mas a correspondência também funciona
+com itens aninhados! Por exemplo, podemos refatorar o código da Listagem 19-15
+para dar suporte a cores RGB e HSV na mensagem <code>ChangeColor</code>, como mostra a
+Listagem 19-16.</p>
+<figure class="listing" id="listing-19-16">
+<pre class="playground"><code class="language-rust edition2024">enum Color {
+    Rgb(i32, i32, i32),
+    Hsv(i32, i32, i32),
+}
+
+enum Message {
+    Quit,
+    Move { x: i32, y: i32 },
+    Write(String),
+    ChangeColor(Color),
+}
+
+fn main() {
+    let msg = Message::ChangeColor(Color::Hsv(0, 160, 255));
+
+    match msg {
+        Message::ChangeColor(Color::Rgb(r, g, b)) =&gt; {
+            println!("Change color to red {r}, green {g}, and blue {b}");
+        }
+        Message::ChangeColor(Color::Hsv(h, s, v)) =&gt; {
+            println!("Change color to hue {h}, saturation {s}, value {v}");
+        }
+        _ =&gt; (),
+    }
+}</code></pre>
+<figcaption><a href="#listing-19-16">Listing 19-16</a>: Correspondência com enums aninhados</figcaption>
+</figure>
+<p>O padrão do primeiro braço na expressão <code>match</code> corresponde a uma variante de
+enum <code>Message::ChangeColor</code> que contém uma variante <code>Color::Rgb</code> e, em seguida,
+o padrão se vincula aos três valores <code>i32</code> internos. O padrão do segundo braço
+também corresponde a uma variante de enum <code>Message::ChangeColor</code>, mas o enum
+interno corresponde a <code>Color::Hsv</code> desta vez. Podemos especificar essas
+condições complexas em uma única expressão <code>match</code>, mesmo com dois enums
+envolvidos.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="destructuring-structs-and-tuples"></a></p>
+<h4 id="structs-e-tuplas"><a class="header" href="#structs-e-tuplas">Structs e tuplas</a></h4>
+<p>Podemos combinar e aninhar padrões de desestruturação de maneiras ainda mais
+complexas. O exemplo a seguir mostra uma desestruturação complicada em que
+aninhamos structs e tuplas dentro de uma tupla e extraímos todos os valores
+primitivos por desestruturação:</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span><span class="boring">    struct Point {
+</span><span class="boring">        x: i32,
+</span><span class="boring">        y: i32,
+</span><span class="boring">    }
+</span><span class="boring">
+</span>    let ((feet, inches), Point { x, y }) = ((3, 10), Point { x: 3, y: -10 });
+<span class="boring">}</span></code></pre>
+<p>Esse código nos permite decompor tipos complexos em suas partes constituintes
+para podermos usar separadamente os valores que nos interessam.</p>
+<p>A desestruturação com padrões é uma maneira conveniente de usar partes de
+valores, como o valor de cada campo de uma struct, separadamente umas das
+outras.</p>
+<h3 id="ignoring-values-in-a-pattern"><a class="header" href="#ignoring-values-in-a-pattern">Ignoring Values in a Pattern</a></h3>
+<p>Você viu que às vezes é útil ignorar valores em um padrão, como no último braço
+de um <code>match</code>, para obter um padrão abrangente que, na prática, não faz nada,
+mas contempla todos os valores possíveis restantes. Há algumas maneiras de
+ignorar valores inteiros ou partes de valores em um padrão, usando o padrão <code>_</code>
+(que você já viu), usando o padrão <code>_</code> dentro de outro padrão, usando um nome
+que começa com um sublinhado ou usando <code>..</code> para ignorar as partes restantes de
+um valor. Vamos explorar como e por que usar cada um desses padrões.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="ignoring-an-entire-value-with-_"></a></p>
+<h4 id="um-valor-inteiro-com-_"><a class="header" href="#um-valor-inteiro-com-_">Um valor inteiro com <code>_</code></a></h4>
+<p>Usamos o sublinhado como um padrão curinga que corresponde a qualquer valor, mas
+não se vincula ao valor. Isso é especialmente útil como último braço em uma
+expressão <code>match</code>, mas também podemos usá-lo em qualquer padrão, inclusive em
+parâmetros de funções, como mostra a Listagem 19-17.</p>
+<figure class="listing" id="listing-19-17">
+<span class="file-name">Filename: src/main.rs</span>
+<pre class="playground"><code class="language-rust edition2024">fn foo(_: i32, y: i32) {
+    println!("This code only uses the y parameter: {y}");
+}
+
+fn main() {
+    foo(3, 4);
+}</code></pre>
+<figcaption><a href="#listing-19-17">Listing 19-17</a>: Uso de <code>_</code> em uma assinatura de função</figcaption>
+</figure>
+<p>Esse código ignorará completamente o valor <code>3</code> passado como primeiro argumento e
+imprimirá <code>This code only uses the y parameter: 4</code>.</p>
+<p>Na maioria dos casos, quando você não precisa mais de determinado parâmetro de
+função, altera a assinatura para que ela não inclua o parâmetro não utilizado.
+Ignorar um parâmetro de função pode ser especialmente útil quando, por exemplo,
+você está implementando uma trait e precisa de uma determinada assinatura de
+tipo, mas o corpo da função em sua implementação não precisa de um dos
+parâmetros. Assim, você evita receber um aviso do compilador sobre parâmetros de
+função não utilizados, como receberia se usasse um nome em vez disso.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="ignoring-parts-of-a-value-with-a-nested-_"></a></p>
+<h4 id="partes-de-um-valor-com-um-_-aninhado"><a class="header" href="#partes-de-um-valor-com-um-_-aninhado">Partes de um valor com um <code>_</code> aninhado</a></h4>
+<p>Também podemos usar <code>_</code> dentro de outro padrão para ignorar apenas parte de um
+valor, por exemplo, quando queremos testar apenas parte de um valor, mas não
+temos uso para as outras partes no código correspondente que queremos executar.
+A Listagem 19-18 mostra o código responsável por gerenciar o valor de uma
+configuração. Os requisitos de negócio são que o usuário não deve poder
+sobrescrever uma personalização existente de uma configuração, mas pode remover
+o valor da configuração e atribuir um valor a ela se estiver atualmente sem
+valor definido.</p>
+<figure class="listing" id="listing-19-18">
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    let mut setting_value = Some(5);
+    let new_setting_value = Some(10);
+
+    match (setting_value, new_setting_value) {
+        (Some(_), Some(_)) =&gt; {
+            println!("Can't overwrite an existing customized value");
+        }
+        _ =&gt; {
+            setting_value = new_setting_value;
+        }
+    }
+
+    println!("setting is {setting_value:?}");
+<span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-19-18">Listing 19-18</a>: Uso de um sublinhado dentro de padrões que correspondem a variantes <code>Some</code> quando não precisamos usar o valor dentro de <code>Some</code></figcaption>
+</figure>
+<p>Esse código imprimirá <code>Can't overwrite an existing customized value</code> e depois
+<code>setting is Some(5)</code>. No primeiro braço de correspondência, não precisamos
+verificar a correspondência dos valores dentro de nenhuma das variantes <code>Some</code>
+nem usá-los, mas precisamos testar o caso em que tanto <code>setting_value</code> quanto
+<code>new_setting_value</code> são a variante <code>Some</code>. Nesse caso, imprimimos o motivo para
+não alterar <code>setting_value</code>, e o valor não é alterado.</p>
+<p>Em todos os outros casos (se <code>setting_value</code> ou <code>new_setting_value</code> for <code>None</code>)
+expressos pelo padrão <code>_</code> no segundo braço, queremos permitir que
+<code>new_setting_value</code> se torne <code>setting_value</code>.</p>
+<p>Também podemos usar sublinhados em vários lugares dentro de um mesmo padrão para
+ignorar valores específicos. A Listagem 19-19 mostra um exemplo em que ignoramos
+o segundo e o quarto valores em uma tupla de cinco itens.</p>
+<figure class="listing" id="listing-19-19">
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    let numbers = (2, 4, 8, 16, 32);
+
+    match numbers {
+        (first, _, third, _, fifth) =&gt; {
+            println!("Some numbers: {first}, {third}, {fifth}");
+        }
+    }
+<span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-19-19">Listing 19-19</a>: Como ignorar várias partes de uma tupla</figcaption>
+</figure>
+<p>Esse código imprimirá <code>Some numbers: 2, 8, 32</code>, e os valores <code>4</code> e <code>16</code> serão
+ignorados.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="ignoring-an-unused-variable-by-starting-its-name-with-_"></a></p>
+<h4 id="uma-variável-não-utilizada-cujo-nome-começa-com-_"><a class="header" href="#uma-variável-não-utilizada-cujo-nome-começa-com-_">Uma variável não utilizada cujo nome começa com <code>_</code></a></h4>
+<p>Se você criar uma variável, mas não a usar em lugar algum, o Rust geralmente
+emitirá um aviso porque uma variável não utilizada pode ser um bug. No entanto,
+às vezes é útil poder criar uma variável que você ainda não usará, como quando
+está criando um protótipo ou apenas começando um projeto. Nessa situação, você
+pode dizer ao Rust para não avisar sobre a variável não utilizada começando o
+nome da variável com um sublinhado. Na Listagem 19-20, criamos duas variáveis
+não utilizadas, mas, ao compilar esse código, devemos receber um aviso sobre
+apenas uma delas.</p>
+<figure class="listing" id="listing-19-20">
+<span class="file-name">Filename: src/main.rs</span>
+<pre class="playground"><code class="language-rust edition2024">fn main() {
+    let _x = 5;
+    let y = 10;
+}</code></pre>
+<figcaption><a href="#listing-19-20">Listing 19-20</a>: Início do nome de uma variável com um sublinhado para evitar avisos de variável não utilizada</figcaption>
+</figure>
+<p>Aqui, recebemos um aviso por não usarmos a variável <code>y</code>, mas não recebemos um
+aviso por não usarmos <code>_x</code>.</p>
+<p>Observe que há uma diferença sutil entre usar apenas <code>_</code> e usar um nome que
+começa com um sublinhado. A sintaxe <code>_x</code> ainda vincula o valor à variável,
+enquanto <code>_</code> não cria vínculo algum. Para mostrar um caso em que essa distinção
+importa, a Listagem 19-21 nos dará um erro.</p>
+<figure class="listing" id="listing-19-21">
+<pre><code class="language-rust ignore does_not_compile"><span class="boring">fn main() {
+</span>    let s = Some(String::from("Hello!"));
+
+    if let Some(_s) = s {
+        println!("found a string");
+    }
+
+    println!("{s:?}");
+<span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-19-21">Listing 19-21</a>: Uma variável não utilizada que começa com um sublinhado ainda vincula o valor, o que pode fazer com que ela assuma o ownership do valor.</figcaption>
+</figure>
+<p>Receberemos um erro porque o valor de <code>s</code> ainda será movido para <code>_s</code>, o que nos
+impede de usar <code>s</code> novamente. No entanto, usar o sublinhado sozinho nunca cria
+um vínculo com o valor. A Listagem 19-22 compilará sem erros porque <code>s</code> não é
+movido para <code>_</code>.</p>
+<figure class="listing" id="listing-19-22">
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    let s = Some(String::from("Hello!"));
+
+    if let Some(_) = s {
+        println!("found a string");
+    }
+
+    println!("{s:?}");
+<span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-19-22">Listing 19-22</a>: Usar um sublinhado não vincula o valor.</figcaption>
+</figure>
+<p>Esse código funciona perfeitamente porque nunca vinculamos <code>s</code> a nada, portanto
+ele não é movido.</p>
+<p><a id="ignoring-remaining-parts-of-a-value-with-"></a></p>
+<h4 id="partes-restantes-de-um-valor-com-"><a class="header" href="#partes-restantes-de-um-valor-com-">Partes restantes de um valor com <code>..</code></a></h4>
+<p>Com valores que têm muitas partes, podemos usar a sintaxe <code>..</code> para usar partes
+específicas e ignorar o restante, evitando a necessidade de listar sublinhados
+para cada valor ignorado. O padrão <code>..</code> ignora todas as partes de um valor cuja
+correspondência não verificamos explicitamente no restante do padrão. Na
+Listagem 19-23, temos uma struct <code>Point</code> que contém uma coordenada no espaço
+tridimensional. Na expressão <code>match</code>, queremos operar apenas sobre a coordenada
+<code>x</code> e ignorar os valores nos campos <code>y</code> e <code>z</code>.</p>
+<figure class="listing" id="listing-19-23">
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    struct Point {
+        x: i32,
+        y: i32,
+        z: i32,
+    }
+
+    let origin = Point { x: 0, y: 0, z: 0 };
+
+    match origin {
+        Point { x, .. } =&gt; println!("x is {x}"),
+    }
+<span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-19-23">Listing 19-23</a>: Como ignorar todos os campos de um <code>Point</code>, exceto <code>x</code>, usando <code>..</code></figcaption>
+</figure>
+<p>Listamos o valor de <code>x</code> e depois apenas incluímos o padrão <code>..</code>. Isso é mais
+rápido do que ter de listar <code>y: _</code> e <code>z: _</code>, especialmente quando trabalhamos
+com structs que têm muitos campos em situações em que só um ou dois campos são
+relevantes.</p>
+<p>A sintaxe <code>..</code> se expandirá para abranger quantos valores forem necessários. A
+Listagem 19-24 mostra como usar <code>..</code> com uma tupla.</p>
+<figure class="listing" id="listing-19-24">
+<span class="file-name">Filename: src/main.rs</span>
+<pre class="playground"><code class="language-rust edition2024">fn main() {
+    let numbers = (2, 4, 8, 16, 32);
+
+    match numbers {
+        (first, .., last) =&gt; {
+            println!("Some numbers: {first}, {last}");
+        }
+    }
+}</code></pre>
+<figcaption><a href="#listing-19-24">Listing 19-24</a>: Correspondência apenas com o primeiro e o último valores de uma tupla, ignorando todos os demais</figcaption>
+</figure>
+<p>Nesse código, o primeiro e o último valores correspondem a <code>first</code> e <code>last</code>. O
+<code>..</code> corresponderá a tudo que estiver no meio e ignorará esses valores.</p>
+<p>No entanto, o uso de <code>..</code> deve ser inequívoco. Se não estiver claro quais
+valores se pretende comparar e quais devem ser ignorados, o Rust nos dará um
+erro. A Listagem 19-25 mostra um exemplo de uso ambíguo de <code>..</code>, portanto não
+compilará.</p>
+<figure class="listing" id="listing-19-25">
+<span class="file-name">Filename: src/main.rs</span>
+<pre><code class="language-rust ignore does_not_compile">fn main() {
+    let numbers = (2, 4, 8, 16, 32);
+
+    match numbers {
+        (.., second, ..) =&gt; {
+            println!("Some numbers: {second}")
+        },
+    }
+}</code></pre>
+<figcaption><a href="#listing-19-25">Listing 19-25</a>: Uma tentativa de usar <code>..</code> de maneira ambígua</figcaption>
+</figure>
+<p>Quando compilamos este exemplo, obtemos este erro:</p>
+<pre><code class="language-console">$ cargo run
+   Compiling patterns v0.1.0 (file:///projects/patterns)
+error: `..` can only be used once per tuple pattern
+ --&gt; src/main.rs:5:22
+  |
+5 |         (.., second, ..) =&gt; {
+  |          --          ^^ can only be used once per tuple pattern
+  |          |
+  |          previously used here
+
+error: could not compile `patterns` (bin "patterns") due to 1 previous error
+</code></pre>
+<p>É impossível para o Rust determinar quantos valores da tupla ignorar antes de
+fazer a correspondência de um valor com <code>second</code> e depois quantos outros valores
+ignorar a partir daí. Esse código poderia significar que queremos ignorar <code>2</code>,
+vincular <code>second</code> a <code>4</code> e depois ignorar <code>8</code>, <code>16</code> e <code>32</code>, ou que queremos
+ignorar <code>2</code> e <code>4</code>, vincular <code>second</code> a <code>8</code> e depois ignorar <code>16</code> e <code>32</code>, e assim
+por diante. O nome de variável <code>second</code> não significa nada de especial para o
+Rust, portanto obtemos um erro do compilador porque usar <code>..</code> em dois lugares
+dessa forma é ambíguo.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="extra-conditionals-with-match-guards"></a></p>
+<h3 id="adding-conditionals-with-match-guards"><a class="header" href="#adding-conditionals-with-match-guards">Adding Conditionals with Match Guards</a></h3>
+<p>Uma <em>guarda de correspondência</em> é uma condição <code>if</code> adicional, especificada
+depois do padrão em um braço de <code>match</code>, que também precisa ser satisfeita para
+que esse braço seja escolhido. Guardas de correspondência são úteis para
+expressar ideias mais complexas do que um padrão sozinho permite. Observe,
+porém, que elas só estão disponíveis em expressões <code>match</code>, e não em expressões
+<code>if let</code> ou <code>while let</code>.</p>
+<p>A condição pode usar variáveis criadas no padrão. A Listagem 19-26 mostra um
+<code>match</code> em que o primeiro braço tem o padrão <code>Some(x)</code> e também a guarda de
+correspondência <code>if x % 2 == 0</code> (que será <code>true</code> se o número for par).</p>
+<figure class="listing" id="listing-19-26">
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    let num = Some(4);
+
+    match num {
+        Some(x) if x % 2 == 0 =&gt; println!("The number {x} is even"),
+        Some(x) =&gt; println!("The number {x} is odd"),
+        None =&gt; (),
+    }
+<span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-19-26">Listing 19-26</a>: Adição de uma guarda de correspondência a um padrão</figcaption>
+</figure>
+<p>Este exemplo imprimirá <code>The number 4 is even</code>. Quando <code>num</code> é comparado com o
+padrão no primeiro braço, há correspondência porque <code>Some(4)</code> corresponde a
+<code>Some(x)</code>. Em seguida, a guarda de correspondência verifica se o resto da
+divisão de <code>x</code> por 2 é igual a 0 e, como é, o primeiro braço é selecionado.</p>
+<p>Se <code>num</code> fosse <code>Some(5)</code>, a guarda de correspondência no primeiro braço seria
+<code>false</code> porque o resto da divisão de 5 por 2 é 1, que não é igual a 0. O Rust
+então passaria para o segundo braço, que corresponderia porque o segundo braço
+não tem guarda de correspondência e, portanto, corresponde a qualquer variante
+<code>Some</code>.</p>
+<p>Não há como expressar a condição <code>if x % 2 == 0</code> dentro de um padrão, portanto a
+guarda de correspondência nos dá a capacidade de expressar essa lógica. A
+desvantagem dessa expressividade adicional é que o compilador não tenta
+verificar a exaustividade quando há expressões de guarda de correspondência
+envolvidas.</p>
+<p>Ao discutirmos a Listagem 19-11, mencionamos que poderíamos usar guardas de
+correspondência para resolver nosso problema de sombreamento em padrões.
+Lembre-se de que criamos uma nova variável dentro do padrão na expressão <code>match</code>
+em vez de usar a variável fora do <code>match</code>. Essa nova variável significava que
+não podíamos testar a correspondência com o valor da variável externa. A
+Listagem 19-27 mostra como podemos usar uma guarda de correspondência para
+corrigir esse problema.</p>
+<figure class="listing" id="listing-19-27">
+<span class="file-name">Filename: src/main.rs</span>
+<pre class="playground"><code class="language-rust edition2024">fn main() {
+    let x = Some(5);
+    let y = 10;
+
+    match x {
+        Some(50) =&gt; println!("Got 50"),
+        Some(n) if n == y =&gt; println!("Matched, n = {n}"),
+        _ =&gt; println!("Default case, x = {x:?}"),
+    }
+
+    println!("at the end: x = {x:?}, y = {y}");
+}</code></pre>
+<figcaption><a href="#listing-19-27">Listing 19-27</a>: Uso de uma guarda de correspondência para testar a igualdade com uma variável externa</figcaption>
+</figure>
+<p>Esse código agora imprimirá <code>Default case, x = Some(5)</code>. O padrão no segundo
+braço de correspondência não introduz uma nova variável <code>y</code> que sombrearia o <code>y</code>
+externo, o que significa que podemos usar o <code>y</code> externo na guarda de
+correspondência. Em vez de especificarmos o padrão como <code>Some(y)</code>, o que teria
+sombreado o <code>y</code> externo, especificamos <code>Some(n)</code>. Isso cria uma nova variável
+<code>n</code> que não sombreia nada porque não há nenhuma variável <code>n</code> fora do <code>match</code>.</p>
+<p>A guarda de correspondência <code>if n == y</code> não é um padrão e, portanto, não
+introduz novas variáveis. Esse <code>y</code> <em>é</em> o <code>y</code> externo em vez de um novo <code>y</code> que o
+sombreia, e podemos procurar um valor igual ao do <code>y</code> externo comparando <code>n</code> com
+<code>y</code>.</p>
+<p>Você também pode usar o operador <em>ou</em> <code>|</code> em uma guarda de correspondência para
+especificar vários padrões. A condição da guarda de correspondência se aplicará
+a todos os padrões. A Listagem 19-28 mostra a precedência ao combinar um padrão
+que usa <code>|</code> com uma guarda de correspondência. A parte importante deste exemplo
+é que a guarda de correspondência <code>if y</code> se aplica a <code>4</code>, <code>5</code> <em>e</em> <code>6</code>, embora
+possa parecer que <code>if y</code> só se aplica a <code>6</code>.</p>
+<figure class="listing" id="listing-19-28">
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    let x = 4;
+    let y = false;
+
+    match x {
+        4 | 5 | 6 if y =&gt; println!("yes"),
+        _ =&gt; println!("no"),
+    }
+<span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-19-28">Listing 19-28</a>: Combinação de vários padrões com uma guarda de correspondência</figcaption>
+</figure>
+<p>A condição de correspondência estabelece que o braço só corresponde se o valor
+de <code>x</code> for igual a <code>4</code>, <code>5</code> ou <code>6</code> <em>e</em> se <code>y</code> for <code>true</code>. Quando esse código é
+executado, o padrão do primeiro braço corresponde porque <code>x</code> é <code>4</code>, mas a guarda
+de correspondência <code>if y</code> é <code>false</code>, portanto o primeiro braço não é escolhido.
+O código passa para o segundo braço, que de fato corresponde, e esse programa
+imprime <code>no</code>. O motivo é que a condição <code>if</code> se aplica a todo o padrão
+<code>4 | 5 | 6</code>, e não apenas ao último valor <code>6</code>. Em outras palavras, a precedência
+de uma guarda de correspondência em relação a um padrão se comporta assim:</p>
+<pre><code class="language-text">(4 | 5 | 6) if y =&gt; ...
+</code></pre>
+<p>em vez de assim:</p>
+<pre><code class="language-text">4 | 5 | (6 if y) =&gt; ...
+</code></pre>
+<p>Depois de executar o código, o comportamento da precedência fica evidente. Se a
+guarda de correspondência fosse aplicada apenas ao último valor da lista de
+valores especificados usando o operador <code>|</code>, o braço teria correspondido e o
+programa teria impresso <code>yes</code>.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="-bindings"></a></p>
+<h3 id="uso-de-vinculações-com-"><a class="header" href="#uso-de-vinculações-com-">Uso de vinculações com <code>@</code></a></h3>
+<p>O operador <em>arroba</em> <code>@</code> nos permite criar uma variável que contém um valor ao
+mesmo tempo que testamos a correspondência desse valor com um padrão. Na
+Listagem 19-29, queremos testar se, em <code>Message::Hello</code>, o campo <code>id</code> está
+dentro do intervalo <code>3..=7</code>. Também queremos vincular o valor à variável <code>id</code>
+para podermos usá-lo no código associado ao braço.</p>
+<figure class="listing" id="listing-19-29">
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    enum Message {
+        Hello { id: i32 },
+    }
+
+    let msg = Message::Hello { id: 5 };
+
+    match msg {
+        Message::Hello { id: id @ 3..=7 } =&gt; {
+            println!("Found an id in range: {id}")
+        }
+        Message::Hello { id: 10..=12 } =&gt; {
+            println!("Found an id in another range")
+        }
+        Message::Hello { id } =&gt; println!("Found some other id: {id}"),
+    }
+<span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-19-29">Listing 19-29</a>: Uso de <code>@</code> para criar um vínculo com um valor em um padrão e ao mesmo tempo testá-lo</figcaption>
+</figure>
+<p>Este exemplo imprimirá <code>Found an id in range: 5</code>. Ao especificar <code>id @</code> antes do
+intervalo <code>3..=7</code>, capturamos em uma variável chamada <code>id</code> qualquer valor que
+corresponda ao intervalo ao mesmo tempo que testamos se o valor corresponde ao
+padrão de intervalo.</p>
+<p>No segundo braço, em que só temos um intervalo especificado no padrão, o código
+associado ao braço não tem uma variável que contenha o valor real do campo <code>id</code>.
+O valor do campo <code>id</code> poderia ser 10, 11 ou 12, mas o código que acompanha esse
+padrão não sabe qual deles é. O código do padrão não consegue usar o valor do
+campo <code>id</code> porque não salvamos o valor de <code>id</code> em uma variável.</p>
+<p>No último braço, em que especificamos uma variável sem um intervalo, temos de
+fato o valor disponível para uso no código do braço em uma variável chamada
+<code>id</code>. O motivo é que usamos a sintaxe abreviada para campos de structs. Mas não
+aplicamos nenhum teste ao valor no campo <code>id</code> nesse braço, como fizemos nos dois
+primeiros braços. Qualquer valor corresponderia a esse padrão.</p>
+<p>Usar <code>@</code> nos permite testar um valor e salvá-lo em uma variável dentro de um
+único padrão.</p>
+<h2 id="resumo"><a class="header" href="#resumo">Resumo</a></h2>
+<p>Os padrões do Rust são muito úteis para distinguir entre diferentes tipos de
+dados. Quando usados em expressões <code>match</code>, o Rust garante que seus padrões
+cubram todos os valores possíveis, ou seu programa não compilará. Os padrões em
+instruções <code>let</code> e parâmetros de funções tornam essas construções mais úteis,
+permitindo desestruturar valores em partes menores e atribuir essas partes a
+variáveis. Podemos criar padrões simples ou complexos para atender às nossas
+necessidades.</p>
+<p>A seguir, no penúltimo capítulo do livro, examinaremos alguns aspectos avançados
+de vários recursos do Rust.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch19-02-refutability.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch20-00-advanced-features.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch19-02-refutability.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch20-00-advanced-features.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-c2a407aa.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="ferris-2317480c.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

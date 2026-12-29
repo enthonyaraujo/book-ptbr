@@ -1,0 +1,655 @@
+<!DOCTYPE HTML>
+<html lang="pt-BR" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Armazenamento de texto codificado em UTF-8 com strings - A linguagem de programação Rust</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-2459343d.css">
+        <link rel="stylesheet" href="css/chrome-ae938929.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="ferris-d33b75bf.css">
+        <link rel="stylesheet" href="theme/2018-edition-4e126c62.css">
+        <link rel="stylesheet" href="theme/semantic-notes-9b5766c0.css">
+        <link rel="stylesheet" href="theme/listing-cab26221.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-fb60aec8.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-c25029b6.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">A linguagem de programação Rust</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/enthonyaraujo/book-ptbr" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h2 id="storing-utf-8-encoded-text-with-strings"><a class="header" href="#storing-utf-8-encoded-text-with-strings">Storing UTF-8 Encoded Text with Strings</a></h2>
+<p>Falamos sobre strings no Capítulo 4, mas agora vamos examiná-las mais a fundo. É
+comum os Rustaceans iniciantes terem dificuldades com strings por uma combinação
+de três motivos: a tendência de Rust a expor possíveis erros, o fato de as
+strings serem uma estrutura de dados mais complicada do que muitos programadores
+imaginam e o UTF-8. Esses fatores se combinam de uma maneira que pode parecer
+difícil para quem vem de outras linguagens de programação.</p>
+<p>Discutimos as strings no contexto das coleções porque elas são implementadas
+como uma coleção de bytes, com alguns métodos adicionais que oferecem
+funcionalidades úteis quando esses bytes são interpretados como texto. Nesta
+seção, falaremos sobre as operações em <code>String</code> que todo tipo de coleção
+oferece, como criação, atualização e leitura. Também discutiremos o que
+distingue <code>String</code> das outras coleções, em particular, como as diferenças entre
+a maneira pela qual as pessoas e os computadores interpretam os dados de uma
+<code>String</code> complicam a indexação de uma <code>String</code>.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="what-is-a-string"></a></p>
+<h3 id="definição-de-strings"><a class="header" href="#definição-de-strings">Definição de strings</a></h3>
+<p>Primeiro, vamos definir o que queremos dizer com o termo <em>string</em>. Rust tem
+apenas um tipo de string no núcleo da linguagem, o slice de string <code>str</code>, que
+costumamos ver na forma de empréstimo, <code>&amp;str</code>. No Capítulo 4, falamos sobre
+slices de string, que são referências a dados de string codificados em UTF-8 e
+armazenados em outro lugar. Os literais de string, por exemplo, são armazenados
+no binário do programa e, portanto, são slices de string.</p>
+<p>O tipo <code>String</code>, fornecido pela biblioteca padrão de Rust em vez de implementado
+no núcleo da linguagem, é um tipo de string que pode crescer, é mutável, detém o
+ownership dos dados e usa a codificação UTF-8. Quando os Rustaceans falam de
+“strings” em Rust, podem estar se referindo tanto ao tipo <code>String</code> quanto ao
+tipo slice de string <code>&amp;str</code>, e não exclusivamente a um deles. Embora esta seção
+trate principalmente de <code>String</code>, ambos os tipos são muito usados na biblioteca
+padrão de Rust, e tanto <code>String</code> quanto os slices de string usam a codificação
+UTF-8.</p>
+<h3 id="criação-de-uma-string"><a class="header" href="#criação-de-uma-string">Criação de uma string</a></h3>
+<p>Muitas das operações disponíveis com <code>Vec&lt;T&gt;</code> também estão disponíveis com
+<code>String</code> porque, na verdade, <code>String</code> é implementado como um tipo que encapsula
+um vetor de bytes com algumas garantias, restrições e funcionalidades
+adicionais. Um exemplo de função que funciona da mesma forma com <code>Vec&lt;T&gt;</code> e
+<code>String</code> é a função <code>new</code> para criar uma instância, mostrada na Listagem 8-11.</p>
+<figure class="listing" id="listing-8-11">
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    let mut s = String::new();
+<span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-8-11">Listing 8-11</a>: Criação de uma nova <code>String</code> vazia</figcaption>
+</figure>
+<p>Essa linha cria uma nova string vazia chamada <code>s</code>, na qual podemos então
+carregar dados. Muitas vezes, teremos alguns dados iniciais com os quais
+queremos começar a string. Para isso, usamos o método <code>to_string</code>, disponível em
+qualquer tipo que implemente a trait <code>Display</code>, como fazem os literais de
+string. A Listagem 8-12 mostra dois exemplos.</p>
+<figure class="listing" id="listing-8-12">
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    let data = "initial contents";
+
+    let s = data.to_string();
+
+    // The method also works on a literal directly:
+    let s = "initial contents".to_string();
+<span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-8-12">Listing 8-12</a>: Uso do método <code>to_string</code> para criar uma <code>String</code> a partir de um literal de string</figcaption>
+</figure>
+<p>Esse código cria uma string que contém <code>initial contents</code>.</p>
+<p>Também podemos usar a função <code>String::from</code> para criar uma <code>String</code> a partir de
+um literal de string. O código da Listagem 8-13 equivale ao código da Listagem
+8-12 que usa <code>to_string</code>.</p>
+<figure class="listing" id="listing-8-13">
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    let s = String::from("initial contents");
+<span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-8-13">Listing 8-13</a>: Uso da função <code>String::from</code> para criar uma <code>String</code> a partir de um literal de string</figcaption>
+</figure>
+<p>Como as strings são usadas para tantas coisas, podemos usar muitas APIs
+genéricas diferentes para strings, o que nos dá inúmeras opções. Algumas podem
+parecer redundantes, mas todas têm sua utilidade! Nesse caso, <code>String::from</code> e
+<code>to_string</code> fazem a mesma coisa, de modo que a escolha entre elas é uma questão
+de estilo e legibilidade.</p>
+<p>Lembre-se de que as strings são codificadas em UTF-8, portanto podemos incluir
+nelas quaisquer dados devidamente codificados, como mostra a Listagem 8-14.</p>
+<figure class="listing" id="listing-8-14">
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    let hello = String::from("السلام عليكم");
+    let hello = String::from("Dobrý den");
+    let hello = String::from("Hello");
+    let hello = String::from("שלום");
+    let hello = String::from("नमस्ते");
+    let hello = String::from("こんにちは");
+    let hello = String::from("안녕하세요");
+    let hello = String::from("你好");
+    let hello = String::from("Olá");
+    let hello = String::from("Здравствуйте");
+    let hello = String::from("Hola");
+<span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-8-14">Listing 8-14</a>: Armazenamento de saudações em diferentes idiomas em strings</figcaption>
+</figure>
+<p>Todos esses são valores válidos de <code>String</code>.</p>
+<h3 id="atualização-de-uma-string"><a class="header" href="#atualização-de-uma-string">Atualização de uma string</a></h3>
+<p>Uma <code>String</code> pode crescer e seu conteúdo pode mudar, assim como o conteúdo de um
+<code>Vec&lt;T&gt;</code>, se você inserir mais dados nela. Além disso, você pode usar o operador
+<code>+</code> ou a macro <code>format!</code> para concatenar valores de <code>String</code> de forma prática.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="appending-to-a-string-with-push_str-and-push"></a></p>
+<h4 id="como-acrescentar-dados-com-push_str-ou-push"><a class="header" href="#como-acrescentar-dados-com-push_str-ou-push">Como acrescentar dados com <code>push_str</code> ou <code>push</code></a></h4>
+<p>Podemos aumentar uma <code>String</code> usando o método <code>push_str</code> para acrescentar um
+slice de string ao final, como mostra a Listagem 8-15.</p>
+<figure class="listing" id="listing-8-15">
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    let mut s = String::from("foo");
+    s.push_str("bar");
+<span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-8-15">Listing 8-15</a>: Adição de um slice de string ao final de uma <code>String</code> com o método <code>push_str</code></figcaption>
+</figure>
+<p>Após essas duas linhas, <code>s</code> conterá <code>foobar</code>. O método <code>push_str</code> recebe um
+slice de string porque não queremos necessariamente assumir o ownership do
+parâmetro. Por exemplo, no código da Listagem 8-16, queremos poder usar <code>s2</code>
+depois de acrescentar seu conteúdo ao final de <code>s1</code>.</p>
+<figure class="listing" id="listing-8-16">
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    let mut s1 = String::from("foo");
+    let s2 = "bar";
+    s1.push_str(s2);
+    println!("s2 is {s2}");
+<span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-8-16">Listing 8-16</a>: Uso de um slice de string depois de acrescentar seu conteúdo ao final de uma <code>String</code></figcaption>
+</figure>
+<p>Se o método <code>push_str</code> assumisse o ownership de <code>s2</code>, não poderíamos imprimir
+seu valor na última linha. No entanto, esse código funciona como esperávamos!</p>
+<p>O método <code>push</code> recebe um único caractere como parâmetro e o adiciona à
+<code>String</code>. A Listagem 8-17 adiciona a letra <em>l</em> a uma <code>String</code> usando o método
+<code>push</code>.</p>
+<figure class="listing" id="listing-8-17">
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    let mut s = String::from("lo");
+    s.push('l');
+<span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-8-17">Listing 8-17</a>: Adição de um caractere a um valor de <code>String</code> com <code>push</code></figcaption>
+</figure>
+<p>Como resultado, <code>s</code> conterá <code>lol</code>.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="concatenation-with-the--operator-or-the-format-macro"></a></p>
+<h4 id="concatenating-with--or-format"><a class="header" href="#concatenating-with--or-format">Concatenating with <code>+</code> or <code>format!</code></a></h4>
+<p>Muitas vezes, você vai querer combinar duas strings existentes. Uma maneira de
+fazer isso é usar o operador <code>+</code>, como mostra a Listagem 8-18.</p>
+<figure class="listing" id="listing-8-18">
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    let s1 = String::from("Hello, ");
+    let s2 = String::from("world!");
+    let s3 = s1 + &amp;s2; // note s1 has been moved here and can no longer be used
+<span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-8-18">Listing 8-18</a>: Uso do operador <code>+</code> para combinar dois valores de <code>String</code> em um novo valor de <code>String</code></figcaption>
+</figure>
+<p>A string <code>s3</code> conterá <code>Hello, world!</code>. O motivo pelo qual <code>s1</code> deixa de ser
+válida após a adição e o motivo pelo qual usamos uma referência a <code>s2</code> têm a ver
+com a assinatura do método chamado quando usamos o operador <code>+</code>. O operador <code>+</code>
+usa o método <code>add</code>, cuja assinatura é mais ou menos assim:</p>
+<pre><code class="language-rust ignore">fn add(self, s: &amp;str) -&gt; String {</code></pre>
+<p>Na biblioteca padrão, você verá que <code>add</code> é definido com genéricos e tipos
+associados. Aqui, colocamos tipos concretos em seu lugar, que é o que acontece
+quando chamamos esse método com valores de <code>String</code>. Discutiremos os genéricos
+no Capítulo 10. Essa assinatura nos dá as pistas de que precisamos para
+compreender os detalhes mais complicados do operador <code>+</code>.</p>
+<p>Primeiro, <code>s2</code> tem um <code>&amp;</code>, o que significa que estamos adicionando uma
+referência à segunda string à primeira string. Isso se deve ao parâmetro <code>s</code> da
+função <code>add</code>. Só podemos adicionar um slice de string a uma <code>String</code>. Não
+podemos somar dois valores de <code>String</code>. Mas espere, o tipo de <code>&amp;s2</code> é <code>&amp;String</code>,
+e não <code>&amp;str</code>, como especificado no segundo parâmetro de <code>add</code>. Então, por que a
+Listagem 8-18 compila?</p>
+<p>Podemos usar <code>&amp;s2</code> na chamada a <code>add</code> porque o compilador pode converter o
+argumento <code>&amp;String</code> em um <code>&amp;str</code> por coerção. Quando chamamos o método <code>add</code>,
+Rust usa uma coerção por desreferenciação, que aqui transforma <code>&amp;s2</code> em
+<code>&amp;s2[..]</code>. Discutiremos a coerção por desreferenciação mais a fundo no Capítulo 15.
+Como <code>add</code> não assume o ownership do parâmetro <code>s</code>, <code>s2</code> continuará sendo uma
+<code>String</code> válida após essa operação.</p>
+<p>Segundo, podemos ver na assinatura que <code>add</code> assume o ownership de <code>self</code> porque
+<code>self</code> <em>não</em> tem um <code>&amp;</code>. Isso significa que <code>s1</code> na Listagem 8-18 será movida
+para a chamada a <code>add</code> e deixará de ser válida depois disso. Assim, embora
+pareça que <code>let s3 = s1 + &amp;s2;</code> vai copiar as duas strings e criar uma nova, na
+verdade essa instrução assume o ownership de <code>s1</code>, acrescenta ao final uma cópia
+do conteúdo de <code>s2</code> e então retorna o ownership do resultado. Em outras
+palavras, parece que está fazendo muitas cópias, mas não está. A implementação é
+mais eficiente do que a cópia.</p>
+<p>Se precisarmos concatenar várias strings, o comportamento do operador <code>+</code> se
+torna difícil de manejar:</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    let s1 = String::from("tic");
+    let s2 = String::from("tac");
+    let s3 = String::from("toe");
+
+    let s = s1 + "-" + &amp;s2 + "-" + &amp;s3;
+<span class="boring">}</span></code></pre>
+<p>Neste ponto, <code>s</code> será <code>tic-tac-toe</code>. Com tantos caracteres <code>+</code> e <code>"</code>, é difícil
+ver o que está acontecendo. Para combinar strings de maneiras mais complicadas,
+podemos usar a macro <code>format!</code>:</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span>    let s1 = String::from("tic");
+    let s2 = String::from("tac");
+    let s3 = String::from("toe");
+
+    let s = format!("{s1}-{s2}-{s3}");
+<span class="boring">}</span></code></pre>
+<p>Esse código também define o valor de <code>s</code> como <code>tic-tac-toe</code>. A macro <code>format!</code>
+funciona como <code>println!</code>, mas, em vez de imprimir a saída na tela, retorna uma
+<code>String</code> com o conteúdo. A versão do código que usa <code>format!</code> é muito mais fácil
+de ler, e o código gerado pela macro <code>format!</code> usa referências para que essa
+chamada não assuma o ownership de nenhum de seus parâmetros.</p>
+<h3 id="indexação-de-strings"><a class="header" href="#indexação-de-strings">Indexação de strings</a></h3>
+<p>Em muitas outras linguagens de programação, acessar caracteres individuais de
+uma string fazendo referência a eles por índice é uma operação válida e comum.
+No entanto, se você tentar acessar partes de uma <code>String</code> usando a sintaxe de
+indexação em Rust, receberá um erro. Considere o código inválido da Listagem
+8-19.</p>
+<figure class="listing" id="listing-8-19">
+<pre><code class="language-rust ignore does_not_compile"><span class="boring">fn main() {
+</span>    let s1 = String::from("hi");
+    let h = s1[0];
+<span class="boring">}</span></code></pre>
+<figcaption><a href="#listing-8-19">Listing 8-19</a>: Tentativa de usar a sintaxe de indexação com uma <code>String</code></figcaption>
+</figure>
+<p>Esse código resultará no seguinte erro:</p>
+<pre><code class="language-console">$ cargo run
+   Compiling collections v0.1.0 (file:///projects/collections)
+error[E0277]: the type `str` cannot be indexed by `{integer}`
+ --&gt; src/main.rs:3:16
+  |
+3 |     let h = s1[0];
+  |                ^ string indices are ranges of `usize`
+  |
+  = help: the trait `SliceIndex&lt;str&gt;` is not implemented for `{integer}`
+  = note: you can use `.chars().nth()` or `.bytes().nth()`
+          for more information, see chapter 8 in The Book: &lt;https://doc.rust-lang.org/book/ch08-02-strings.html#indexing-into-strings&gt;
+help: `usize` implements trait `SliceIndex&lt;T&gt;`
+ --&gt; /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:179:0
+  |
+  = note: `SliceIndex&lt;[T]&gt;`
+ --&gt; /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/bstr/traits.rs:197:0
+  |
+  = note: `SliceIndex&lt;ByteStr&gt;`
+  = note: required for `String` to implement `Index&lt;{integer}&gt;`
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `collections` (bin "collections") due to 1 previous error
+</code></pre>
+<p>O erro diz tudo: as strings de Rust não admitem indexação. Mas por quê? Para
+responder a essa pergunta, precisamos discutir como Rust armazena strings na
+memória.</p>
+<h4 id="representação-interna"><a class="header" href="#representação-interna">Representação interna</a></h4>
+<p>Uma <code>String</code> encapsula um <code>Vec&lt;u8&gt;</code>. Vamos examinar algumas das strings de
+exemplo da Listagem 8-14, devidamente codificadas em UTF-8. Primeiro, esta:</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span><span class="boring">    let hello = String::from("السلام عليكم");
+</span><span class="boring">    let hello = String::from("Dobrý den");
+</span><span class="boring">    let hello = String::from("Hello");
+</span><span class="boring">    let hello = String::from("שלום");
+</span><span class="boring">    let hello = String::from("नमस्ते");
+</span><span class="boring">    let hello = String::from("こんにちは");
+</span><span class="boring">    let hello = String::from("안녕하세요");
+</span><span class="boring">    let hello = String::from("你好");
+</span><span class="boring">    let hello = String::from("Olá");
+</span><span class="boring">    let hello = String::from("Здравствуйте");
+</span>    let hello = String::from("Hola");
+<span class="boring">}</span></code></pre>
+<p>Nesse caso, <code>len</code> será <code>4</code>, o que significa que o vetor que armazena a string
+<code>"Hola"</code> tem 4 bytes de comprimento. Cada uma dessas letras ocupa 1 byte quando
+codificada em UTF-8. A linha a seguir, porém, pode surpreender você (observe que
+essa string começa com a letra cirílica maiúscula <em>Ze</em>, e não com o número 3):</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">fn main() {
+</span><span class="boring">    let hello = String::from("السلام عليكم");
+</span><span class="boring">    let hello = String::from("Dobrý den");
+</span><span class="boring">    let hello = String::from("Hello");
+</span><span class="boring">    let hello = String::from("שלום");
+</span><span class="boring">    let hello = String::from("नमस्ते");
+</span><span class="boring">    let hello = String::from("こんにちは");
+</span><span class="boring">    let hello = String::from("안녕하세요");
+</span><span class="boring">    let hello = String::from("你好");
+</span><span class="boring">    let hello = String::from("Olá");
+</span>    let hello = String::from("Здравствуйте");
+<span class="boring">    let hello = String::from("Hola");
+</span><span class="boring">}</span></code></pre>
+<p>Se alguém lhe perguntasse qual é o comprimento da string, talvez você dissesse 12.
+Na verdade, a resposta de Rust é 24. Esse é o número de bytes necessários para
+codificar “Здравствуйте” em UTF-8, porque cada valor escalar Unicode nessa
+string ocupa 2 bytes de armazenamento. Portanto, um índice nos bytes da string
+nem sempre corresponderá a um valor escalar Unicode válido. Para demonstrar
+isso, considere este código Rust inválido:</p>
+<pre><code class="language-rust ignore does_not_compile">let hello = "Здравствуйте";
+let answer = &amp;hello[0];</code></pre>
+<p>Você já sabe que <code>answer</code> não será <code>З</code>, a primeira letra. Na codificação UTF-8,
+o primeiro byte de <code>З</code> é <code>208</code> e o segundo é <code>151</code>, de modo que parece que
+<code>answer</code> deveria, de fato, ser <code>208</code>, mas <code>208</code> por si só não é um caractere
+válido. Provavelmente, quem pedisse a primeira letra dessa string não gostaria
+de receber <code>208</code>. No entanto, esse é o único dado que Rust tem no índice de byte 0.
+Em geral, os usuários não querem receber o valor do byte, mesmo que a string
+contenha apenas letras latinas. Se <code>&amp;"hi"[0]</code> fosse um código válido que
+retornasse o valor do byte, retornaria <code>104</code>, e não <code>h</code>.</p>
+<p>A resposta, então, é que, para evitar retornar um valor inesperado e causar bugs
+que talvez não fossem descobertos de imediato, Rust simplesmente não compila
+esse código e evita mal-entendidos já no início do processo de desenvolvimento.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="bytes-and-scalar-values-and-grapheme-clusters-oh-my"></a></p>
+<h4 id="bytes-valores-escalares-e-agrupamentos-de-grafemas"><a class="header" href="#bytes-valores-escalares-e-agrupamentos-de-grafemas">Bytes, valores escalares e agrupamentos de grafemas</a></h4>
+<p>Outro aspecto do UTF-8 é que, na verdade, há três maneiras relevantes de ver as
+strings da perspectiva de Rust: como bytes, valores escalares e agrupamentos de
+grafemas (o que mais se aproxima do que chamaríamos de <em>letras</em>).</p>
+<p>Se examinarmos a palavra em hindi “नमस्ते”, escrita no sistema de escrita
+devanágari, veremos que ela é armazenada como um vetor de valores <code>u8</code> com a
+seguinte aparência:</p>
+<pre><code class="language-text">[224, 164, 168, 224, 164, 174, 224, 164, 184, 224, 165, 141, 224, 164, 164,
+224, 165, 135]
+</code></pre>
+<p>São 18 bytes, e é assim que os computadores, em última análise, armazenam esses
+dados. Se os examinarmos como valores escalares Unicode, que é o que o tipo
+<code>char</code> de Rust representa, esses bytes ficarão assim:</p>
+<pre><code class="language-text">['न', 'म', 'स', '्', 'त', 'े']
+</code></pre>
+<p>Temos aqui seis valores de <code>char</code>, mas o quarto e o sexto não são letras. São
+sinais diacríticos que não fazem sentido por si sós. Por fim, se os examinarmos
+como agrupamentos de grafemas, obteremos o que uma pessoa chamaria de quatro
+letras que compõem a palavra em hindi:</p>
+<pre><code class="language-text">["न", "म", "स्", "ते"]
+</code></pre>
+<p>Rust oferece diferentes maneiras de interpretar os dados brutos das strings que
+os computadores armazenam, de modo que cada programa possa escolher a
+interpretação de que precisa, independentemente do idioma em que os dados
+estejam.</p>
+<p>Um último motivo pelo qual Rust não nos permite indexar uma <code>String</code> para obter
+um caractere é que se espera que as operações de indexação sempre levem tempo
+constante (O(1)). Mas não é possível garantir esse desempenho com uma <code>String</code>,
+porque Rust teria que percorrer o conteúdo desde o início até o índice para
+determinar quantos caracteres válidos havia.</p>
+<h3 id="fatiamento-de-strings"><a class="header" href="#fatiamento-de-strings">Fatiamento de strings</a></h3>
+<p>Indexar uma string costuma ser uma má ideia porque não fica claro qual deveria
+ser o tipo de retorno da operação de indexação da string: o valor de um byte, um
+caractere, um agrupamento de grafemas ou um slice de string. Por isso, se você
+realmente precisa usar índices para criar slices de string, Rust pede que seja
+mais específico.</p>
+<p>Em vez de indexar com <code>[]</code> e um único número, você pode usar <code>[]</code> com um
+intervalo para criar um slice de string que contenha bytes específicos:</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let hello = "Здравствуйте";
+
+let s = &amp;hello[0..4];
+<span class="boring">}</span></code></pre>
+<p>Aqui, <code>s</code> será um <code>&amp;str</code> que contém os primeiros 4 bytes da string. Mencionamos
+anteriormente que cada um desses caracteres ocupava 2 bytes, o que significa que
+<code>s</code> será <code>Зд</code>.</p>
+<p>Se tentássemos criar um slice com apenas parte dos bytes de um caractere usando
+algo como <code>&amp;hello[0..1]</code>, Rust entraria em pânico em tempo de execução da mesma
+forma que se acessássemos um índice inválido em um vetor:</p>
+<pre><code class="language-console">$ cargo run
+   Compiling collections v0.1.0 (file:///projects/collections)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.43s
+     Running `target/debug/collections`
+
+thread 'main' (6017738) panicked at src/main.rs:4:19:
+end byte index 1 is not a char boundary; it is inside 'З' (bytes 0..2 of string)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+</code></pre>
+<p>Tenha cuidado ao criar slices de string com intervalos, pois isso pode fazer seu
+programa encerrar abruptamente.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="methods-for-iterating-over-strings"></a></p>
+<h3 id="iteração-sobre-strings"><a class="header" href="#iteração-sobre-strings">Iteração sobre strings</a></h3>
+<p>A melhor maneira de operar sobre partes de strings é indicar explicitamente se
+você quer caracteres ou bytes. Para obter valores escalares Unicode individuais,
+use o método <code>chars</code>. Chamar <code>chars</code> em “Зд” separa e retorna dois valores do
+tipo <code>char</code>, e você pode iterar sobre o resultado para acessar cada elemento:</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>for c in "Зд".chars() {
+    println!("{c}");
+}
+<span class="boring">}</span></code></pre>
+<p>Esse código imprimirá o seguinte:</p>
+<pre><code class="language-text">З
+д
+</code></pre>
+<p>Como alternativa, o método <code>bytes</code> retorna cada byte bruto, o que pode ser
+apropriado para seu domínio:</p>
+<pre class="playground"><code class="language-rust edition2024"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>for b in "Зд".bytes() {
+    println!("{b}");
+}
+<span class="boring">}</span></code></pre>
+<p>Esse código imprimirá os 4 bytes que compõem essa string:</p>
+<pre><code class="language-text">208
+151
+208
+180
+</code></pre>
+<p>Mas lembre-se de que valores escalares Unicode válidos podem ser compostos de
+mais de 1 byte.</p>
+<p>Obter agrupamentos de grafemas de strings, como no caso da escrita devanágari, é
+complexo, por isso a biblioteca padrão não oferece essa funcionalidade. Há
+crates disponíveis no <a href="https://crates.io/">crates.io</a><!-- ignore --> se essa for
+a funcionalidade de que você precisa.</p>
+<!-- Old headings. Do not remove or links may break. -->
+<p><a id="strings-are-not-so-simple"></a></p>
+<h3 id="como-lidar-com-as-complexidades-das-strings"><a class="header" href="#como-lidar-com-as-complexidades-das-strings">Como lidar com as complexidades das strings</a></h3>
+<p>Em resumo, strings são complicadas. Diferentes linguagens de programação fazem
+escolhas diferentes sobre como apresentar essa complexidade ao programador. Rust
+optou por tornar o tratamento correto dos dados de <code>String</code> o comportamento
+padrão de todos os programas Rust, o que significa que os programadores precisam
+pensar com mais cuidado no tratamento dos dados em UTF-8 desde o início. Essa
+escolha expõe mais da complexidade das strings do que fica aparente em outras
+linguagens de programação, mas evita que você tenha que lidar com erros
+envolvendo caracteres fora do conjunto ASCII mais adiante no ciclo de
+desenvolvimento.</p>
+<p>A boa notícia é que a biblioteca padrão oferece muitos recursos construídos a
+partir dos tipos <code>String</code> e <code>&amp;str</code> para ajudar a lidar corretamente com essas
+situações complexas. Não deixe de consultar a documentação de métodos úteis como
+<code>contains</code>, para pesquisar em uma string, e <code>replace</code>, para substituir partes de
+uma string por outra string.</p>
+<p>Vamos passar a algo um pouco menos complexo, os hash maps!</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch08-01-vectors.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch08-03-hash-maps.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch08-01-vectors.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch08-03-hash-maps.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-c2a407aa.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="ferris-2317480c.js"></script>
+
+
+
+    </div>
+    </body>
+</html>
