@@ -1,23 +1,25 @@
-# Common Programming Concepts
+# Conceitos comuns de programação
 
-This chapter covers concepts that appear in almost every programming language
-and how they work in Rust. Many programming languages have much in common at
-their core. None of the concepts presented in this chapter are unique to Rust,
-but we’ll discuss them in the context of Rust and explain the conventions
-around using them.
+Este capítulo aborda conceitos presentes em quase todas as linguagens de
+programação e como eles funcionam em Rust. Muitas linguagens de programação têm
+bastante em comum em seus fundamentos. Nenhum dos conceitos apresentados neste
+capítulo é exclusivo do Rust, mas vamos discuti-los no contexto do Rust e
+explicar as convenções de uso.
 
-Specifically, you’ll learn about variables, basic types, functions, comments,
-and control flow. These foundations will be in every Rust program, and learning
-them early will give you a strong core to start from.
+Mais especificamente, você aprenderá sobre variáveis, tipos básicos, funções,
+comentários e controle de fluxo. Esses fundamentos estarão presentes em todos os
+programas Rust, e aprendê-los desde cedo dará a você uma base sólida para
+começar.
 
-> #### Keywords
+> #### Palavras-chave
 >
-> The Rust language has a set of _keywords_ that are reserved for use by the
-> language only, much as in other languages. Keep in mind that you cannot use
-> these words as names of variables or functions. Most of the keywords have
-> special meanings, and you’ll be using them to do various tasks in your Rust
-> programs; a few have no current functionality associated with them but have
-> been reserved for functionality that might be added to Rust in the future. You
-> can find the list of the keywords in [Appendix A][appendix_a]<!-- ignore -->.
+> Assim como outras linguagens, o Rust tem um conjunto de _palavras-chave_
+> reservadas para uso exclusivo da linguagem. Lembre-se de que você não pode
+> usar essas palavras como nomes de variáveis ou funções. A maioria das
+> palavras-chave tem significados especiais, e você as usará para realizar
+> várias tarefas em seus programas Rust. Algumas ainda não têm nenhuma
+> funcionalidade associada, mas foram reservadas para funcionalidades que
+> poderão ser adicionadas ao Rust no futuro. Você encontrará a lista de
+> palavras-chave no [Apêndice A][appendix_a]<!-- ignore -->.
 
 [appendix_a]: appendix-01-keywords.md
