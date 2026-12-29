@@ -2,64 +2,65 @@
 
 <a id="writing-error-messages-to-standard-error-instead-of-standard-output"></a>
 
-## Redirecting Errors to Standard Error
+## Redirecionamento de erros para a saída de erro padrão
 
-At the moment, we’re writing all of our output to the terminal using the
-`println!` macro. In most terminals, there are two kinds of output: _standard
-output_ (`stdout`) for general information and _standard error_ (`stderr`) for
-error messages. This distinction enables users to choose to direct the
-successful output of a program to a file but still print error messages to the
-screen.
+No momento, estamos escrevendo toda a nossa saída para o terminal usando a macro
+`println!`. Na maioria dos terminais, existem dois tipos de saída: a _saída
+padrão_ (`stdout`) para informações gerais e a _saída de erro padrão_ (`stderr`)
+para mensagens de erro. Essa distinção permite que os usuários optem por
+direcionar a saída bem-sucedida de um programa para um arquivo, e ainda exibir
+mensagens de erro na tela.
 
-The `println!` macro is only capable of printing to standard output, so we have
-to use something else to print to standard error.
+A macro `println!` é capaz apenas de imprimir na saída padrão, então precisamos
+usar algo diferente para imprimir na saída de erro.
 
-### Checking Where Errors Are Written
+### Verificação de onde os erros são escritos
 
-First, let’s observe how the content printed by `minigrep` is currently being
-written to standard output, including any error messages we want to write to
-standard error instead. We’ll do that by redirecting the standard output stream
-to a file while intentionally causing an error. We won’t redirect the standard
-error stream, so any content sent to standard error will continue to display on
-the screen.
+Primeiro, vamos observar como o conteúdo impresso pelo `minigrep` está
+atualmente sendo escrito na saída padrão, incluindo as mensagens de erro que
+desejamos escrever na saída de erro. Faremos isso redirecionando o fluxo de
+saída padrão para um arquivo, enquanto provocamos intencionalmente um erro. Não
+redirecionaremos o fluxo de erro padrão, de modo que qualquer conteúdo enviado
+para a saída de erro continuará sendo exibido na tela.
 
-Command line programs are expected to send error messages to the standard error
-stream so that we can still see error messages on the screen even if we
-redirect the standard output stream to a file. Our program is not currently
-well behaved: We’re about to see that it saves the error message output to a
-file instead!
+Espera-se que os programas de linha de comando enviem mensagens de erro para o
+fluxo de erro padrão para que ainda possamos ver as mensagens de erro na tela
+mesmo quando redirecionamos o fluxo de saída padrão para um arquivo. No momento,
+nosso programa não se comporta bem. Estamos prestes a ver que ele salva as
+mensagens de erro em um arquivo!
 
-To demonstrate this behavior, we’ll run the program with `>` and the file path,
-_output.txt_, that we want to redirect the standard output stream to. We won’t
-pass any arguments, which should cause an error:
+Para demonstrar este comportamento, vamos executar o programa com `>` e o
+caminho do arquivo, _output.txt_, para o qual queremos redirecionar o fluxo de
+saída padrão. Nós não passaremos nenhum argumento, o que deveria causar um erro:
 
 ```console
 $ cargo run > output.txt
 ```
 
-The `>` syntax tells the shell to write the contents of standard output to
-_output.txt_ instead of the screen. We didn’t see the error message we were
-expecting printed to the screen, so that means it must have ended up in the
-file. This is what _output.txt_ contains:
+A sintaxe `>` instrui o shell a escrever o conteúdo da saída padrão em
+_output.txt_ em vez de exibi-lo na tela. Não vimos a mensagem de erro que
+esperávamos ser impressa na tela, o que significa que ela deve ter sido gravada
+no arquivo. Este é o conteúdo de _output.txt_:
 
 ```text
 Problem parsing arguments: not enough arguments
 ```
 
-Yup, our error message is being printed to standard output. It’s much more
-useful for error messages like this to be printed to standard error so that
-only data from a successful run ends up in the file. We’ll change that.
+Sim, nossa mensagem de erro está sendo impressa na saída padrão. É muito mais
+útil que mensagens de erro como essa sejam impressas na saída de erro, para que
+apenas os dados de uma execução bem-sucedida fiquem no arquivo. Vamos mudar
+isso.
 
-### Printing Errors to Standard Error
+### Impressão de erros na saída de erro padrão
 
-We’ll use the code in Listing 12-24 to change how error messages are printed.
-Because of the refactoring we did earlier in this chapter, all the code that
-prints error messages is in one function, `main`. The standard library provides
-the `eprintln!` macro that prints to the standard error stream, so let’s change
-the two places we were calling `println!` to print errors to use `eprintln!`
-instead.
+Vamos usar o código da Listagem 12-24 para alterar como as mensagens de erro são
+impressas. Devido à refatoração que realizamos anteriormente neste capítulo,
+todo o código que imprime mensagens de erro está em uma única função, `main`. A
+biblioteca padrão fornece a macro `eprintln!` que imprime no fluxo de erro
+padrão, por isso vamos alterar os dois lugares em que chamávamos `println!` para
+imprimir erros e usar `eprintln!` em seu lugar.
 
-<Listing number="12-24" file-name="src/main.rs" caption="Writing error messages to standard error instead of standard output using `eprintln!`">
+<Listing number="12-24" file-name="src/main.rs" caption="Escrita de mensagens de erro na saída de erro padrão em vez de na saída padrão com `eprintln!`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-24/src/main.rs:here}}
@@ -67,46 +68,47 @@ instead.
 
 </Listing>
 
-Let’s now run the program again in the same way, without any arguments and
-redirecting standard output with `>`:
+Agora, execute novamente o programa da mesma forma, sem nenhum argumento e
+redirecione a saída padrão com `>`:
 
 ```console
 $ cargo run > output.txt
 Problem parsing arguments: not enough arguments
 ```
 
-Now we see the error onscreen and _output.txt_ contains nothing, which is the
-behavior we expect of command line programs.
+Agora vemos o erro na tela e _output.txt_ está vazio, o que é o comportamento
+que esperamos de programas de linha de comando.
 
-Let’s run the program again with arguments that don’t cause an error but still
-redirect standard output to a file, like so:
+Vamos executar o programa novamente com argumentos que não causem erro, mas
+ainda redirecionando a saída padrão para um arquivo, assim:
 
 ```console
 $ cargo run -- to poem.txt > output.txt
 ```
 
-We won’t see any output to the terminal, and _output.txt_ will contain our
-results:
+Não veremos nenhuma saída no terminal, e _output.txt_ conterá nossos resultados:
 
-<span class="filename">Filename: output.txt</span>
+<span class="filename">Nome do arquivo: output.txt</span>
 
 ```text
 Are you nobody, too?
 How dreary to be somebody!
 ```
 
-This demonstrates that we’re now using standard output for successful output
-and standard error for error output as appropriate.
+Isso demonstra que agora estamos usando a saída padrão para os resultados de uma
+execução bem-sucedida e a saída de erro padrão para as mensagens de erro, como
+convém.
 
-## Summary
+## Resumo
 
-This chapter recapped some of the major concepts you’ve learned so far and
-covered how to perform common I/O operations in Rust. By using command line
-arguments, files, environment variables, and the `eprintln!` macro for printing
-errors, you’re now prepared to write command line applications. Combined with
-the concepts in previous chapters, your code will be well organized, store data
-effectively in the appropriate data structures, handle errors nicely, and be
-well tested.
+Este capítulo recapitulou alguns dos conceitos principais que você já aprendeu
+até agora e abordou como realizar operações comuns de E/S em Rust. Ao utilizar
+argumentos da linha de comando, arquivos, variáveis de ambiente e a macro
+`eprintln!` para exibir erros, você está agora preparado para escrever
+aplicações de linha de comando. Com isso e os conceitos dos capítulos
+anteriores, seu código será bem organizado, armazenará dados de forma eficaz
+usando as estruturas de dados apropriadas, tratará erros de forma adequada e
+será bem testado.
 
-Next, we’ll explore some Rust features that were influenced by functional
-languages: closures and iterators.
+Em seguida, vamos explorar algumas características do Rust influenciadas por
+linguagens funcionais: closures e iteradores.

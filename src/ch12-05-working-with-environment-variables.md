@@ -1,25 +1,28 @@
-## Working with Environment Variables
+## Como trabalhar com variáveis de ambiente
 
-We’ll improve the `minigrep` binary by adding an extra feature: an option for
-case-insensitive searching that the user can turn on via an environment
-variable. We could make this feature a command line option and require that
-users enter it each time they want it to apply, but by instead making it an
-environment variable, we allow our users to set the environment variable once
-and have all their searches be case insensitive in that terminal session.
+Vamos melhorar o binário `minigrep` adicionando uma nova funcionalidade: uma
+opção de busca que não diferencie maiúsculas de minúsculas que o usuário pode
+ativar por meio de uma variável de ambiente. Podemos tornar essa funcionalidade
+uma opção de linha de comando e exigir que os usuários a especifiquem cada vez
+que quiserem que ela seja aplicada, mas, ao torná-la uma variável de ambiente,
+permitimos que os usuários definam a variável de ambiente apenas uma vez e façam
+todas as suas buscas sem distinguir maiúsculas de minúsculas naquela sessão de
+terminal.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="writing-a-failing-test-for-the-case-insensitive-search-function"></a>
 
-### Writing a Failing Test for Case-Insensitive Search
+### Escrita de um teste que falha para a busca sem distinção entre maiúsculas e minúsculas
 
-We first add a new `search_case_insensitive` function to the `minigrep` library
-that will be called when the environment variable has a value. We’ll continue
-to follow the TDD process, so the first step is again to write a failing test.
-We’ll add a new test for the new `search_case_insensitive` function and rename
-our old test from `one_result` to `case_sensitive` to clarify the differences
-between the two tests, as shown in Listing 12-20.
+Primeiro, adicionamos uma nova função `search_case_insensitive` à biblioteca
+`minigrep` que será chamada quando a variável de ambiente tiver um valor.
+Continuaremos seguindo o processo de TDD, então o primeiro passo é novamente
+escrever um teste que falhe. Vamos adicionar um novo teste para a nova função
+`search_case_insensitive` e renomear nosso teste antigo de `one_result` para
+`case_sensitive` para esclarecer as diferenças entre os dois testes, como
+mostrado na Listagem 12-20.
 
-<Listing number="12-20" file-name="src/lib.rs" caption="Adding a new failing test for the case-insensitive function we’re about to add">
+<Listing number="12-20" file-name="src/lib.rs" caption="Adição de um novo teste que falha para a função que estamos prestes a adicionar e que não distingue maiúsculas de minúsculas">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-20/src/lib.rs:here}}
@@ -27,30 +30,34 @@ between the two tests, as shown in Listing 12-20.
 
 </Listing>
 
-Note that we’ve edited the old test’s `contents` too. We’ve added a new line
-with the text `"Duct tape."` using a capital _D_ that shouldn’t match the query
-`"duct"` when we’re searching in a case-sensitive manner. Changing the old test
-in this way helps ensure that we don’t accidentally break the case-sensitive
-search functionality that we’ve already implemented. This test should pass now
-and should continue to pass as we work on the case-insensitive search.
+Note que editamos também o `contents` do teste antigo. Adicionamos uma nova
+linha com o texto `"Duct tape."`, usando um _D_ maiúsculo que não deveria
+corresponder à consulta `"duct"` quando realizamos a busca distinguindo
+maiúsculas de minúsculas. Alterar o teste antigo dessa forma ajuda a garantir
+que não quebremos acidentalmente a funcionalidade de busca que distingue
+maiúsculas de minúsculas e que já implementamos. Esse teste deve passar agora e
+deve continuar passando enquanto trabalhamos na busca que não distingue
+maiúsculas de minúsculas.
 
-The new test for the case-_insensitive_ search uses `"rUsT"` as its query. In
-the `search_case_insensitive` function we’re about to add, the query `"rUsT"`
-should match the line containing `"Rust:"` with a capital _R_ and match the
-line `"Trust me."` even though both have different casing from the query. This
-is our failing test, and it will fail to compile because we haven’t yet defined
-the `search_case_insensitive` function. Feel free to add a skeleton
-implementation that always returns an empty vector, similar to the way we did
-for the `search` function in Listing 12-16 to see the test compile and fail.
+O novo teste da busca que _não distingue_ maiúsculas de minúsculas usa `"rUsT"`
+como consulta. Na função `search_case_insensitive` que estamos prestes a
+adicionar, a consulta `"rUsT"` deve corresponder à linha que contém `"Rust:"`
+com um _R_ maiúsculo e à linha `"Trust me."`, embora ambas usem maiúsculas e
+minúsculas de forma diferente da consulta. Esse é o nosso teste que falha, e ele
+não compilará porque ainda não definimos a função `search_case_insensitive`.
+Fique à vontade para adicionar um esboço de implementação que sempre retorne um
+vetor vazio, de maneira semelhante ao que fizemos com a função `search` na
+Listagem 12-16, para ver o teste compilar e falhar.
 
-### Implementing the `search_case_insensitive` Function
+### Implementação da função `search_case_insensitive`
 
-The `search_case_insensitive` function, shown in Listing 12-21, will be almost
-the same as the `search` function. The only difference is that we’ll lowercase
-the `query` and each `line` so that whatever the case of the input arguments,
-they’ll be the same case when we check whether the line contains the query.
+A função `search_case_insensitive`, mostrada na Listagem 12-21, será quase
+idêntica à função `search`. A única diferença é que converteremos `query` e cada
+`line` para minúsculas para que, independentemente do uso de maiúsculas ou
+minúsculas nos argumentos de entrada, ambos estejam em minúsculas quando
+verificarmos se a linha contém a consulta.
 
-<Listing number="12-21" file-name="src/lib.rs" caption="Defining the `search_case_insensitive` function to lowercase the query and the line before comparing them">
+<Listing number="12-21" file-name="src/lib.rs" caption="Conversão da consulta e da linha para minúsculas na definição de `search_case_insensitive` antes de compará-las">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-21/src/lib.rs:here}}
@@ -58,51 +65,53 @@ they’ll be the same case when we check whether the line contains the query.
 
 </Listing>
 
-First, we lowercase the `query` string and store it in a new variable with the
-same name, shadowing the original `query`. Calling `to_lowercase` on the query
-is necessary so that no matter whether the user’s query is `"rust"`, `"RUST"`,
-`"Rust"`, or `"rUsT"`, we’ll treat the query as if it were `"rust"` and be
-insensitive to the case. While `to_lowercase` will handle basic Unicode, it
-won’t be 100 percent accurate. If we were writing a real application, we’d want
-to do a bit more work here, but this section is about environment variables,
-not Unicode, so we’ll leave it at that here.
+Primeiro, convertemos a string `query` para minúsculas e a armazenamos em uma
+nova variável com o mesmo nome, sombreando a `query` original. Chamar
+`to_lowercase` na consulta é necessário para que, seja a consulta do usuário
+`"rust"`, `"RUST"`, `"Rust"` ou `"rUsT"`, tratemos a consulta como se fosse
+`"rust"`, sem distinguir maiúsculas de minúsculas. Embora `to_lowercase` dê
+conta dos casos básicos de Unicode, não terá 100 por cento de precisão. Se
+estivéssemos escrevendo uma aplicação real, iríamos querer trabalhar um pouco
+mais nisso, mas esta seção trata de variáveis de ambiente, não de Unicode, então
+vamos parar por aqui.
 
-Note that `query` is now a `String` rather than a string slice because calling
-`to_lowercase` creates new data rather than referencing existing data. Say the
-query is `"rUsT"`, as an example: That string slice doesn’t contain a lowercase
-`u` or `t` for us to use, so we have to allocate a new `String` containing
-`"rust"`. When we pass `query` as an argument to the `contains` method now, we
-need to add an ampersand because the signature of `contains` is defined to take
-a string slice.
+Note que `query` agora é uma `String` e não um slice de string porque chamar
+`to_lowercase` cria novos dados em vez de referenciar dados existentes. Digamos
+que a consulta é `"rUsT"`, por exemplo: esse slice de string não contém as
+letras `u` ou `t` minúsculas para usarmos, então precisamos alocar uma nova
+`String` contendo `"rust"`. Quando passamos `query` como argumento para o método
+`contains` agora, precisamos adicionar um e comercial porque a assinatura do
+`contains` é definida para receber um slice de string.
 
-Next, we add a call to `to_lowercase` on each `line` to lowercase all
-characters. Now that we’ve converted `line` and `query` to lowercase, we’ll
-find matches no matter what the case of the query is.
+Em seguida, adicionamos uma chamada para `to_lowercase` em cada `line` para
+tornar todos os caracteres minúsculos. Agora que convertemos `line` e `query`
+para minúsculas, encontraremos correspondências independentemente do uso de
+maiúsculas e minúsculas na consulta.
 
-Let’s see if this implementation passes the tests:
+Vamos ver se esta implementação passa nos testes:
 
 ```console
 {{#include ../listings/ch12-an-io-project/listing-12-21/output.txt}}
 ```
 
-Great! They passed. Now let’s call the new `search_case_insensitive` function
-from the `run` function. First, we’ll add a configuration option to the `Config`
-struct to switch between case-sensitive and case-insensitive search. Adding
-this field will cause compiler errors because we aren’t initializing this field
-anywhere yet:
+Ótimo! Eles passaram. Agora vamos chamar a nova função `search_case_insensitive`
+a partir da função `run`. Primeiro, vamos adicionar uma opção de configuração à
+struct `Config` para alternar entre distinguir ou não maiúsculas de minúsculas
+na busca. Adicionar este campo causará erros do compilador porque ainda não
+inicializamos este campo em nenhum lugar:
 
-<span class="filename">Filename: src/main.rs</span>
+<span class="filename">Nome do arquivo: src/main.rs</span>
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-22/src/main.rs:here}}
 ```
 
-We added the `ignore_case` field that holds a Boolean. Next, we need the `run`
-function to check the `ignore_case` field’s value and use that to decide
-whether to call the `search` function or the `search_case_insensitive`
-function, as shown in Listing 12-22. This still won’t compile yet.
+Adicionamos o campo `ignore_case` que armazena um valor booleano. Em seguida, a
+função `run` precisa verificar o valor do campo `ignore_case` e usar esse valor
+para decidir se chamará a função `search` ou a função `search_case_insensitive`,
+como mostrado na Listagem 12-22. Isso ainda não compilará.
 
-<Listing number="12-22" file-name="src/main.rs" caption="Calling either `search` or `search_case_insensitive` based on the value in `config.ignore_case`">
+<Listing number="12-22" file-name="src/main.rs" caption="Chamada a `search` ou a `search_case_insensitive` com base no valor de `config.ignore_case`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-22/src/main.rs:there}}
@@ -110,13 +119,13 @@ function, as shown in Listing 12-22. This still won’t compile yet.
 
 </Listing>
 
-Finally, we need to check for the environment variable. The functions for
-working with environment variables are in the `env` module in the standard
-library, which is already in scope at the top of _src/main.rs_. We’ll use the
-`var` function from the `env` module to check to see if any value has been set
-for an environment variable named `IGNORE_CASE`, as shown in Listing 12-23.
+Finalmente, precisamos verificar a variável de ambiente. As funções para
+trabalhar com variáveis de ambiente estão no módulo `env` da biblioteca padrão,
+que já está no escopo no início de _src/main.rs_. Vamos usar a função `var` do
+módulo `env` para verificar se foi definido algum valor para a variável de
+ambiente chamada `IGNORE_CASE`, como mostrado na Listagem 12-23.
 
-<Listing number="12-23" file-name="src/main.rs" caption="Checking for any value in an environment variable named `IGNORE_CASE`">
+<Listing number="12-23" file-name="src/main.rs" caption="Verificação da existência de algum valor na variável de ambiente chamada `IGNORE_CASE`">
 
 ```rust,ignore,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-23/src/main.rs:here}}
@@ -124,55 +133,56 @@ for an environment variable named `IGNORE_CASE`, as shown in Listing 12-23.
 
 </Listing>
 
-Here, we create a new variable, `ignore_case`. To set its value, we call the
-`env::var` function and pass it the name of the `IGNORE_CASE` environment
-variable. The `env::var` function returns a `Result` that will be the
-successful `Ok` variant that contains the value of the environment variable if
-the environment variable is set to any value. It will return the `Err` variant
-if the environment variable is not set.
+Aqui, criamos uma nova variável, `ignore_case`. Para definir seu valor, chamamos
+a função `env::var` e passamos o nome da variável de ambiente `IGNORE_CASE`. A
+função `env::var` retorna um `Result` que será a variante `Ok` bem-sucedida que
+contém o valor da variável de ambiente se essa variável estiver definida para
+qualquer valor. Ela retornará a variante `Err` se a variável de ambiente não
+estiver definida.
 
-We’re using the `is_ok` method on the `Result` to check whether the environment
-variable is set, which means the program should do a case-insensitive search.
-If the `IGNORE_CASE` environment variable isn’t set to anything, `is_ok` will
-return `false` and the program will perform a case-sensitive search. We don’t
-care about the _value_ of the environment variable, just whether it’s set or
-unset, so we’re checking `is_ok` rather than using `unwrap`, `expect`, or any
-of the other methods we’ve seen on `Result`.
+Estamos usando o método `is_ok` no `Result` para verificar se a variável de
+ambiente está definida, o que significa que o programa deve realizar uma busca
+que não diferencie maiúsculas de minúsculas. Se a variável de ambiente
+`IGNORE_CASE` não estiver definida, `is_ok` retornará `false` e o programa
+realizará uma busca que diferencie maiúsculas de minúsculas. Não importa o
+_valor_ da variável de ambiente, apenas se ela está definida ou não, por isso
+estamos verificando `is_ok` em vez de usar `unwrap`, `expect` ou qualquer um dos
+outros métodos que já vimos no `Result`.
 
-We pass the value in the `ignore_case` variable to the `Config` instance so
-that the `run` function can read that value and decide whether to call
-`search_case_insensitive` or `search`, as we implemented in Listing 12-22.
+Passamos o valor da variável `ignore_case` para a instância `Config` para que a
+função `run` possa ler esse valor e decidir se chama `search_case_insensitive`
+ou `search`, como implementamos na Listagem 12-22.
 
-Let’s give it a try! First, we’ll run our program without the environment
-variable set and with the query `to`, which should match any line that contains
-the word _to_ in all lowercase:
+Vamos tentar! Primeiro, vamos executar nosso programa sem a variável de ambiente
+definida e com a consulta `to`, que deve corresponder a qualquer linha que
+contenha a palavra _to_ em minúsculas:
 
 ```console
 {{#include ../listings/ch12-an-io-project/listing-12-23/output.txt}}
 ```
 
-Looks like that still works! Now let’s run the program with `IGNORE_CASE` set
-to `1` but with the same query `to`:
+Parece que isso ainda funciona! Agora vamos executar o programa com
+`IGNORE_CASE` definido como `1`, mas com a mesma consulta `to`:
 
 ```console
 $ IGNORE_CASE=1 cargo run -- to poem.txt
 ```
 
-If you’re using PowerShell, you will need to set the environment variable and
-run the program as separate commands:
+Se você estiver usando o PowerShell, precisará definir a variável de ambiente e
+executar o programa como comandos separados:
 
 ```console
 PS> $Env:IGNORE_CASE=1; cargo run -- to poem.txt
 ```
 
-This will make `IGNORE_CASE` persist for the remainder of your shell session.
-It can be unset with the `Remove-Item` cmdlet:
+Isso fará com que `IGNORE_CASE` persista pelo resto da sua sessão de shell. Você
+pode remover essa variável com o cmdlet `Remove-Item`:
 
 ```console
 PS> Remove-Item Env:IGNORE_CASE
 ```
 
-We should get lines that contain _to_ that might have uppercase letters:
+Devemos obter linhas que contenham _to_, possivelmente com letras maiúsculas:
 
 <!-- manual-regeneration
 cd listings/ch12-an-io-project/listing-12-23
@@ -187,18 +197,19 @@ To tell your name the livelong day
 To an admiring bog!
 ```
 
-Excellent, we also got lines containing _To_! Our `minigrep` program can now do
-case-insensitive searching controlled by an environment variable. Now you know
-how to manage options set using either command line arguments or environment
-variables.
+Excelente, também obtivemos linhas contendo _To_! O programa `minigrep` agora
+pode realizar uma busca sem distinção entre maiúsculas e minúsculas, controlada
+por uma variável de ambiente. Agora você sabe como gerenciar opções definidas
+tanto por argumentos da linha de comando quanto por variáveis de ambiente.
 
-Some programs allow arguments _and_ environment variables for the same
-configuration. In those cases, the programs decide that one or the other takes
-precedence. For another exercise on your own, try controlling case sensitivity
-through either a command line argument or an environment variable. Decide
-whether the command line argument or the environment variable should take
-precedence if the program is run with one set to case sensitive and one set to
-ignore case.
+Alguns programas permitem argumentos _e_ variáveis de ambiente para a mesma
+configuração. Nesses casos, os programas determinam que um ou outro tem
+precedência. Como mais um exercício para fazer por conta própria, tente
+controlar a distinção entre maiúsculas e minúsculas por meio de um argumento de
+linha de comando ou de uma variável de ambiente. Decida se o argumento de linha
+de comando ou a variável de ambiente deve ter precedência se o programa for
+executado com um deles configurado para distinguir maiúsculas de minúsculas e o
+outro para ignorar essa diferença.
 
-The `std::env` module contains many more useful features for dealing with
-environment variables: Check out its documentation to see what is available.
+O módulo `std::env` contém muitas outras funcionalidades úteis para lidar com
+variáveis de ambiente: consulte sua documentação para ver o que está disponível.
