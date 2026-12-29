@@ -1,67 +1,71 @@
-## Test Organization
+## Organização dos testes
 
-As mentioned at the start of the chapter, testing is a complex discipline, and
-different people use different terminology and organization. The Rust community
-thinks about tests in terms of two main categories: unit tests and integration
-tests. _Unit tests_ are small and more focused, testing one module in isolation
-at a time, and can test private interfaces. _Integration tests_ are entirely
-external to your library and use your code in the same way any other external
-code would, using only the public interface and potentially exercising multiple
-modules per test.
+Como mencionamos no início do capítulo, os testes são uma disciplina complexa, e
+pessoas diferentes usam terminologias e formas de organização diferentes. A
+comunidade Rust pensa nos testes em termos de duas categorias principais: testes
+unitários e testes de integração. Os _testes unitários_ são pequenos e mais
+específicos, testam um módulo por vez de forma isolada e podem testar interfaces
+privadas. Os _testes de integração_ são inteiramente externos à biblioteca e
+usam o código da mesma maneira que qualquer outro código externo, usando apenas
+a interface pública e podendo exercitar vários módulos por teste.
 
-Writing both kinds of tests is important to ensure that the pieces of your
-library are doing what you expect them to, separately and together.
+Escrever os dois tipos de teste é importante para garantir que as partes da sua
+biblioteca estejam fazendo o que você espera delas, tanto separadamente quanto
+em conjunto.
 
-### Unit Tests
+### Testes unitários
 
-The purpose of unit tests is to test each unit of code in isolation from the
-rest of the code to quickly pinpoint where code is and isn’t working as
-expected. You’ll put unit tests in the _src_ directory in each file with the
-code that they’re testing. The convention is to create a module named `tests`
-in each file to contain the test functions and to annotate the module with
-`cfg(test)`.
+O objetivo dos testes unitários é testar cada unidade de código isoladamente do
+restante do código para identificar rapidamente onde o código está funcionando
+como esperado e onde não está. Você colocará os testes unitários no diretório
+_src_, em cada arquivo junto com o código que eles testam. A convenção é criar
+em cada arquivo um módulo chamado `tests` para conter as funções de teste e
+anotar o módulo com `cfg(test)`.
 
-#### The `tests` Module and `#[cfg(test)]`
+#### O módulo `tests` e `#[cfg(test)]`
 
-The `#[cfg(test)]` annotation on the `tests` module tells Rust to compile and
-run the test code only when you run `cargo test`, not when you run `cargo
-build`. This saves compile time when you only want to build the library and
-saves space in the resultant compiled artifact because the tests are not
-included. You’ll see that because integration tests go in a different
-directory, they don’t need the `#[cfg(test)]` annotation. However, because unit
-tests go in the same files as the code, you’ll use `#[cfg(test)]` to specify
-that they shouldn’t be included in the compiled result.
+A anotação `#[cfg(test)]` no módulo `tests` instrui o Rust a compilar e executar
+o código de teste somente quando você executar `cargo test`, e não quando
+executar `cargo
+build`. Isso economiza tempo de compilação quando você quer apenas compilar a
+biblioteca e poupa espaço no artefato resultante da compilação porque os testes
+não são incluídos. Você verá que, como os testes de integração ficam em outro
+diretório, eles não precisam da anotação `#[cfg(test)]`. No entanto, como os
+testes unitários ficam nos mesmos arquivos que o código, você usará
+`#[cfg(test)]` para especificar que eles não devem ser incluídos no resultado da
+compilação.
 
-Recall that when we generated the new `adder` project in the first section of
-this chapter, Cargo generated this code for us:
+Lembre-se de que, quando geramos o novo projeto `adder` na primeira seção deste
+capítulo, o Cargo gerou este código para nós:
 
-<span class="filename">Filename: src/lib.rs</span>
+<span class="filename">Nome do arquivo: src/lib.rs</span>
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-01/src/lib.rs}}
 ```
 
-On the automatically generated `tests` module, the attribute `cfg` stands for
-_configuration_ and tells Rust that the following item should only be included
-given a certain configuration option. In this case, the configuration option is
-`test`, which is provided by Rust for compiling and running tests. By using the
-`cfg` attribute, Cargo compiles our test code only if we actively run the tests
-with `cargo test`. This includes any helper functions that might be within this
-module, in addition to the functions annotated with `#[test]`.
+No módulo `tests` gerado automaticamente, o atributo `cfg` é uma abreviação de
+_configuração_ e informa ao Rust que o item seguinte só deve ser incluído na
+presença de determinada opção de configuração. Nesse caso, a opção de
+configuração é `test`, fornecida pelo Rust para compilar e executar testes. Com
+o uso do atributo `cfg`, o Cargo só compila nosso código de teste se executarmos
+explicitamente os testes com `cargo test`. Isso inclui quaisquer funções
+auxiliares que possam estar dentro desse módulo, além das funções anotadas com
+`#[test]`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="testing-private-functions"></a>
 
-#### Private Function Tests
+#### Testes de funções privadas
 
-There’s debate within the testing community about whether or not private
-functions should be tested directly, and other languages make it difficult or
-impossible to test private functions. Regardless of which testing ideology you
-adhere to, Rust’s privacy rules do allow you to test private functions.
-Consider the code in Listing 11-12 with the private function `internal_adder`.
+Há um debate na comunidade de testes sobre se as funções privadas devem ou não
+ser testadas diretamente, e outras linguagens tornam difícil ou impossível
+testar funções privadas. Independentemente da filosofia de testes que você
+adote, as regras de privacidade do Rust permitem testar funções privadas.
+Considere o código da Listagem 11-12 com a função privada `internal_adder`.
 
-<Listing number="11-12" file-name="src/lib.rs" caption="Testing a private function">
+<Listing number="11-12" file-name="src/lib.rs" caption="Teste de uma função privada">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-12/src/lib.rs}}
@@ -69,35 +73,36 @@ Consider the code in Listing 11-12 with the private function `internal_adder`.
 
 </Listing>
 
-Note that the `internal_adder` function is not marked as `pub`. Tests are just
-Rust code, and the `tests` module is just another module. As we discussed in
-[“Paths for Referring to an Item in the Module Tree”][paths]<!-- ignore -->,
-items in child modules can use the items in their ancestor modules. In this
-test, we bring all of the items belonging to the `tests` module’s parent into
-scope with `use super::*`, and then the test can call `internal_adder`. If you
-don’t think private functions should be tested, there’s nothing in Rust that
-will compel you to do so.
+Observe que a função `internal_adder` não está marcada como `pub`. Testes são
+apenas código Rust, e o módulo `tests` é apenas mais um módulo. Como discutimos
+em [“Caminhos para fazer referência a um item na árvore de
+módulos”][paths]<!-- ignore -->, itens de módulos filhos podem usar os itens de
+seus módulos ancestrais. Nesse teste, trazemos para o escopo todos os itens que
+pertencem ao módulo pai de `tests` com `use super::*`, e então o teste pode
+chamar `internal_adder`. Se você acha que funções privadas não devem ser
+testadas, não há nada no Rust que o obrigue a fazer isso.
 
-### Integration Tests
+### Testes de integração
 
-In Rust, integration tests are entirely external to your library. They use your
-library in the same way any other code would, which means they can only call
-functions that are part of your library’s public API. Their purpose is to test
-whether many parts of your library work together correctly. Units of code that
-work correctly on their own could have problems when integrated, so test
-coverage of the integrated code is important as well. To create integration
-tests, you first need a _tests_ directory.
+Em Rust, os testes de integração são inteiramente externos à biblioteca. Eles
+usam a biblioteca da mesma maneira que qualquer outro código, o que significa
+que só podem chamar funções que fazem parte da API pública da biblioteca. Seu
+objetivo é testar se várias partes da biblioteca funcionam corretamente em
+conjunto. Unidades de código que funcionam corretamente sozinhas podem
+apresentar problemas quando integradas, por isso a cobertura de testes do código
+integrado também é importante. Para criar testes de integração, primeiro você
+precisa de um diretório _tests_.
 
-#### The _tests_ Directory
+#### O diretório _tests_
 
-We create a _tests_ directory at the top level of our project directory, next
-to _src_. Cargo knows to look for integration test files in this directory. We
-can then make as many test files as we want, and Cargo will compile each of the
-files as an individual crate.
+Criamos um diretório _tests_ no nível superior do diretório do projeto, ao lado
+de _src_. O Cargo sabe que deve procurar os arquivos de testes de integração
+nesse diretório. Podemos então criar quantos arquivos de teste quisermos, e o
+Cargo compilará cada arquivo como um crate individual.
 
-Let’s create an integration test. With the code in Listing 11-12 still in the
-_src/lib.rs_ file, make a _tests_ directory, and create a new file named
-_tests/integration_test.rs_. Your directory structure should look like this:
+Vamos criar um teste de integração. Com o código da Listagem 11-12 ainda no
+arquivo _src/lib.rs_, crie um diretório _tests_ e um novo arquivo chamado
+_tests/integration_test.rs_. Sua estrutura de diretórios deve ficar assim:
 
 ```text
 adder
@@ -109,9 +114,9 @@ adder
     └── integration_test.rs
 ```
 
-Enter the code in Listing 11-13 into the _tests/integration_test.rs_ file.
+Insira o código da Listagem 11-13 no arquivo _tests/integration_test.rs_.
 
-<Listing number="11-13" file-name="tests/integration_test.rs" caption="An integration test of a function in the `adder` crate">
+<Listing number="11-13" file-name="tests/integration_test.rs" caption="Um teste de integração de uma função do crate `adder`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-13/tests/integration_test.rs}}
@@ -119,85 +124,91 @@ Enter the code in Listing 11-13 into the _tests/integration_test.rs_ file.
 
 </Listing>
 
-Each file in the _tests_ directory is a separate crate, so we need to bring our
-library into each test crate’s scope. For that reason, we add `use
-adder::add_two;` at the top of the code, which we didn’t need in the unit tests.
+Cada arquivo do diretório _tests_ é um crate separado, portanto precisamos
+trazer nossa biblioteca para o escopo de cada crate de teste. Por esse motivo,
+adicionamos `use
+adder::add_two;` no início do código, algo de que não precisávamos nos testes
+unitários.
 
-We don’t need to annotate any code in _tests/integration_test.rs_ with
-`#[cfg(test)]`. Cargo treats the _tests_ directory specially and compiles files
-in this directory only when we run `cargo test`. Run `cargo test` now:
+Não precisamos anotar nenhum código de _tests/integration_test.rs_ com
+`#[cfg(test)]`. O Cargo trata o diretório _tests_ de forma especial e só compila
+os arquivos desse diretório quando executamos `cargo test`. Execute `cargo test`
+agora:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/listing-11-13/output.txt}}
 ```
 
-The three sections of output include the unit tests, the integration test, and
-the doc tests. Note that if any test in a section fails, the following sections
-will not be run. For example, if a unit test fails, there won’t be any output
-for integration and doc tests, because those tests will only be run if all unit
-tests are passing.
+As três seções da saída incluem os testes unitários, o teste de integração e os
+testes de documentação. Observe que, se algum teste de uma seção falhar, as
+seções seguintes não serão executadas. Por exemplo, se um teste unitário falhar,
+não haverá saída para os testes de integração e de documentação, porque esses
+testes só serão executados se todos os testes unitários passarem.
 
-The first section for the unit tests is the same as we’ve been seeing: one line
-for each unit test (one named `internal` that we added in Listing 11-12) and
-then a summary line for the unit tests.
+A primeira seção, dedicada aos testes unitários, é igual à que temos visto. Há
+uma linha para cada teste unitário (um chamado `internal` que adicionamos na
+Listagem 11-12) e depois uma linha de resumo dos testes unitários.
 
-The integration tests section starts with the line `Running
-tests/integration_test.rs`. Next, there is a line for each test function in
-that integration test and a summary line for the results of the integration
-test just before the `Doc-tests adder` section starts.
+A seção de testes de integração começa com a linha `Running
+tests/integration_test.rs`. Em seguida, há uma linha para cada função de teste
+desse teste de integração e uma linha de resumo dos resultados do teste de
+integração logo antes do início da seção `Doc-tests adder`.
 
-Each integration test file has its own section, so if we add more files in the
-_tests_ directory, there will be more integration test sections.
+Cada arquivo de teste de integração tem sua própria seção, portanto, se
+adicionarmos mais arquivos ao diretório _tests_, haverá mais seções de testes de
+integração.
 
-We can still run a particular integration test function by specifying the test
-function’s name as an argument to `cargo test`. To run all the tests in a
-particular integration test file, use the `--test` argument of `cargo test`
-followed by the name of the file:
+Ainda podemos executar uma função de teste de integração específica fornecendo o
+nome da função de teste como argumento a `cargo test`. Para executar todos os
+testes de um arquivo de teste de integração específico, use o argumento `--test`
+de `cargo test` seguido do nome do arquivo:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/output-only-05-single-integration/output.txt}}
 ```
 
-This command runs only the tests in the _tests/integration_test.rs_ file.
+Esse comando executa apenas os testes do arquivo _tests/integration_test.rs_.
 
-#### Submodules in Integration Tests
+#### Submódulos em testes de integração
 
-As you add more integration tests, you might want to make more files in the
-_tests_ directory to help organize them; for example, you can group the test
-functions by the functionality they’re testing. As mentioned earlier, each file
-in the _tests_ directory is compiled as its own separate crate, which is useful
-for creating separate scopes to more closely imitate the way end users will be
-using your crate. However, this means files in the _tests_ directory don’t
-share the same behavior as files in _src_ do, as you learned in Chapter 7
-regarding how to separate code into modules and files.
+À medida que adicionar mais testes de integração, talvez você queira criar mais
+arquivos no diretório _tests_ para ajudar a organizá-los. Por exemplo, você pode
+agrupar as funções de teste pela funcionalidade que testam. Como mencionamos
+antes, cada arquivo do diretório _tests_ é compilado como um crate separado, o
+que é útil para criar escopos distintos que imitem mais de perto a maneira como
+os usuários finais usarão seu crate. No entanto, isso significa que os arquivos
+do diretório _tests_ não têm o mesmo comportamento dos arquivos de _src_ que
+você conheceu no Capítulo 7 ao aprender como separar o código em módulos e
+arquivos.
 
-The different behavior of _tests_ directory files is most noticeable when you
-have a set of helper functions to use in multiple integration test files, and
-you try to follow the steps in the [“Separating Modules into Different
-Files”][separating-modules-into-files]<!-- ignore --> section of Chapter 7 to
-extract them into a common module. For example, if we create _tests/common.rs_
-and place a function named `setup` in it, we can add some code to `setup` that
-we want to call from multiple test functions in multiple test files:
+A diferença de comportamento dos arquivos do diretório _tests_ fica mais
+evidente quando você tem um conjunto de funções auxiliares para usar em vários
+arquivos de testes de integração e tenta seguir os passos da seção [“Separação
+de módulos em arquivos distintos”][separating-modules-into-files]<!-- ignore -->
+do Capítulo 7 para extraí-las para um módulo comum. Por exemplo, se criarmos
+_tests/common.rs_ e colocarmos nele uma função chamada `setup`, poderemos
+adicionar a `setup` algum código que queiramos chamar a partir de várias funções
+de teste em vários arquivos de teste:
 
-<span class="filename">Filename: tests/common.rs</span>
+<span class="filename">Nome do arquivo: tests/common.rs</span>
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/no-listing-12-shared-test-code-problem/tests/common.rs}}
 ```
 
-When we run the tests again, we’ll see a new section in the test output for the
-_common.rs_ file, even though this file doesn’t contain any test functions nor
-did we call the `setup` function from anywhere:
+Quando executarmos os testes novamente, veremos uma nova seção na saída dos
+testes para o arquivo _common.rs_, embora esse arquivo não contenha nenhuma
+função de teste e não tenhamos chamado a função `setup` de lugar algum:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/no-listing-12-shared-test-code-problem/output.txt}}
 ```
 
-Having `common` appear in the test results with `running 0 tests` displayed for
-it is not what we wanted. We just wanted to share some code with the other
-integration test files. To avoid having `common` appear in the test output,
-instead of creating _tests/common.rs_, we’ll create _tests/common/mod.rs_. The
-project directory now looks like this:
+Não queríamos que `common` aparecesse nos resultados dos testes com a indicação
+`running 0 tests`. Só queríamos compartilhar um pouco de código com os outros
+arquivos de testes de integração. Para evitar que `common` apareça na saída dos
+testes, em vez de criar _tests/common.rs_, criaremos _tests/common/mod.rs_. O
+diretório do projeto agora fica assim:
 
 ```text
 ├── Cargo.lock
@@ -210,56 +221,61 @@ project directory now looks like this:
     └── integration_test.rs
 ```
 
-This is the older naming convention that Rust also understands that we mentioned
-in [“Alternate File Paths”][alt-paths]<!-- ignore --> in Chapter 7. Naming the
-file this way tells Rust not to treat the `common` module as an integration test
-file. When we move the `setup` function code into _tests/common/mod.rs_ and
-delete the _tests/common.rs_ file, the section in the test output will no longer
-appear. Files in subdirectories of the _tests_ directory don’t get compiled as
-separate crates or have sections in the test output.
+Essa é a convenção de nomenclatura mais antiga que o Rust também entende e que
+mencionamos em [“Caminhos de arquivo alternativos”][alt-paths]<!-- ignore --> no
+Capítulo 7. Dar esse nome ao arquivo instrui o Rust a não tratar o módulo
+`common` como um arquivo de teste de integração. Quando movermos o código da
+função `setup` para _tests/common/mod.rs_ e excluirmos o arquivo
+_tests/common.rs_, a seção deixará de aparecer na saída dos testes. Os arquivos
+em subdiretórios do diretório _tests_ não são compilados como crates separados
+nem têm seções na saída dos testes.
 
-After we’ve created _tests/common/mod.rs_, we can use it from any of the
-integration test files as a module. Here’s an example of calling the `setup`
-function from the `it_adds_two` test in _tests/integration_test.rs_:
+Depois de criar _tests/common/mod.rs_, podemos usá-lo como módulo a partir de
+qualquer um dos arquivos de testes de integração. Veja um exemplo de chamada à
+função `setup` a partir do teste `it_adds_two` em _tests/integration_test.rs_:
 
-<span class="filename">Filename: tests/integration_test.rs</span>
+<span class="filename">Nome do arquivo: tests/integration_test.rs</span>
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/no-listing-13-fix-shared-test-code-problem/tests/integration_test.rs}}
 ```
 
-Note that the `mod common;` declaration is the same as the module declaration
-we demonstrated in Listing 7-21. Then, in the test function, we can call the
-`common::setup()` function.
+Observe que a declaração `mod common;` é igual à declaração de módulo que
+demonstramos na Listagem 7-21. Então, na função de teste, podemos chamar a
+função `common::setup()`.
 
-#### Integration Tests for Binary Crates
+#### Testes de integração para crates binários
 
-If our project is a binary crate that only contains a _src/main.rs_ file and
-doesn’t have a _src/lib.rs_ file, we can’t create integration tests in the
-_tests_ directory and bring functions defined in the _src/main.rs_ file into
-scope with a `use` statement. Only library crates expose functions that other
-crates can use; binary crates are meant to be run on their own.
+Se nosso projeto for um crate binário que contém apenas um arquivo _src/main.rs_
+e não tem um arquivo _src/lib.rs_, não poderemos criar testes de integração no
+diretório _tests_ e trazer para o escopo funções definidas no arquivo
+_src/main.rs_ com uma instrução `use`. Apenas os crates de biblioteca expõem
+funções que outros crates podem usar. Os crates binários são feitos para serem
+executados por conta própria.
 
-This is one of the reasons Rust projects that provide a binary have a
-straightforward _src/main.rs_ file that calls logic that lives in the
-_src/lib.rs_ file. Using that structure, integration tests _can_ test the
-library crate with `use` to make the important functionality available. If the
-important functionality works, the small amount of code in the _src/main.rs_
-file will work as well, and that small amount of code doesn’t need to be tested.
+Esse é um dos motivos pelos quais os projetos Rust que fornecem um binário têm
+um arquivo _src/main.rs_ simples que chama a lógica que fica no arquivo
+_src/lib.rs_. Usando essa estrutura, os testes de integração _podem_ testar o
+crate de biblioteca com `use` para disponibilizar a funcionalidade importante.
+Se a funcionalidade importante funcionar, o pouco código que há no arquivo
+_src/main.rs_ também funcionará, e essa pequena quantidade de código não precisa
+ser testada.
 
-## Summary
+## Resumo
 
-Rust’s testing features provide a way to specify how code should function to
-ensure that it continues to work as you expect, even as you make changes. Unit
-tests exercise different parts of a library separately and can test private
-implementation details. Integration tests check that many parts of the library
-work together correctly, and they use the library’s public API to test the code
-in the same way external code will use it. Even though Rust’s type system and
-ownership rules help prevent some kinds of bugs, tests are still important to
-reduce logic bugs having to do with how your code is expected to behave.
+Os recursos de teste do Rust oferecem uma maneira de especificar como o código
+deve funcionar para garantir que continue funcionando como você espera, mesmo à
+medida que você faz alterações. Os testes unitários exercitam diferentes partes
+de uma biblioteca separadamente e podem testar detalhes privados da
+implementação. Os testes de integração verificam se várias partes da biblioteca
+funcionam corretamente em conjunto e usam a API pública da biblioteca para
+testar o código da mesma maneira que o código externo o usará. Embora o sistema
+de tipos e as regras de ownership do Rust ajudem a evitar alguns tipos de bugs,
+os testes ainda são importantes para reduzir os bugs de lógica relacionados ao
+comportamento esperado do código.
 
-Let’s combine the knowledge you learned in this chapter and in previous
-chapters to work on a project!
+Vamos combinar o que você aprendeu neste capítulo e nos anteriores para
+trabalhar em um projeto!
 
 [paths]: ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html
 [separating-modules-into-files]: ch07-05-separating-modules-into-different-files.html

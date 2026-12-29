@@ -1,34 +1,34 @@
-# Writing Automated Tests
+# Escrita de testes automatizados
 
-In his 1972 essay “The Humble Programmer,” Edsger W. Dijkstra said that “program
-testing can be a very effective way to show the presence of bugs, but it is
-hopelessly inadequate for showing their absence.” That doesn’t mean we shouldn’t
-try to test as much as we can!
+Em seu ensaio de 1972, “The Humble Programmer”, Edsger W. Dijkstra disse que
+“testar programas pode ser uma maneira muito eficaz de mostrar a presença de
+bugs, mas é irremediavelmente inadequado para mostrar sua ausência”. Isso não
+significa que não devamos tentar testar o máximo possível!
 
-_Correctness_ in our programs is the extent to which our code does what we
-intend it to do. Rust is designed with a high degree of concern about the
-correctness of programs, but correctness is complex and not easy to prove.
-Rust’s type system shoulders a huge part of this burden, but the type system
-cannot catch everything. As such, Rust includes support for writing automated
-software tests.
+A _correção_ dos nossos programas é a medida em que nosso código faz o que
+pretendemos que faça. O Rust foi projetado com grande preocupação com a correção
+dos programas, mas a correção é complexa e difícil de provar. O sistema de tipos
+do Rust assume uma parte enorme desse trabalho, mas não consegue detectar tudo.
+Por isso, o Rust inclui suporte à escrita de testes automatizados de software.
 
-Say we write a function `add_two` that adds 2 to whatever number is passed to
-it. This function’s signature accepts an integer as a parameter and returns an
-integer as a result. When we implement and compile that function, Rust does all
-the type checking and borrow checking that you’ve learned so far to ensure
-that, for instance, we aren’t passing a `String` value or an invalid reference
-to this function. But Rust _can’t_ check that this function will do precisely
-what we intend, which is return the parameter plus 2 rather than, say, the
-parameter plus 10 or the parameter minus 50! That’s where tests come in.
+Digamos que escrevamos uma função `add_two` que soma 2 a qualquer número que lhe
+seja passado. A assinatura dessa função aceita um inteiro como parâmetro e
+retorna um inteiro como resultado. Quando implementamos e compilamos essa
+função, o Rust faz todas as verificações de tipos e de empréstimos que você
+aprendeu até agora para garantir, por exemplo, que não estejamos passando um
+valor de `String` ou uma referência inválida para essa função. Mas o Rust _não
+consegue_ verificar se essa função fará exatamente o que pretendemos, que é
+retornar o parâmetro mais 2 em vez de, digamos, o parâmetro mais 10 ou o
+parâmetro menos 50! É aí que entram os testes.
 
-We can write tests that assert, for example, that when we pass `3` to the
-`add_two` function, the returned value is `5`. We can run these tests whenever
-we make changes to our code to make sure any existing correct behavior has not
-changed.
+Podemos escrever testes que verifiquem, por exemplo, que, quando passamos `3` à
+função `add_two`, o valor retornado é `5`. Podemos executar esses testes sempre
+que fizermos alterações no código para garantir que nenhum comportamento correto
+já existente tenha mudado.
 
-Testing is a complex skill: Although we can’t cover in one chapter every detail
-about how to write good tests, in this chapter we will discuss the mechanics of
-Rust’s testing facilities. We’ll talk about the annotations and macros
-available to you when writing your tests, the default behavior and options
-provided for running your tests, and how to organize tests into unit tests and
-integration tests.
+Saber testar é uma habilidade complexa. Embora não possamos abordar em um único
+capítulo todos os detalhes de como escrever bons testes, neste capítulo
+discutiremos o funcionamento dos recursos de teste do Rust. Falaremos sobre as
+anotações e macros disponíveis para escrever seus testes, o comportamento padrão
+e as opções oferecidas para executá-los e como organizá-los em testes unitários
+e testes de integração.
