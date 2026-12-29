@@ -4,70 +4,75 @@
 
 ## Using Trait Objects to Abstract over Shared Behavior
 
-In Chapter 8, we mentioned that one limitation of vectors is that they can
-store elements of only one type. We created a workaround in Listing 8-9 where
-we defined a `SpreadsheetCell` enum that had variants to hold integers, floats,
-and text. This meant we could store different types of data in each cell and
-still have a vector that represented a row of cells. This is a perfectly good
-solution when our interchangeable items are a fixed set of types that we know
-when our code is compiled.
+No Capítulo 8, mencionamos que uma limitação dos vetores é que eles só podem
+armazenar elementos de um único tipo. Criamos uma maneira de contornar essa
+limitação na Listagem 8-9, em que definimos um enum `SpreadsheetCell` com
+variantes para armazenar inteiros, números de ponto flutuante e texto. Isso
+significava que podíamos armazenar diferentes tipos de dados em cada célula e
+ainda ter um vetor que representasse uma linha de células. Essa é uma solução
+perfeitamente adequada quando nossos itens intercambiáveis pertencem a um
+conjunto fixo de tipos que conhecemos quando nosso código é compilado.
 
-However, sometimes we want our library user to be able to extend the set of
-types that are valid in a particular situation. To show how we might achieve
-this, we’ll create an example graphical user interface (GUI) tool that iterates
-through a list of items, calling a `draw` method on each one to draw it to the
-screen—a common technique for GUI tools. We’ll create a library crate called
-`gui` that contains the structure of a GUI library. This crate might include
-some types for people to use, such as `Button` or `TextField`. In addition,
-`gui` users will want to create their own types that can be drawn: For
-instance, one programmer might add an `Image`, and another might add a
-`SelectBox`.
+No entanto, às vezes queremos que o usuário de nossa biblioteca possa ampliar o
+conjunto de tipos válidos em determinada situação. Para mostrar como poderíamos
+conseguir isso, criaremos como exemplo uma ferramenta de interface gráfica do
+usuário (GUI) que percorre uma lista de itens, chamando um método `draw` em cada
+um deles para desenhá-lo na tela, uma técnica comum em ferramentas de GUI.
+Criaremos um crate de biblioteca chamado `gui` que contém a estrutura de uma
+biblioteca de GUI. Esse crate poderia incluir alguns tipos para as pessoas
+usarem, como `Button` ou `TextField`. Além disso, os usuários de `gui` vão
+querer criar seus próprios tipos que possam ser desenhados. Por exemplo, um
+programador pode adicionar uma `Image` e outro pode adicionar um `SelectBox`.
 
-At the time of writing the library, we can’t know and define all the types
-other programmers might want to create. But we do know that `gui` needs to keep
-track of many values of different types, and it needs to call a `draw` method
-on each of these differently typed values. It doesn’t need to know exactly what
-will happen when we call the `draw` method, just that the value will have that
-method available for us to call.
+No momento em que escrevemos a biblioteca, não temos como conhecer e definir
+todos os tipos que outros programadores possam querer criar. Mas sabemos que
+`gui` precisa acompanhar muitos valores de tipos diferentes e chamar um método
+`draw` em cada um desses valores de tipos distintos. Ela não precisa saber
+exatamente o que acontecerá quando chamarmos o método `draw`, apenas que o valor
+terá esse método disponível para chamarmos.
 
-To do this in a language with inheritance, we might define a class named
-`Component` that has a method named `draw` on it. The other classes, such as
-`Button`, `Image`, and `SelectBox`, would inherit from `Component` and thus
-inherit the `draw` method. They could each override the `draw` method to define
-their custom behavior, but the framework could treat all of the types as if
-they were `Component` instances and call `draw` on them. But because Rust
-doesn’t have inheritance, we need another way to structure the `gui` library to
-allow users to create new types compatible with the library.
+Para fazer isso em uma linguagem com herança, poderíamos definir uma classe
+chamada `Component` com um método chamado `draw`. As outras classes, como
+`Button`, `Image` e `SelectBox`, herdariam de `Component` e, portanto, herdariam
+o método `draw`. Cada uma poderia sobrescrever o método `draw` para definir seu
+comportamento personalizado, mas o framework poderia tratar todos os tipos como
+se fossem instâncias de `Component` e chamar `draw` nelas. No entanto, como o
+Rust não tem herança, precisamos de outra maneira de estruturar a biblioteca
+`gui` para permitir que os usuários criem novos tipos compatíveis com a
+biblioteca.
 
-### Defining a Trait for Common Behavior
+### Definição de uma trait para um comportamento comum
 
-To implement the behavior that we want `gui` to have, we’ll define a trait
-named `Draw` that will have one method named `draw`. Then, we can define a
-vector that takes a trait object. A _trait object_ points to both an instance
-of a type implementing our specified trait and a table used to look up trait
-methods on that type at runtime. We create a trait object by specifying some
-sort of pointer, such as a reference or a `Box<T>` smart pointer, then the
-`dyn` keyword, and then specifying the relevant trait. (We’ll talk about the
-reason trait objects must use a pointer in [“Dynamically Sized Types and the
-`Sized` Trait”][dynamically-sized]<!-- ignore --> in Chapter 20.) We can use
-trait objects in place of a generic or concrete type. Wherever we use a trait
-object, Rust’s type system will ensure at compile time that any value used in
-that context will implement the trait object’s trait. Consequently, we don’t
-need to know all the possible types at compile time.
+Para implementar o comportamento que queremos que `gui` tenha, definiremos uma
+trait chamada `Draw` que terá um método chamado `draw`. Em seguida, poderemos
+definir um vetor que aceita um objeto de trait. Um _objeto de trait_ aponta
+tanto para uma instância de um tipo que implementa a trait que especificamos
+quanto para uma tabela usada para localizar métodos da trait nesse tipo em tempo
+de execução. Criamos um objeto de trait especificando algum tipo de ponteiro,
+como uma referência ou um ponteiro inteligente `Box<T>`, depois a palavra-chave
+`dyn` e então a trait pertinente. (Falaremos sobre o motivo pelo qual os objetos
+de trait precisam usar um ponteiro em [“Tipos de tamanho dinâmico e a trait
+`Sized`”][dynamically-sized]<!-- ignore --> no Capítulo 20.) Podemos usar
+objetos de trait no lugar de um tipo genérico ou concreto. Onde quer que usemos
+um objeto de trait, o sistema de tipos do Rust garantirá em tempo de compilação
+que qualquer valor usado nesse contexto implemente a trait do objeto de trait.
+Consequentemente, não precisamos conhecer todos os tipos possíveis em tempo de
+compilação.
 
-We’ve mentioned that, in Rust, we refrain from calling structs and enums
-“objects” to distinguish them from other languages’ objects. In a struct or
-enum, the data in the struct fields and the behavior in `impl` blocks are
-separated, whereas in other languages, the data and behavior combined into one
-concept is often labeled an object. Trait objects differ from objects in other
-languages in that we can’t add data to a trait object. Trait objects aren’t as
-generally useful as objects in other languages: Their specific purpose is to
-allow abstraction across common behavior.
+Já mencionamos que, em Rust, evitamos chamar structs e enums de “objetos” para
+distingui-los dos objetos de outras linguagens. Em uma struct ou enum, os dados
+nos campos da struct e o comportamento nos blocos `impl` são separados, enquanto
+em outras linguagens a combinação de dados e comportamento em um único conceito
+costuma receber o nome de objeto. Os objetos de trait diferem dos objetos de
+outras linguagens porque não podemos adicionar dados a um objeto de trait. Os
+objetos de trait não têm uma utilidade tão geral quanto os objetos de outras
+linguagens. Seu objetivo específico é permitir a abstração de comportamentos
+comuns.
 
-Listing 18-3 shows how to define a trait named `Draw` with one method named
-`draw`.
+A Listagem 18-3 mostra como definir uma trait chamada `Draw` com um método
+chamado `draw`.
 
-<Listing number="18-3" file-name="src/lib.rs" caption="Definition of the `Draw` trait">
+<Listing number="18-3" file-name="src/lib.rs" caption="Definição da trait `Draw`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-03/src/lib.rs}}
@@ -75,13 +80,13 @@ Listing 18-3 shows how to define a trait named `Draw` with one method named
 
 </Listing>
 
-This syntax should look familiar from our discussions on how to define traits
-in Chapter 10. Next comes some new syntax: Listing 18-4 defines a struct named
-`Screen` that holds a vector named `components`. This vector is of type
-`Box<dyn Draw>`, which is a trait object; it’s a stand-in for any type inside a
-`Box` that implements the `Draw` trait.
+Essa sintaxe deve parecer familiar depois de nossas discussões sobre como
+definir traits no Capítulo 10. Agora vem um pouco de sintaxe nova. A Listagem
+18-4 define uma struct chamada `Screen` que contém um vetor chamado
+`components`. Esse vetor é do tipo `Box<dyn Draw>`, que é um objeto de trait e
+representa qualquer tipo dentro de um `Box` que implemente a trait `Draw`.
 
-<Listing number="18-4" file-name="src/lib.rs" caption="Definition of the `Screen` struct with a `components` field holding a vector of trait objects that implement the `Draw` trait">
+<Listing number="18-4" file-name="src/lib.rs" caption="Definição da struct `Screen` com um campo `components` que contém um vetor de objetos de trait que implementam a trait `Draw`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-04/src/lib.rs:here}}
@@ -89,10 +94,10 @@ in Chapter 10. Next comes some new syntax: Listing 18-4 defines a struct named
 
 </Listing>
 
-On the `Screen` struct, we’ll define a method named `run` that will call the
-`draw` method on each of its `components`, as shown in Listing 18-5.
+Na struct `Screen`, definiremos um método chamado `run` que chamará o método
+`draw` em cada um dos elementos de `components`, como mostra a Listagem 18-5.
 
-<Listing number="18-5" file-name="src/lib.rs" caption="A `run` method on `Screen` that calls the `draw` method on each component">
+<Listing number="18-5" file-name="src/lib.rs" caption="Um método `run` em `Screen` que chama o método `draw` em cada componente">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-05/src/lib.rs:here}}
@@ -100,14 +105,14 @@ On the `Screen` struct, we’ll define a method named `run` that will call the
 
 </Listing>
 
-This works differently from defining a struct that uses a generic type
-parameter with trait bounds. A generic type parameter can be substituted with
-only one concrete type at a time, whereas trait objects allow for multiple
-concrete types to fill in for the trait object at runtime. For example, we
-could have defined the `Screen` struct using a generic type and a trait bound,
-as in Listing 18-6.
+Isso funciona de forma diferente da definição de uma struct que usa um parâmetro
+de tipo genérico com limites de traits. Um parâmetro de tipo genérico só pode
+ser substituído por um tipo concreto por vez, enquanto os objetos de trait
+permitem que vários tipos concretos ocupem o lugar do objeto de trait em tempo
+de execução. Por exemplo, poderíamos ter definido a struct `Screen` usando um
+tipo genérico e um limite de trait, como na Listagem 18-6.
 
-<Listing number="18-6" file-name="src/lib.rs" caption="An alternate implementation of the `Screen` struct and its `run` method using generics and trait bounds">
+<Listing number="18-6" file-name="src/lib.rs" caption="Uma implementação alternativa da struct `Screen` e de seu método `run` usando genéricos e limites de traits">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-06/src/lib.rs:here}}
@@ -115,25 +120,26 @@ as in Listing 18-6.
 
 </Listing>
 
-This restricts us to a `Screen` instance that has a list of components all of
-type `Button` or all of type `TextField`. If you’ll only ever have homogeneous
-collections, using generics and trait bounds is preferable because the
-definitions will be monomorphized at compile time to use the concrete types.
+Isso nos restringe a uma instância de `Screen` com uma lista de componentes
+todos do tipo `Button` ou todos do tipo `TextField`. Se você só for ter coleções
+homogêneas, é preferível usar genéricos e limites de traits porque as definições
+serão monomorfizadas em tempo de compilação para usar os tipos concretos.
 
-On the other hand, with the method using trait objects, one `Screen` instance
-can hold a `Vec<T>` that contains a `Box<Button>` as well as a
-`Box<TextField>`. Let’s look at how this works, and then we’ll talk about the
-runtime performance implications.
+Por outro lado, com o método que usa objetos de trait, uma instância de `Screen`
+pode conter um `Vec<T>` que contenha tanto um `Box<Button>` quanto um
+`Box<TextField>`. Vamos ver como isso funciona e depois falaremos sobre as
+implicações para o desempenho em tempo de execução.
 
-### Implementing the Trait
+### Implementação da trait
 
-Now we’ll add some types that implement the `Draw` trait. We’ll provide the
-`Button` type. Again, actually implementing a GUI library is beyond the scope
-of this book, so the `draw` method won’t have any useful implementation in its
-body. To imagine what the implementation might look like, a `Button` struct
-might have fields for `width`, `height`, and `label`, as shown in Listing 18-7.
+Agora adicionaremos alguns tipos que implementam a trait `Draw`. Forneceremos o
+tipo `Button`. Mais uma vez, implementar de fato uma biblioteca de GUI está além
+do escopo deste livro, portanto o método `draw` não terá nenhuma implementação
+útil em seu corpo. Para imaginar como poderia ser a implementação, uma struct
+`Button` poderia ter campos para `width`, `height` e `label`, como mostra a
+Listagem 18-7.
 
-<Listing number="18-7" file-name="src/lib.rs" caption="A `Button` struct that implements the `Draw` trait">
+<Listing number="18-7" file-name="src/lib.rs" caption="Uma struct `Button` que implementa a trait `Draw`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-07/src/lib.rs:here}}
@@ -141,21 +147,21 @@ might have fields for `width`, `height`, and `label`, as shown in Listing 18-7.
 
 </Listing>
 
-The `width`, `height`, and `label` fields on `Button` will differ from the
-fields on other components; for example, a `TextField` type might have those
-same fields plus a `placeholder` field. Each of the types we want to draw on
-the screen will implement the `Draw` trait but will use different code in the
-`draw` method to define how to draw that particular type, as `Button` has here
-(without the actual GUI code, as mentioned). The `Button` type, for instance,
-might have an additional `impl` block containing methods related to what
-happens when a user clicks the button. These kinds of methods won’t apply to
-types like `TextField`.
+Os campos `width`, `height` e `label` de `Button` serão diferentes dos campos de
+outros componentes. Por exemplo, um tipo `TextField` poderia ter esses mesmos
+campos mais um campo `placeholder`. Cada um dos tipos que queremos desenhar na
+tela implementará a trait `Draw`, mas usará código diferente no método `draw`
+para definir como desenhar esse tipo específico, como faz `Button` aqui (sem o
+código real da GUI, como mencionamos). O tipo `Button`, por exemplo, poderia ter
+um bloco `impl` adicional contendo métodos relacionados ao que acontece quando
+um usuário clica no botão. Esses tipos de métodos não se aplicam a tipos como
+`TextField`.
 
-If someone using our library decides to implement a `SelectBox` struct that has
-`width`, `height`, and `options` fields, they would implement the `Draw` trait
-on the `SelectBox` type as well, as shown in Listing 18-8.
+Se alguém que usa nossa biblioteca decidir implementar uma struct `SelectBox`
+com os campos `width`, `height` e `options`, também implementará a trait `Draw`
+no tipo `SelectBox`, como mostra a Listagem 18-8.
 
-<Listing number="18-8" file-name="src/main.rs" caption="Another crate using `gui` and implementing the `Draw` trait on a `SelectBox` struct">
+<Listing number="18-8" file-name="src/main.rs" caption="Outro crate que usa `gui` e implementa a trait `Draw` em uma struct `SelectBox`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch18-oop/listing-18-08/src/main.rs:here}}
@@ -163,13 +169,14 @@ on the `SelectBox` type as well, as shown in Listing 18-8.
 
 </Listing>
 
-Our library’s user can now write their `main` function to create a `Screen`
-instance. To the `Screen` instance, they can add a `SelectBox` and a `Button`
-by putting each in a `Box<T>` to become a trait object. They can then call the
-`run` method on the `Screen` instance, which will call `draw` on each of the
-components. Listing 18-9 shows this implementation.
+Agora o usuário de nossa biblioteca pode escrever sua função `main` para criar
+uma instância de `Screen`. À instância de `Screen`, ele pode adicionar um
+`SelectBox` e um `Button`, colocando cada um em um `Box<T>` para que se torne um
+objeto de trait. Pode então chamar o método `run` na instância de `Screen`, o
+que chamará `draw` em cada um dos componentes. A Listagem 18-9 mostra essa
+implementação.
 
-<Listing number="18-9" file-name="src/main.rs" caption="Using trait objects to store values of different types that implement the same trait">
+<Listing number="18-9" file-name="src/main.rs" caption="Uso de objetos de trait para armazenar valores de tipos diferentes que implementam a mesma trait">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch18-oop/listing-18-09/src/main.rs:here}}
@@ -177,32 +184,32 @@ components. Listing 18-9 shows this implementation.
 
 </Listing>
 
-When we wrote the library, we didn’t know that someone might add the
-`SelectBox` type, but our `Screen` implementation was able to operate on the
-new type and draw it because `SelectBox` implements the `Draw` trait, which
-means it implements the `draw` method.
+Quando escrevemos a biblioteca, não sabíamos que alguém poderia adicionar o tipo
+`SelectBox`, mas nossa implementação de `Screen` conseguiu operar sobre o novo
+tipo e desenhá-lo porque `SelectBox` implementa a trait `Draw`, o que significa
+que implementa o método `draw`.
 
-This concept—of being concerned only with the messages a value responds to
-rather than the value’s concrete type—is similar to the concept of _duck
-typing_ in dynamically typed languages: If it walks like a duck and quacks like
-a duck, then it must be a duck! In the implementation of `run` on `Screen` in
-Listing 18-5, `run` doesn’t need to know what the concrete type of each
-component is. It doesn’t check whether a component is an instance of a `Button`
-or a `SelectBox`, it just calls the `draw` method on the component. By
-specifying `Box<dyn Draw>` as the type of the values in the `components`
-vector, we’ve defined `Screen` to need values that we can call the `draw`
-method on.
+Esse conceito de nos preocuparmos apenas com as mensagens às quais um valor
+responde, em vez de com o tipo concreto do valor, é semelhante ao conceito de
+_duck typing_ em linguagens de tipagem dinâmica. Se anda como um pato e grasna
+como um pato, então deve ser um pato! Na implementação de `run` em `Screen` da
+Listagem 18-5, `run` não precisa saber qual é o tipo concreto de cada
+componente. Ele não verifica se um componente é uma instância de `Button` ou de
+`SelectBox`, apenas chama o método `draw` no componente. Ao especificar
+`Box<dyn Draw>` como o tipo dos valores no vetor `components`, definimos que
+`Screen` precisa de valores nos quais possamos chamar o método `draw`.
 
-The advantage of using trait objects and Rust’s type system to write code
-similar to code using duck typing is that we never have to check whether a
-value implements a particular method at runtime or worry about getting errors
-if a value doesn’t implement a method but we call it anyway. Rust won’t compile
-our code if the values don’t implement the traits that the trait objects need.
+A vantagem de usar objetos de trait e o sistema de tipos do Rust para escrever
+código semelhante ao que usa duck typing é que nunca precisamos verificar em
+tempo de execução se um valor implementa determinado método nem nos preocupar em
+obter erros caso um valor não implemente um método e o chamemos mesmo assim. O
+Rust não compilará nosso código se os valores não implementarem as traits de que
+os objetos de trait precisam.
 
-For example, Listing 18-10 shows what happens if we try to create a `Screen`
-with a `String` as a component.
+Por exemplo, a Listagem 18-10 mostra o que acontece se tentarmos criar uma
+`Screen` com uma `String` como componente.
 
-<Listing number="18-10" file-name="src/main.rs" caption="Attempting to use a type that doesn’t implement the trait object’s trait">
+<Listing number="18-10" file-name="src/main.rs" caption="Tentativa de usar um tipo que não implementa a trait do objeto de trait">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch18-oop/listing-18-10/src/main.rs}}
@@ -210,45 +217,49 @@ with a `String` as a component.
 
 </Listing>
 
-We’ll get this error because `String` doesn’t implement the `Draw` trait:
+Obteremos este erro porque `String` não implementa a trait `Draw`:
 
 ```console
 {{#include ../listings/ch18-oop/listing-18-10/output.txt}}
 ```
 
-This error lets us know that either we’re passing something to `Screen` that we
-didn’t mean to pass and so should pass a different type, or we should implement
-`Draw` on `String` so that `Screen` is able to call `draw` on it.
+Esse erro nos informa que ou estamos passando a `Screen` algo que não
+pretendíamos passar e, portanto, devemos passar um tipo diferente, ou devemos
+implementar `Draw` em `String` para que `Screen` possa chamar `draw` nela.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="trait-objects-perform-dynamic-dispatch"></a>
 
-### Performing Dynamic Dispatch
+### Execução do despacho dinâmico
 
-Recall in [“Performance of Code Using
-Generics”][performance-of-code-using-generics]<!-- ignore --> in Chapter 10 our
-discussion on the monomorphization process performed on generics by the
-compiler: The compiler generates nongeneric implementations of functions and
-methods for each concrete type that we use in place of a generic type
-parameter. The code that results from monomorphization is doing _static
-dispatch_, which is when the compiler knows what method you’re calling at
-compile time. This is opposed to _dynamic dispatch_, which is when the compiler
-can’t tell at compile time which method you’re calling. In dynamic dispatch
-cases, the compiler emits code that at runtime will know which method to call.
+Lembre-se de nossa discussão em [“Desempenho do código que usa
+genéricos”][performance-of-code-using-generics]<!-- ignore --> no Capítulo 10
+sobre o processo de monomorfização que o compilador realiza nos genéricos. O
+compilador gera implementações não genéricas de funções e métodos para cada tipo
+concreto que usamos no lugar de um parâmetro de tipo genérico. O código
+resultante da monomorfização realiza o _despacho estático_, que ocorre quando o
+compilador sabe em tempo de compilação qual método você está chamando. Isso se
+opõe ao _despacho dinâmico_, que ocorre quando o compilador não consegue
+determinar em tempo de compilação qual método você está chamando. Nos casos de
+despacho dinâmico, o compilador emite código que saberá em tempo de execução
+qual método chamar.
 
-When we use trait objects, Rust must use dynamic dispatch. The compiler doesn’t
-know all the types that might be used with the code that’s using trait objects,
-so it doesn’t know which method implemented on which type to call. Instead, at
-runtime, Rust uses the pointers inside the trait object to know which method to
-call. This lookup incurs a runtime cost that doesn’t occur with static dispatch.
-Dynamic dispatch also prevents the compiler from choosing to inline a method’s
-code, which in turn prevents some optimizations, and Rust has some rules about
-where you can and cannot use dynamic dispatch, called _dyn compatibility_. Those
-rules are beyond the scope of this discussion, but you can read more about them
-[in the reference][dyn-compatibility]<!-- ignore -->. However, we did get extra
-flexibility in the code that we wrote in Listing 18-5 and were able to support
-in Listing 18-9, so it’s a trade-off to consider.
+Quando usamos objetos de trait, o Rust precisa usar o despacho dinâmico. O
+compilador não conhece todos os tipos que podem ser usados com o código que usa
+objetos de trait, portanto não sabe qual método implementado em qual tipo
+chamar. Em vez disso, em tempo de execução, o Rust usa os ponteiros dentro do
+objeto de trait para saber qual método chamar. Essa busca tem um custo em tempo
+de execução que não ocorre com o despacho estático. O despacho dinâmico também
+impede que o compilador opte por inserir o código de um método diretamente no
+local da chamada, o que, por sua vez, impede algumas otimizações, e o Rust tem
+algumas regras sobre onde você pode ou não usar o despacho dinâmico, chamadas de
+_compatibilidade com dyn_. Essas regras estão além do escopo desta discussão,
+mas você pode ler mais sobre elas [na
+referência][dyn-compatibility]<!-- ignore -->. No entanto, ganhamos
+flexibilidade adicional no código que escrevemos na Listagem 18-5 e ao qual
+conseguimos dar suporte na Listagem 18-9, portanto é uma escolha cujas vantagens
+e desvantagens vale a pena considerar.
 
 [performance-of-code-using-generics]: ch10-01-syntax.html#performance-of-code-using-generics
 [dynamically-sized]: ch20-03-advanced-types.html#dynamically-sized-types-and-the-sized-trait
