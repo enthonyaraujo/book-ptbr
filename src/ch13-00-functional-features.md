@@ -1,24 +1,25 @@
-# Functional Language Features: Iterators and Closures
+# Recursos de linguagens funcionais: iteradores e closures
 
-Rust’s design has taken inspiration from many existing languages and
-techniques, and one significant influence is _functional programming_.
-Programming in a functional style often includes using functions as values by
-passing them in arguments, returning them from other functions, assigning them
-to variables for later execution, and so forth.
+O projeto do Rust se inspirou em muitas linguagens e técnicas existentes, e uma
+influência significativa é a _programação funcional_. Programar em estilo
+funcional muitas vezes inclui usar funções como valores, passando-as como
+argumentos, retornando-as de outras funções, atribuindo-as a variáveis para
+execução posterior e assim por diante.
 
-In this chapter, we won’t debate the issue of what functional programming is or
-isn’t but will instead discuss some features of Rust that are similar to
-features in many languages often referred to as functional.
+Neste capítulo, não entraremos no debate sobre o que é ou não programação
+funcional. Em vez disso, discutiremos alguns recursos do Rust semelhantes a
+recursos encontrados em muitas linguagens frequentemente chamadas de funcionais.
 
-More specifically, we’ll cover:
+Mais especificamente, abordaremos:
 
-- _Closures_, a function-like construct you can store in a variable
-- _Iterators_, a way of processing a series of elements
-- How to use closures and iterators to improve the I/O project in Chapter 12
-- The performance of closures and iterators (spoiler alert: They’re faster than
-  you might think!)
+- _Closures_, construções semelhantes a funções que você pode armazenar em uma
+  variável
+- _Iteradores_, uma maneira de processar uma série de elementos
+- Como usar closures e iteradores para melhorar o projeto de E/S do Capítulo 12
+- O desempenho de closures e iteradores (já adiantamos que são mais rápidos do
+  que você imagina!)
 
-We’ve already covered some other Rust features, such as pattern matching and
-enums, that are also influenced by the functional style. Because mastering
-closures and iterators is an important part of writing fast, idiomatic, Rust
-code, we’ll devote this entire chapter to them.
+Já abordamos alguns outros recursos do Rust, como a correspondência de padrões e
+os enums, que também são influenciados pelo estilo funcional. Como dominar
+closures e iteradores é uma parte importante da escrita de código Rust rápido e
+idiomático, dedicaremos este capítulo inteiro a eles.
